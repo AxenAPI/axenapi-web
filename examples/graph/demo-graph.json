@@ -1,0 +1,757 @@
+{
+  "name": "c692a4b7-137d-4ab7-a796-213aa99711c7&Order Service API",
+  "nodes": [
+    {
+      "id": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "nodeDescription": "API для управления заказами в интернет-магазине. Микросервис предоставляет полный набор операций \nдля работы с заказами: создание, получение, обновление и управление статусами.\n\n## Обзор\n\nМикросервис заказов обеспечивает:\n- **CRUD операции** — создание, чтение, обновление заказов\n- **Фильтрация и поиск** — получение списка заказов с различными фильтрами\n- **Валидация данных** — проверка корректности входных данных\n\n## Аутентификация\n\nВсе запросы к API заказов требуют аутентификации через Bearer токен.\n\n## Ограничения\n\n- Максимальный размер запроса: **1 MB**\n- Максимальное количество позиций в заказе: **100**\n- Rate limit: **1000 запросов в минуту** на один API ключ\n",
+      "nodeUrl": null,
+      "belongsToGraph": [
+        "b00a646d-2685-40e7-bd0e-829a7ca66d40"
+      ],
+      "name": "Order Service API",
+      "type": "SERVICE",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [
+        "Orders"
+      ],
+      "documentationFileLinks": [
+        "axenapidoc_new_flow/API/Заказы/Заказы.md",
+        "axenapidoc_new_flow/API/Заказы/Схема объекта заказа/Схема объекта заказа.md"
+      ],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": [],
+      "relatedPages": []
+    },
+    {
+      "id": "2a3ea8d8-e5d2-48fe-819c-d763429f0dbd",
+      "nodeDescription": "Получение списка заказов с возможностью фильтрации по покупателю и статусу.\nПоддерживается пагинация и сортировка результатов.\n",
+      "nodeUrl": "/v1/orders",
+      "belongsToGraph": [
+        "b00a646d-2685-40e7-bd0e-829a7ca66d40"
+      ],
+      "name": "GET /v1/orders",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Orders"
+      ],
+      "documentationFileLinks": [
+        "axenapidoc_new_flow/API/Заказы/Заказы.md"
+      ],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [
+          {
+            "name": "customerId",
+            "description": "Фильтр по ID покупателя",
+            "required": false,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\",\r\n  \"format\" : \"uuid\"\r\n}",
+            "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          },
+          {
+            "name": "status",
+            "description": "Фильтр по статусу заказа",
+            "required": false,
+            "type": "string",
+            "schema": "{\r\n  \"$ref\" : \"#/components/schemas/OrderStatus\"\r\n}",
+            "example": null
+          },
+          {
+            "name": "page",
+            "description": "Номер страницы (начиная с 0)",
+            "required": false,
+            "type": "integer",
+            "schema": "{\r\n  \"minimum\" : 0,\r\n  \"type\" : \"integer\",\r\n  \"default\" : 0\r\n}",
+            "example": "0"
+          },
+          {
+            "name": "size",
+            "description": "Размер страницы",
+            "required": false,
+            "type": "integer",
+            "schema": "{\r\n  \"maximum\" : 100,\r\n  \"minimum\" : 1,\r\n  \"type\" : \"integer\",\r\n  \"default\" : 20\r\n}",
+            "example": "20"
+          },
+          {
+            "name": "sortBy",
+            "description": "Поле для сортировки",
+            "required": false,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\",\r\n  \"default\" : \"createdAt\",\r\n  \"enum\" : [ \"createdAt\", \"updatedAt\", \"totalAmount\", \"orderNumber\" ]\r\n}",
+            "example": "createdAt"
+          },
+          {
+            "name": "sortDirection",
+            "description": "Направление сортировки",
+            "required": false,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\",\r\n  \"default\" : \"DESC\",\r\n  \"enum\" : [ \"ASC\", \"DESC\" ]\r\n}",
+            "example": "DESC"
+          }
+        ],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Список заказов успешно получен",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "7a98d0eb-f3d2-4a31-8887-58b04bfb9fa0"
+              },
+              "eventId": "7a98d0eb-f3d2-4a31-8887-58b04bfb9fa0"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "401",
+          "description": null,
+          "headers": [],
+          "content": []
+        }
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "1428b9cd-44bd-47b5-b08f-5aec0be52d97",
+      "nodeDescription": "Создание нового заказа в системе. Заказ создается со статусом CREATED \nи статусом оплаты PENDING.\n",
+      "nodeUrl": "/v1/orders",
+      "belongsToGraph": [
+        "b00a646d-2685-40e7-bd0e-829a7ca66d40"
+      ],
+      "name": "POST /v1/orders",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/CreateOrderRequest\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Orders"
+      ],
+      "documentationFileLinks": [
+        "axenapidoc_new_flow/API/Заказы/Заказы.md",
+        "axenapidoc_new_flow/API/Заказы/Схема объекта заказа/Схема объекта заказа.md"
+      ],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "3f447c8a-1fe2-4992-a0f7-418fb94da182"
+            },
+            "eventId": "3f447c8a-1fe2-4992-a0f7-418fb94da182"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "201",
+          "description": "Заказ успешно создан",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": "{\r\n  \"id\" : \"550e8400-e29b-41d4-a716-446655440000\",\r\n  \"order_number\" : \"ORD-2024-00001\",\r\n  \"customer_id\" : \"7c9e6679-7425-40de-944b-e07fc1f90ae7\",\r\n  \"status\" : \"CREATED\",\r\n  \"items\" : [ {\r\n    \"id\" : \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\r\n    \"product_id\" : \"prod-12345\",\r\n    \"sku\" : \"SKU-LAPTOP-001\",\r\n    \"name\" : \"Ноутбук Dell XPS 15\",\r\n    \"quantity\" : 1,\r\n    \"unit_price\" : 89990.0,\r\n    \"total_price\" : 89990.0,\r\n    \"discount_amount\" : 0.0,\r\n    \"tax_rate\" : 20.0,\r\n    \"tax_amount\" : 14998.33\r\n  } ],\r\n  \"subtotal\" : 89990.0,\r\n  \"shipping_cost\" : 500.0,\r\n  \"discount_amount\" : 0.0,\r\n  \"total_amount\" : 90490.0,\r\n  \"currency\" : \"RUB\",\r\n  \"payment_method\" : \"CARD\",\r\n  \"payment_status\" : \"PENDING\",\r\n  \"shipping_address\" : {\r\n    \"country\" : \"RU\",\r\n    \"city\" : \"Москва\",\r\n    \"postal_code\" : \"101000\",\r\n    \"address_line1\" : \"ул. Тверская, д. 1\",\r\n    \"address_line2\" : \"кв. 42\",\r\n    \"phone\" : \"+79161234567\",\r\n    \"recipient_name\" : \"Иванов Иван Иванович\"\r\n  },\r\n  \"customer_notes\" : \"Позвоните за час до доставки\",\r\n  \"created_at\" : \"2024-01-15T10:30:00Z\",\r\n  \"updated_at\" : \"2024-01-15T10:30:00Z\"\r\n}",
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "6c9d0a14-45f0-4644-9dda-dd38da982873"
+              },
+              "eventId": "6c9d0a14-45f0-4644-9dda-dd38da982873"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "401",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "422",
+          "description": null,
+          "headers": [],
+          "content": []
+        }
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "6f66ddcf-4029-4a6f-b1ea-e53d0882bbdc",
+      "nodeDescription": "Получение детальной информации о заказе по его уникальному идентификатору",
+      "nodeUrl": "/v1/orders/{orderId}",
+      "belongsToGraph": [
+        "b00a646d-2685-40e7-bd0e-829a7ca66d40"
+      ],
+      "name": "GET /v1/orders/{orderId}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Orders"
+      ],
+      "documentationFileLinks": [
+        "axenapidoc_new_flow/API/Заказы/Заказы.md"
+      ],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "orderId",
+            "description": "UUID заказа",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\",\r\n  \"format\" : \"uuid\"\r\n}",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Заказ найден",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "6c9d0a14-45f0-4644-9dda-dd38da982873"
+              },
+              "eventId": "6c9d0a14-45f0-4644-9dda-dd38da982873"
+            }
+          ]
+        },
+        {
+          "statusCode": "401",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": null,
+          "headers": [],
+          "content": []
+        }
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "47a91a0a-d9f9-429c-b8fe-f1fadf99422e",
+      "nodeDescription": "Обновление информации о заказе. Можно обновить адрес доставки, \nадрес выставления счета и комментарии. Обновление возможно только \nдля заказов, которые не находятся в финальных статусах (DELIVERED, CANCELLED).\n",
+      "nodeUrl": "/v1/orders/{orderId}",
+      "belongsToGraph": [
+        "b00a646d-2685-40e7-b000-829a7ca66d40"
+      ],
+      "name": "PUT /v1/orders/{orderId}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/UpdateOrderRequest\"\r\n}",
+      "responseBody": null,
+      "methodType": "PUT",
+      "tags": [
+        "Orders"
+      ],
+      "documentationFileLinks": [
+        "axenapidoc_new_flow/API/Заказы/Заказы.md"
+      ],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "orderId",
+            "description": "UUID заказа",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\",\r\n  \"format\" : \"uuid\"\r\n}",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "5e52b1eb-90fc-41e7-92b9-a01683bcacb8"
+            },
+            "eventId": "5e52b1eb-90fc-41e7-92b9-a01683bcacb8"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Заказ успешно обновлен",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "6c9d0a14-45f0-4644-9dda-dd38da982873"
+              },
+              "eventId": "6c9d0a14-45f0-4644-9dda-dd38da982873"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "401",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "409",
+          "description": "Конфликт - заказ нельзя обновить в текущем статусе",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": "{\r\n  \"timestamp\" : \"2024-01-15T10:30:00Z\",\r\n  \"status\" : 409,\r\n  \"error\" : \"Conflict\",\r\n  \"message\" : \"Cannot update order in status DELIVERED\"\r\n}",
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "7a6a9fb8-8abb-41a6-9389-fbe32890f01f"
+              },
+              "eventId": "7a6a9fb8-8abb-41a6-9389-fbe32890f01f"
+            }
+          ]
+        }
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "532b2c07-fb4f-411b-9efb-51c965543846",
+      "nodeDescription": "Удаление заказа из системы. Удаление возможно только для заказов \nв статусе CREATED.\n",
+      "nodeUrl": "/v1/orders/{orderId}",
+      "belongsToGraph": [
+        "b00a646d-2685-40e7-bd0e-829a7ca66d40"
+      ],
+      "name": "DELETE /v1/orders/{orderId}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "DELETE",
+      "tags": [
+        "Orders"
+      ],
+      "documentationFileLinks": [
+        "axenapidoc_new_flow/API/Заказы/Заказы.md"
+      ],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "orderId",
+            "description": "UUID заказа",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\",\r\n  \"format\" : \"uuid\"\r\n}",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "204",
+          "description": "Заказ успешно удален",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "400",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "401",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": null,
+          "headers": [],
+          "content": []
+        }
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "c723a2b5-537f-4537-96d3-4ed24456ee60",
+      "nodeDescription": "Получение детальной информации о заказе по его номеру (например, ORD-2024-00001)",
+      "nodeUrl": "/v1/orders/number/{orderNumber}",
+      "belongsToGraph": [
+        "b00a646d-2685-40e7-bd0e-829a7ca66d40"
+      ],
+      "name": "GET /v1/orders/number/{orderNumber}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Orders"
+      ],
+      "documentationFileLinks": [
+        "axenapidoc_new_flow/API/Заказы/Заказы.md"
+      ],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "orderNumber",
+            "description": "Номер заказа",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"pattern\" : \"^ORD-[0-9]{4}-[0-9]{5}$\",\r\n  \"type\" : \"string\"\r\n}",
+            "example": "ORD-2024-00001"
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Заказ найден",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "6c9d0a14-45f0-4644-9dda-dd38da982873"
+              },
+              "eventId": "6c9d0a14-45f0-4644-9dda-dd38da982873"
+            }
+          ]
+        },
+        {
+          "statusCode": "401",
+          "description": null,
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": null,
+          "headers": [],
+          "content": []
+        }
+      ],
+      "relatedPages": []
+    }
+  ],
+  "events": [
+    {
+      "id": "7a98d0eb-f3d2-4a31-8887-58b04bfb9fa0",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"content\" : {\r\n      \"type\" : \"array\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/OrderResponse\"\r\n      }\r\n    },\r\n    \"pageable\" : {\r\n      \"type\" : \"object\",\r\n      \"properties\" : {\r\n        \"pageNumber\" : {\r\n          \"type\" : \"integer\",\r\n          \"example\" : 0\r\n        },\r\n        \"pageSize\" : {\r\n          \"type\" : \"integer\",\r\n          \"example\" : 20\r\n        },\r\n        \"sort\" : {\r\n          \"type\" : \"object\",\r\n          \"properties\" : {\r\n            \"sorted\" : {\r\n              \"type\" : \"boolean\",\r\n              \"example\" : true\r\n            },\r\n            \"unsorted\" : {\r\n              \"type\" : \"boolean\",\r\n              \"example\" : false\r\n            }\r\n          }\r\n        }\r\n      }\r\n    },\r\n    \"totalElements\" : {\r\n      \"type\" : \"integer\",\r\n      \"description\" : \"Общее количество элементов\",\r\n      \"example\" : 100\r\n    },\r\n    \"totalPages\" : {\r\n      \"type\" : \"integer\",\r\n      \"description\" : \"Общее количество страниц\",\r\n      \"example\" : 5\r\n    },\r\n    \"last\" : {\r\n      \"type\" : \"boolean\",\r\n      \"description\" : \"Является ли текущая страница последней\",\r\n      \"example\" : false\r\n    },\r\n    \"first\" : {\r\n      \"type\" : \"boolean\",\r\n      \"description\" : \"Является ли текущая страница первой\",\r\n      \"example\" : true\r\n    },\r\n    \"numberOfElements\" : {\r\n      \"type\" : \"integer\",\r\n      \"description\" : \"Количество элементов на текущей странице\",\r\n      \"example\" : 20\r\n    },\r\n    \"size\" : {\r\n      \"type\" : \"integer\",\r\n      \"description\" : \"Размер страницы\",\r\n      \"example\" : 20\r\n    },\r\n    \"number\" : {\r\n      \"type\" : \"integer\",\r\n      \"description\" : \"Номер текущей страницы\",\r\n      \"example\" : 0\r\n    }\r\n  }\r\n}",
+      "name": "OrderPageResponse",
+      "tags": [
+        "Orders"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "3f447c8a-1fe2-4992-a0f7-418fb94da182",
+      "schema": "{\r\n  \"required\" : [ \"currency\", \"customer_id\", \"items\", \"shipping_address\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"customer_id\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"UUID покупателя\",\r\n      \"format\" : \"uuid\",\r\n      \"example\" : \"7c9e6679-7425-40de-944b-e07fc1f90ae7\"\r\n    },\r\n    \"items\" : {\r\n      \"maxItems\" : 100,\r\n      \"minItems\" : 1,\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Позиции заказа (минимум 1, максимум 100)\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/OrderItem\"\r\n      }\r\n    },\r\n    \"shipping_address\" : {\r\n      \"$ref\" : \"#/components/schemas/Address\"\r\n    },\r\n    \"billing_address\" : {\r\n      \"$ref\" : \"#/components/schemas/Address\"\r\n    },\r\n    \"currency\" : {\r\n      \"pattern\" : \"^[A-Z]{3}$\",\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Код валюты (ISO 4217)\",\r\n      \"example\" : \"RUB\"\r\n    },\r\n    \"payment_method\" : {\r\n      \"$ref\" : \"#/components/schemas/PaymentMethod\"\r\n    },\r\n    \"shipping_cost\" : {\r\n      \"minimum\" : 0,\r\n      \"type\" : \"number\",\r\n      \"description\" : \"Стоимость доставки\",\r\n      \"format\" : \"decimal\",\r\n      \"example\" : 500.0,\r\n      \"default\" : 0\r\n    },\r\n    \"discount_amount\" : {\r\n      \"minimum\" : 0,\r\n      \"type\" : \"number\",\r\n      \"description\" : \"Сумма скидки\",\r\n      \"format\" : \"decimal\",\r\n      \"example\" : 0.0,\r\n      \"default\" : 0\r\n    },\r\n    \"customer_notes\" : {\r\n      \"maxLength\" : 500,\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Комментарий покупателя\",\r\n      \"example\" : \"Позвоните за час до доставки\"\r\n    },\r\n    \"internal_notes\" : {\r\n      \"maxLength\" : 1000,\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Внутренние заметки\",\r\n      \"example\" : \"VIP клиент, приоритетная доставка\"\r\n    }\r\n  }\r\n}",
+      "name": "CreateOrderRequest",
+      "tags": [
+        "Orders"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "6c9d0a14-45f0-4644-9dda-dd38da982873",
+      "schema": "{\r\n  \"required\" : [ \"created_at\", \"currency\", \"customer_id\", \"id\", \"items\", \"order_number\", \"payment_status\", \"shipping_address\", \"status\", \"subtotal\", \"total_amount\", \"updated_at\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"id\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Уникальный идентификатор заказа\",\r\n      \"format\" : \"uuid\",\r\n      \"example\" : \"550e8400-e29b-41d4-a716-446655440000\"\r\n    },\r\n    \"order_number\" : {\r\n      \"pattern\" : \"^ORD-[0-9]{4}-[0-9]{5}$\",\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Человекочитаемый номер заказа\",\r\n      \"example\" : \"ORD-2024-00001\"\r\n    },\r\n    \"customer_id\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Идентификатор покупателя\",\r\n      \"format\" : \"uuid\",\r\n      \"example\" : \"7c9e6679-7425-40de-944b-e07fc1f90ae7\"\r\n    },\r\n    \"status\" : {\r\n      \"$ref\" : \"#/components/schemas/OrderStatus\"\r\n    },\r\n    \"items\" : {\r\n      \"minItems\" : 1,\r\n      \"type\" : \"array\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/OrderItemResponse\"\r\n      }\r\n    },\r\n    \"total_amount\" : {\r\n      \"minimum\" : 0,\r\n      \"type\" : \"number\",\r\n      \"description\" : \"Общая сумма заказа\",\r\n      \"format\" : \"decimal\",\r\n      \"example\" : 90490.0\r\n    },\r\n    \"subtotal\" : {\r\n      \"minimum\" : 0,\r\n      \"type\" : \"number\",\r\n      \"description\" : \"Сумма позиций без учета доставки\",\r\n      \"format\" : \"decimal\",\r\n      \"example\" : 89990.0\r\n    },\r\n    \"shipping_cost\" : {\r\n      \"minimum\" : 0,\r\n      \"type\" : \"number\",\r\n      \"description\" : \"Стоимость доставки\",\r\n      \"format\" : \"decimal\",\r\n      \"example\" : 500.0\r\n    },\r\n    \"discount_amount\" : {\r\n      \"minimum\" : 0,\r\n      \"type\" : \"number\",\r\n      \"description\" : \"Сумма скидки\",\r\n      \"format\" : \"decimal\",\r\n      \"example\" : 0.0,\r\n      \"default\" : 0\r\n    },\r\n    \"currency\" : {\r\n      \"pattern\" : \"^[A-Z]{3}$\",\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Код валюты (ISO 4217)\",\r\n      \"example\" : \"RUB\"\r\n    },\r\n    \"payment_method\" : {\r\n      \"$ref\" : \"#/components/schemas/PaymentMethod\"\r\n    },\r\n    \"payment_status\" : {\r\n      \"$ref\" : \"#/components/schemas/PaymentStatus\"\r\n    },\r\n    \"shipping_address\" : {\r\n      \"$ref\" : \"#/components/schemas/Address\"\r\n    },\r\n    \"billing_address\" : {\r\n      \"$ref\" : \"#/components/schemas/Address\"\r\n    },\r\n    \"customer_notes\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Комментарий покупателя\",\r\n      \"example\" : \"Позвоните за час до доставки\"\r\n    },\r\n    \"internal_notes\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Внутренние заметки\",\r\n      \"example\" : \"VIP клиент\"\r\n    },\r\n    \"created_at\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дата и время создания заказа\",\r\n      \"format\" : \"date-time\",\r\n      \"example\" : \"2024-01-15T10:30:00Z\"\r\n    },\r\n    \"updated_at\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дата и время последнего обновления\",\r\n      \"format\" : \"date-time\",\r\n      \"example\" : \"2024-01-15T10:30:00Z\"\r\n    },\r\n    \"confirmed_at\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дата и время подтверждения заказа\",\r\n      \"format\" : \"date-time\",\r\n      \"example\" : \"2024-01-15T11:00:00Z\"\r\n    },\r\n    \"shipped_at\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дата и время отправки\",\r\n      \"format\" : \"date-time\",\r\n      \"example\" : \"2024-01-16T10:00:00Z\"\r\n    },\r\n    \"delivered_at\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дата и время доставки\",\r\n      \"format\" : \"date-time\",\r\n      \"example\" : \"2024-01-17T14:30:00Z\"\r\n    },\r\n    \"cancelled_at\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дата и время отмены\",\r\n      \"format\" : \"date-time\",\r\n      \"example\" : \"2024-01-15T12:00:00Z\"\r\n    },\r\n    \"cancellation_reason\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Причина отмены заказа\",\r\n      \"example\" : \"Клиент отменил заказ\"\r\n    }\r\n  }\r\n}",
+      "name": "OrderResponse",
+      "tags": [
+        "Orders"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "5e52b1eb-90fc-41e7-92b9-a01683bcacb8",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"shipping_address\" : {\r\n      \"$ref\" : \"#/components/schemas/Address\"\r\n    },\r\n    \"billing_address\" : {\r\n      \"$ref\" : \"#/components/schemas/Address\"\r\n    },\r\n    \"customer_notes\" : {\r\n      \"maxLength\" : 500,\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Комментарий покупателя\",\r\n      \"example\" : \"Новый комментарий\"\r\n    },\r\n    \"internal_notes\" : {\r\n      \"maxLength\" : 1000,\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Внутренние заметки\",\r\n      \"example\" : \"Обновленные заметки\"\r\n    }\r\n  }\r\n}",
+      "name": "UpdateOrderRequest",
+      "tags": [
+        "Orders"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "7a6a9fb8-8abb-41a6-9389-fbe32890f01f",
+      "schema": "{\r\n  \"required\" : [ \"error\", \"message\", \"status\", \"timestamp\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"timestamp\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Время возникновения ошибки\",\r\n      \"format\" : \"date-time\",\r\n      \"example\" : \"2024-01-15T10:30:00Z\"\r\n    },\r\n    \"status\" : {\r\n      \"type\" : \"integer\",\r\n      \"description\" : \"HTTP статус код\",\r\n      \"example\" : 400\r\n    },\r\n    \"error\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Тип ошибки\",\r\n      \"example\" : \"Bad Request\"\r\n    },\r\n    \"message\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Описание ошибки\",\r\n      \"example\" : \"Invalid request parameters\"\r\n    },\r\n    \"validationErrors\" : {\r\n      \"type\" : \"object\",\r\n      \"additionalProperties\" : {\r\n        \"type\" : \"string\"\r\n      },\r\n      \"description\" : \"Детали ошибок валидации\",\r\n      \"example\" : {\r\n        \"customer_id\" : \"Customer ID is required\",\r\n        \"items\" : \"Items are required\"\r\n      }\r\n    }\r\n  }\r\n}",
+      "name": "ErrorResponse",
+      "tags": [
+        "Orders"
+      ],
+      "eventType": null,
+      "eventDescription": "Статус оплаты:\n* `PENDING` - Ожидает оплаты\n* `PAID` - Оплачен\n* `REFUNDED` - Возвращен\n",
+      "usageContext": [
+        "HTTP"
+      ],
+      "relatedPages": []
+    },
+    {
+      "id": "199390e5-e540-4dc3-aa98-88824f63e220",
+      "schema": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Статус заказа:\\n* `CREATED` - Заказ создан, ожидает подтверждения\\n* `CONFIRMED` - Заказ подтвержден, ожидает обработки\\n* `PROCESSING` - Заказ в обработке\\n* `SHIPPED` - Заказ отправлен\\n* `DELIVERED` - Заказ доставлен (финальный статус)\\n* `CANCELLED` - Заказ отменен (финальный статус)\\n\",\r\n  \"enum\" : [ \"CREATED\", \"CONFIRMED\", \"PROCESSING\", \"SHIPPED\", \"DELIVERED\", \"CANCELLED\" ]\r\n}",
+      "name": "OrderStatus",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Статус заказа:\n* `CREATED` - Заказ создан, ожидает подтверждения\n* `CONFIRMED` - Заказ подтвержден, ожидает обработки\n* `PROCESSING` - Заказ в обработке\n* `SHIPPED` - Заказ отправлен\n* `DELIVERED` - Заказ доставлен (финальный статус)\n* `CANCELLED` - Заказ отменен (финальный статус)\n",
+      "usageContext": [],
+      "relatedPages": []
+    },
+    {
+      "id": "96ce9de7-c75f-4e96-8c5b-df2b0a9eed85",
+      "schema": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Статус оплаты:\\n* `PENDING` - Ожидает оплаты\\n* `PAID` - Оплачен\\n* `REFUNDED` - Возвращен\\n\",\r\n  \"enum\" : [ \"PENDING\", \"PAID\", \"REFUNDED\" ]\r\n}",
+      "name": "PaymentStatus",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Статус оплаты:\n* `PENDING` - Ожидает оплаты\n* `PAID` - Оплачен\n* `REFUNDED` - Возвращен\n",
+      "usageContext": [],
+      "relatedPages": []
+    },
+    {
+      "id": "49a051da-f2c4-49f9-bf06-89159af0be8b",
+      "schema": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Способ оплаты:\\n* `CARD` - Банковская карта\\n* `CASH` - Наличные\\n* `ONLINE` - Онлайн-платеж\\n\",\r\n  \"enum\" : [ \"CARD\", \"CASH\", \"ONLINE\" ]\r\n}",
+      "name": "PaymentMethod",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Способ оплаты:\n* `CARD` - Банковская карта\n* `CASH` - Наличные\n* `ONLINE` - Онлайн-платеж\n",
+      "usageContext": [],
+      "relatedPages": []
+    },
+    {
+      "id": "142f0def-3f40-4a7a-abba-703a9e7ef858",
+      "schema": "{\r\n  \"required\" : [ \"address_line1\", \"city\", \"country\", \"phone\", \"postal_code\", \"recipient_name\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"country\" : {\r\n      \"pattern\" : \"^[A-Z]{2}$\",\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Код страны (ISO 3166-1 alpha-2)\",\r\n      \"example\" : \"RU\"\r\n    },\r\n    \"region\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Регион/область\",\r\n      \"example\" : \"Московская область\"\r\n    },\r\n    \"city\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Город\",\r\n      \"example\" : \"Москва\"\r\n    },\r\n    \"postal_code\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Почтовый индекс\",\r\n      \"example\" : \"101000\"\r\n    },\r\n    \"address_line1\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Адрес (улица, дом)\",\r\n      \"example\" : \"ул. Тверская, д. 1\"\r\n    },\r\n    \"address_line2\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дополнительная информация (квартира, офис)\",\r\n      \"example\" : \"кв. 42\"\r\n    },\r\n    \"phone\" : {\r\n      \"pattern\" : \"^\\\\+?[0-9]{10,15}$\",\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Контактный телефон\",\r\n      \"example\" : \"+79161234567\"\r\n    },\r\n    \"recipient_name\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Имя получателя\",\r\n      \"example\" : \"Иванов Иван Иванович\"\r\n    }\r\n  }\r\n}",
+      "name": "Address",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [],
+      "relatedPages": []
+    },
+    {
+      "id": "fd207fbc-6fed-472e-86e4-b2b67be538a0",
+      "schema": "{\r\n  \"allOf\" : [ {\r\n    \"required\" : [ \"id\", \"total_price\" ],\r\n    \"type\" : \"object\",\r\n    \"properties\" : {\r\n      \"id\" : {\r\n        \"type\" : \"string\",\r\n        \"description\" : \"Уникальный идентификатор позиции\",\r\n        \"format\" : \"uuid\",\r\n        \"example\" : \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\"\r\n      },\r\n      \"total_price\" : {\r\n        \"minimum\" : 0,\r\n        \"type\" : \"number\",\r\n        \"description\" : \"Общая стоимость позиции\",\r\n        \"format\" : \"decimal\",\r\n        \"example\" : 89990.0\r\n      },\r\n      \"tax_amount\" : {\r\n        \"minimum\" : 0,\r\n        \"type\" : \"number\",\r\n        \"description\" : \"Сумма налога\",\r\n        \"format\" : \"decimal\",\r\n        \"example\" : 14998.33\r\n      }\r\n    }\r\n  }, {\r\n    \"$ref\" : \"#/components/schemas/OrderItem\"\r\n  } ]\r\n}",
+      "name": "OrderItemResponse",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [],
+      "relatedPages": []
+    }
+  ],
+  "links": [
+    {
+      "id": "aad05edd-51de-447b-9f14-334dff43fb5e",
+      "fromId": "2a3ea8d8-e5d2-48fe-819c-d763429f0dbd",
+      "toId": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "0abe3c7f-4c04-4e05-b3bc-439118b17258",
+      "fromId": "1428b9cd-44bd-47b5-b08f-5aec0be52d97",
+      "toId": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "18c60843-19a7-40d5-928c-09d2a3ee38bd",
+      "fromId": "6f66ddcf-4029-4a6f-b1ea-e53d0882bbdc",
+      "toId": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "be9c6f09-33ce-4582-a5ba-5c371d7aa344",
+      "fromId": "47a91a0a-d9f9-429c-b8fe-f1fadf99422e",
+      "toId": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "7f3d9439-a5be-451a-a6db-1fb59558af39",
+      "fromId": "532b2c07-fb4f-411b-9efb-51c965543846",
+      "toId": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "45feb971-1d38-4e10-9d5b-7736bd701fe1",
+      "fromId": "c723a2b5-537f-4537-96d3-4ed24456ee60",
+      "toId": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    }
+  ],
+  "errors": [],
+  "tags": [
+    "Orders"
+  ],
+  "edges": [
+    {
+      "id": "aad05edd-51de-447b-9f14-334dff43fb5e",
+      "source": "2a3ea8d8-e5d2-48fe-819c-d763429f0dbd",
+      "target": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "type": "custom",
+      "data": {
+        "color": "#6d2f43",
+        "eventId": null
+      }
+    },
+    {
+      "id": "0abe3c7f-4c04-4e05-b3bc-439118b17258",
+      "source": "1428b9cd-44bd-47b5-b08f-5aec0be52d97",
+      "target": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "type": "custom",
+      "data": {
+        "color": "#6d2f43",
+        "eventId": null
+      },
+      "selected": false
+    },
+    {
+      "id": "18c60843-19a7-40d5-928c-09d2a3ee38bd",
+      "source": "6f66ddcf-4029-4a6f-b1ea-e53d0882bbdc",
+      "target": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "type": "custom",
+      "data": {
+        "color": "#6d2f43",
+        "eventId": null
+      }
+    },
+    {
+      "id": "be9c6f09-33ce-4582-a5ba-5c371d7aa344",
+      "source": "47a91a0a-d9f9-429c-b8fe-f1fadf99422e",
+      "target": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "type": "custom",
+      "data": {
+        "color": "#6d2f43",
+        "eventId": null
+      }
+    },
+    {
+      "id": "7f3d9439-a5be-451a-a6db-1fb59558af39",
+      "source": "532b2c07-fb4f-411b-9efb-51c965543846",
+      "target": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "type": "custom",
+      "data": {
+        "color": "#6d2f43",
+        "eventId": null
+      }
+    },
+    {
+      "id": "45feb971-1d38-4e10-9d5b-7736bd701fe1",
+      "source": "c723a2b5-537f-4537-96d3-4ed24456ee60",
+      "target": "b00a646d-2685-40e7-bd0e-829a7ca66d40",
+      "type": "custom",
+      "data": {
+        "color": "#6d2f43",
+        "eventId": null
+      }
+    }
+  ]
+}

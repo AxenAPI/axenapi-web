@@ -1,0 +1,91 @@
+{
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "11",
+    "version" : "1.0.0"
+  },
+  "paths" : {
+    "/url1/1" : {
+      "get" : {
+        "tags" : [ "HTTP" ],
+        "summary" : "Retrieve a specific event by ID",
+        "parameters" : [ {
+          "name" : "string",
+          "in" : "path",
+          "description" : "string",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "description" : "Event: 3",
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/3"
+              }
+            },
+            "text/plain" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/3"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/3"
+                }
+              }
+            }
+          }
+        },
+        "x-http-name" : "http"
+      }
+    },
+    "/kafka/default/t0/1" : {
+      "post" : {
+        "tags" : [ "event1" ],
+        "responses" : {
+          "200" : {
+            "description" : "Event sent successfully"
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "1" : {
+        "type" : "object",
+        "properties" : {
+          "newProperty_1755504494821" : {
+            "type" : "string"
+          }
+        },
+        "x-incoming" : {
+          "topics" : [ "t0" ],
+          "tags" : [ "event1" ]
+        }
+      },
+      "3" : {
+        "type" : "object",
+        "properties" : {
+          "newProperty_1755088309079" : {
+            "type" : "string"
+          }
+        },
+        "x-incoming" : {
+          "topics" : [ "http" ],
+          "tags" : [ "HTTP" ]
+        }
+      }
+    }
+  }
+}

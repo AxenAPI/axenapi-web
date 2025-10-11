@@ -1,0 +1,157 @@
+
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "consume_one_event_service",
+    "description": "AxenAPI Specification for consume_one_event_service",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/events": {
+      "summary": "Retrieve a specific event by ID",
+      "description": "Description of the HTTP node",
+      "get": {
+        "tags" : [ "HTTP" ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "object",
+                  "description": "Тестовый объект",
+                  "example": "example",
+                  "properties": {
+                    "field1": {
+                      "type": "string"
+                    },
+                    "field2": {
+                      "$ref": "#/components/schemas/Request"
+                    }
+                  },
+                  "required": ["field1", "field2"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags" : [ "HTTP" ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "$ref": "#/components/schemas/Request"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                },
+                "required": ["event", "file", "files"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Response"
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "event": {
+                      "$ref": "#/components/schemas/Request"
+                    },
+                    "file": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "binary"
+                      }
+                    }
+                  },
+                  "required": ["event", "file", "files"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags" : [ "HTTP" ],
+        "requestBody": {
+          "content": {
+            "text/plain": {
+              "schema": {
+                "type": "object",
+                "description": "Тестовый объект",
+                "example": "example",
+                "properties": {
+                  "field1": {
+                    "type": "string"
+                  },
+                  "field2": {
+                    "$ref": "#/components/schemas/HttpContentTypeItem"
+                  }
+                },
+                "required": ["field1", "field2"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Request": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier"
+          }
+        },
+        "required": ["id"]
+      },
+      "Response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the event"
+          }
+        },
+        "required": ["id"]
+      }
+    }
+  }
+}

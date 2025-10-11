@@ -1,0 +1,6 @@
+startingVersion = '2.3.0'
+
+matching {
+    major = 2
+    minor = 3
+}

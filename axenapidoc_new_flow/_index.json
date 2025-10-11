@@ -1,0 +1,38 @@
+{
+  "id": "bbdfe768-b97e-4b2e-8e2b-5ce8d398e4fd",
+  "title": "Axen API Doc New Flow",
+  "tags": ["root", "docs", "test"],
+  "linked_objects": [],
+  "child_pages": [
+    {
+      "id": "48f44905-8dfc-42dc-a214-f82d13ff7aaf",
+      "title": "API",
+      "order": 1,
+      "has_children": true
+    },
+    {
+      "id": "578ace93-e604-477c-b074-dc2b4d68d79d",
+      "title": "Руководства",
+      "order": 2,
+      "has_children": false
+    },
+    {
+      "id": "2f62ce5d-bcab-40fc-a13b-84aceb0f2d0c",
+      "title": "Справочник",
+      "order": 3,
+      "has_children": false
+    },
+    {
+      "id": "eaccadf0-94d6-4d7e-b8c0-75cfec385893",
+      "title": "Примеры",
+      "order": 4,
+      "has_children": false
+    },
+    {
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "title": "Быстрый старт",
+      "order": 5,
+      "has_children": true
+    }
+  ]
+}

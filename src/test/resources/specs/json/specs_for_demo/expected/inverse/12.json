@@ -1,0 +1,30 @@
+{
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "renamed_12",
+    "version" : "1.0.0"
+  },
+  "paths" : {
+    "/kafka/default/t1/2" : {
+      "post" : {
+        "tags" : [ "event2" ],
+        "responses" : {
+          "200" : {
+            "description" : "Event sent successfully"
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "2" : {
+        "type" : "object",
+        "x-incoming" : {
+          "topics" : [ "t1" ],
+          "tags" : [ "event2" ]
+        }
+      }
+    }
+  }
+}

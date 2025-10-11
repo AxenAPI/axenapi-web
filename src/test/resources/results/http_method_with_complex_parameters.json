@@ -1,0 +1,204 @@
+{
+    "name":  "User Management API",
+    "nodes":  [
+                  {
+                      "id":  "123e4567-e89b-12d3-a456-426614174001",
+                      "name":  "User Management API",
+                      "type":  "SERVICE",
+                      "belongsToGraph":  [
+                                             "123e4567-e89b-12d3-a456-426614174001"
+                                         ],
+                      "nodeDescription":  "description",
+                      "tags":  [
+
+                               ],
+                      "documentationFileLinks":  [
+
+                                                 ]
+                  },
+                  {
+                      "id":  "223e4567-e89b-12d3-a456-426614174002",
+                      "name":  "POST /users/{userId}",
+                      "type":  "HTTP",
+                      "belongsToGraph":  [
+                                             "123e4567-e89b-12d3-a456-426614174001"
+                                         ],
+                      "nodeDescription":  "description",
+                      "nodeUrl":  "/users/{userId}",
+                      "methodType":  "POST",
+                      "tags":  [
+
+                               ],
+                      "documentationFileLinks":  [
+
+                                                 ],
+                      "httpParameters":  {
+                                             "pathParameters":  [
+                                                                    {
+                                                                        "name":  "userId",
+                                                                        "description":  "description",
+                                                                        "required":  true,
+                                                                        "type":  "string",
+                                                                        "schema":  "{\n              \"type\": \"string\",\n              \"format\": \"uuid\"\n            }",
+                                                                        "example":  "123e4567-e89b-12d3-a456-426614174000"
+                                                                    }
+                                                                ],
+                                             "queryParameters":  [
+                                                                     {
+                                                                         "name":  "includeDetails",
+                                                                         "description":  "description",
+                                                                         "required":  false,
+                                                                         "type":  "string",
+                                                                         "schema":  "{\"type\":\"string\",\"default\":\"false\",\"enum\":[\"true\",\"false\"]}",
+                                                                         "example":  "true"
+                                                                     }
+                                                                 ],
+                                             "headerParameters":  [
+                                                                      {
+                                                                          "name":  "Authorization",
+                                                                          "description":  "description",
+                                                                          "required":  true,
+                                                                          "type":  "string",
+                                                                          "schema":  "{\"type\":\"string\"}",
+                                                                          "example":  "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+                                                                      }
+                                                                  ]
+                                         },
+                      "httpRequestBody":  {
+                                              "description":  "description",
+                                              "required":  true,
+                                              "content":  [
+                                                              {
+                                                                  "mediaType":  "application/json",
+                                                                  "eventId":  "323e4567-e89b-12d3-a456-426614174003",
+                                                                  "example":  "{\"name\":\"РРІР°РЅРРІР°РЅРѕРІ\",\"email\":\"ivan.ivanov@example.com\",\"age\":30,\"isActive\":true}",
+                                                                  "examples":  [
+
+                                                                               ]
+                                                              }
+                                                          ]
+                                          },
+                      "httpResponses":  [
+                                            {
+                                                "statusCode":  "200",
+                                                "description":  "description",
+                                                "headers":  [
+
+                                                            ],
+                                                "content":  [
+                                                                {
+                                                                    "mediaType":  "application/json",
+                                                                    "eventId":  "423e4567-e89b-12d3-a456-426614174004",
+                                                                    "example":  "{\"id\":\"123e4567-e89b-12d3-a456-426614174000\",\"name\":\"РРІР°РЅРРІР°РЅРѕРІ\",\"email\":\"ivan.ivanov@example.com\",\"age\":30,\"isActive\":true,\"updatedAt\":\"2023-12-01T10:30:00Z\"}",
+                                                                    "examples":  [
+
+                                                                                 ]
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "statusCode":  "201",
+                                                "description":  "description",
+                                                "headers":  [
+
+                                                            ],
+                                                "content":  [
+                                                                {
+                                                                    "mediaType":  "application/json",
+                                                                    "eventId":  "523e4567-e89b-12d3-a456-426614174005",
+                                                                    "example":  "{\"id\":\"456e7890-e89b-12d3-a456-426614174001\",\"name\":\"РРІР°РЅРРІР°РЅРѕРІ\",\"email\":\"ivan.ivanov@example.com\",\"age\":30,\"isActive\":true,\"createdAt\":\"2023-12-01T10:30:00Z\"}",
+                                                                    "examples":  [
+
+                                                                                 ]
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "statusCode":  "400",
+                                                "description":  "description",
+                                                "headers":  [
+
+                                                            ],
+                                                "content":  [
+                                                                {
+                                                                    "mediaType":  "application/json",
+                                                                    "eventId":  "623e4567-e89b-12d3-a456-426614174006",
+                                                                    "example":  "{\"error\":\"VALIDATION_ERROR\",\"message\":\"РџРµСЂРµРґР°РЅС‹РЅРµРєРѕСЂСЂРµРєС‚РЅС‹РµРґР°РЅРЅС‹Рµ\",\"details\":[\"РџРѕР»Рµ\u0027email\u0027РґРѕР»Р¶РЅРѕСЃРѕРґРµСЂР¶Р°С‚СЊРєРѕСЂСЂРµРєС‚РЅС‹Р№emailР°РґСЂРµСЃ\",\"РџРѕР»Рµ\u0027age\u0027РґРѕР»Р¶РЅРѕР±С‹С‚СЊР±РѕР»СЊС€Рµ18\"]}",
+                                                                    "examples":  [
+
+                                                                                 ]
+                                                                }
+                                                            ]
+                                            }
+                                        ]
+                  }
+              ],
+    "events":  [
+                   {
+                       "id":  "323e4567-e89b-12d3-a456-426614174003",
+                       "name":  "UserCreateRequest",
+                       "schema":  "{\"required\":[\"email\",\"name\"],\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\",\"description\":\"description\"},\"email\":{\"type\":\"string\",\"description\":\"description\",\"format\":\"email\"},\"age\":{\"maximum\":120,\"minimum\":18,\"type\":\"integer\",\"description\":\"description\"},\"isActive\":{\"type\":\"boolean\",\"description\":\"description\"}},\"description\":\"description\"}",
+                       "tags":  [
+
+                                ],
+                       "eventDescription":  "description",
+                       "usageContext":  [
+                                            "HTTP"
+                                        ]
+                   },
+                   {
+                       "id":  "423e4567-e89b-12d3-a456-426614174004",
+                       "name":  "UserUpdateResponse",
+                       "schema":  "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"description\":\"description\",\"format\":\"uuid\"},\"name\":{\"type\":\"string\",\"description\":\"description\"},\"email\":{\"type\":\"string\",\"description\":\"description\",\"format\":\"email\"},\"age\":{\"type\":\"integer\",\"description\":\"description\"},\"isActive\":{\"type\":\"boolean\",\"description\":\"description\"},\"updatedAt\":{\"type\":\"string\",\"description\":\"description\",\"format\":\"date-time\"}},\"description\":\"description\"}",
+                       "tags":  [
+
+                                ],
+                       "eventDescription":  "description",
+                       "usageContext":  [
+                                            "HTTP"
+                                        ]
+                   },
+                   {
+                       "id":  "523e4567-e89b-12d3-a456-426614174005",
+                       "name":  "UserCreateResponse",
+                       "schema":  "{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"description\":\"description\",\"format\":\"uuid\"},\"name\":{\"type\":\"string\",\"description\":\"description\"},\"email\":{\"type\":\"string\",\"description\":\"description\",\"format\":\"email\"},\"age\":{\"type\":\"integer\",\"description\":\"description\"},\"isActive\":{\"type\":\"boolean\",\"description\":\"description\"},\"createdAt\":{\"type\":\"string\",\"description\":\"description\",\"format\":\"date-time\"}},\"description\":\"description\"}",
+                       "tags":  [
+
+                                ],
+                       "eventDescription":  "description",
+                       "usageContext":  [
+                                            "HTTP"
+                                        ]
+                   },
+                   {
+                       "id":  "623e4567-e89b-12d3-a456-426614174006",
+                       "name":  "ErrorResponse",
+                       "schema":  "{\"type\":\"object\",\"properties\":{\"error\":{\"type\":\"string\",\"description\":\"description\"},\"message\":{\"type\":\"string\",\"description\":\"description\"},\"details\":{\"type\":\"array\",\"description\":\"description\",\"items\":{\"type\":\"string\"}}},\"description\":\"description\"}",
+                       "tags":  [
+
+                                ],
+                       "eventDescription":  "description",
+                       "usageContext":  [
+                                            "HTTP"
+                                        ]
+                   }
+               ],
+    "links":  [
+                  {
+                      "id":  "723e4567-e89b-12d3-a456-426614174007",
+                      "fromId":  "223e4567-e89b-12d3-a456-426614174002",
+                      "toId":  "123e4567-e89b-12d3-a456-426614174001",
+                      "group":  null,
+                      "eventId":  null,
+                      "tags":  [
+
+                               ]
+                  }
+              ],
+    "errors":  [
+
+               ],
+    "tags":  [
+
+             ]
+}

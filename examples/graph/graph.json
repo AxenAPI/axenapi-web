@@ -1,0 +1,4807 @@
+{
+  "name": "f5b7e6dd-4776-4c49-af8e-268bfd36cafc&NotificationService&OrderService&PaymentService&EventGraph API",
+  "nodes": [
+    {
+      "id": "08501333-7e23-4a64-be66-009dbbadef4e",
+      "nodeDescription": "AxenAPI Specification for NotificationService",
+      "nodeUrl": null,
+      "belongsToGraph": [
+        "08501333-7e23-4a64-be66-009dbbadef4e"
+      ],
+      "name": "NotificationService",
+      "type": "SERVICE",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "9e997af9-788f-445d-9472-382e7589766b",
+      "nodeDescription": null,
+      "nodeUrl": null,
+      "belongsToGraph": [
+        "08501333-7e23-4a64-be66-009dbbadef4e"
+      ],
+      "name": "Notification",
+      "type": "TOPIC",
+      "brokerType": "KAFKA",
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "nodeDescription": null,
+      "nodeUrl": null,
+      "belongsToGraph": [
+        "08501333-7e23-4a64-be66-009dbbadef4e",
+        "c55cded4-aca7-4420-bc6d-cabbafc22097",
+        "cec9d9e3-9c8a-4ec7-9e3d-6ad8a78cabbe"
+      ],
+      "name": "main",
+      "type": "TOPIC",
+      "brokerType": "KAFKA",
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "c55cded4-aca7-4420-bc6d-cabbafc22097",
+      "nodeDescription": "AxenAPI Specification for OrderService",
+      "nodeUrl": null,
+      "belongsToGraph": [
+        "c55cded4-aca7-4420-bc6d-cabbafc22097"
+      ],
+      "name": "OrderService",
+      "type": "SERVICE",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "cec9d9e3-9c8a-4ec7-9e3d-6ad8a78cabbe",
+      "nodeDescription": "AxenAPI Specification for PaymentService",
+      "nodeUrl": null,
+      "belongsToGraph": [
+        "cec9d9e3-9c8a-4ec7-9e3d-6ad8a78cabbe"
+      ],
+      "name": "PaymentService",
+      "type": "SERVICE",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "1ea67271-18e2-4369-a958-000b6e029c40",
+      "nodeDescription": null,
+      "nodeUrl": "/createOrder",
+      "belongsToGraph": [],
+      "name": "createOrder",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": false,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "8f3ecf39-b301-4ea8-9e75-d387cae3aa0f"
+            },
+            "eventId": null
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "201",
+          "description": "",
+          "headers": [],
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f",
+      "nodeDescription": null,
+      "nodeUrl": null,
+      "belongsToGraph": [],
+      "name": "FrontOffice",
+      "type": "SERVICE",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "",
+            "description": "",
+            "required": false,
+            "type": "string",
+            "schema": "",
+            "example": null
+          }
+        ],
+        "queryParameters": [
+          {
+            "name": "",
+            "description": "",
+            "required": false,
+            "type": "string",
+            "schema": "",
+            "example": null
+          }
+        ],
+        "headerParameters": [
+          {
+            "name": "",
+            "description": "",
+            "required": false,
+            "type": "string",
+            "schema": "",
+            "example": null
+          }
+        ]
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": false,
+        "content": []
+      },
+      "httpResponses": []
+    },
+    {
+      "id": "30417e73-4624-489f-baff-8238afb84c22",
+      "nodeDescription": null,
+      "nodeUrl": null,
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "ApiService",
+      "type": "SERVICE",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [
+        "Git",
+        "Health",
+        "Documentation",
+        "Brokers",
+        "JSON",
+        "Http",
+        "Download",
+        "EventGraph"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "edc28cd7-ef48-4a40-9335-6988d0c6d1f5",
+      "nodeDescription": "Accepts EventGraph and a list of specification files to add services. Returns the updated EventGraph and a list of errors if any.\n",
+      "nodeUrl": "/addServiceToGraph",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /addServiceToGraph",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "EventGraph"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "136e0de6-5e6b-44cf-a028-1f67a166d8cc",
+      "nodeDescription": "Accepts an EventGraph object and validates whether it can generate an OpenAPI specification. Returns status \"OK\" and links to generated specification files on success, or status \"ERROR\" with an error message otherwise.\n",
+      "nodeUrl": "/generateSpec",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /generateSpec",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [
+          {
+            "name": "format",
+            "description": "Format of the downloadable specification file (default is json)",
+            "required": false,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\",\r\n  \"default\" : \"json\",\r\n  \"enum\" : [ \"json\", \"yaml\" ]\r\n}",
+            "example": null
+          }
+        ],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            },
+            "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "OpenAPI specification generation successful",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Validation or specification generation failed due to invalid input or unsupported format",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error during processing",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "72affc7f-9e2b-4f00-b198-ef338fc7a7d3",
+      "nodeDescription": "Принимает EventGraphDTO, генерирует OpenAPI спецификации для каждого сервисного узла. Возвращает ссылку для скачивания файлов в zip-архиве.\n",
+      "nodeUrl": "/generateCode",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /generateCode",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/GenerateCodeRequest\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "cd871e76-2923-4362-8e68-58f2c2dffca8"
+            },
+            "eventId": "cd871e76-2923-4362-8e68-58f2c2dffca8"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Ссылка для скачивания zip-архива с сгенерированными файлами",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/zip",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/zip",
+                "description": "{\"content\":{\"application/zip\":{\"schema\":{\"type\":\"string\",\"format\":\"binary\",\"exampleSetFlag\":false,\"types\":[\"string\"]},\"exampleSetFlag\":false}}}",
+                "format": "json"
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Некорректная структура EventGraphDTO",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Внутренняя ошибка сервиса при генерации кода",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "da89873e-d79c-4a6e-85d3-e37263918df5",
+      "nodeDescription": "Accepts an EventGraph object and two node UUIDs (`from`, `to`).  Returns all found paths between these nodes as arrays of LinkDTOs and a list of unique tags used in the paths.\n",
+      "nodeUrl": "/calculateAllPaths",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /calculateAllPaths",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"required\" : [ \"eventGraph\", \"from\", \"to\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"eventGraph\" : {\r\n      \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n    },\r\n    \"from\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Starting node UUID\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"to\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Destination node UUID\",\r\n      \"format\" : \"uuid\"\r\n    }\r\n  }\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "EventGraph"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            },
+            "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Successfully calculated paths",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid input",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fe892bc3-8a37-4ae2-b305-0b2f04a05917",
+      "nodeDescription": "Accepts a service node UUID and returns the OpenAPI specification as a string.\n",
+      "nodeUrl": "/getServiceSpecification",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /getServiceSpecification",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"required\" : [ \"eventGraph\", \"serviceNodeId\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"serviceNodeId\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"UUID of the service node\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"eventGraph\" : {\r\n      \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n    }\r\n  }\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "EventGraph"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            },
+            "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Successfully retrieved service specification",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid input or service node not found",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6c46ecf1-9512-43a2-9b4c-99aabdafe537",
+      "nodeDescription": "Accepts a service node UUID and a new specification string. Updates the service in the EventGraph and returns the updated EventGraph.\n",
+      "nodeUrl": "/updateServiceSpecification",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /updateServiceSpecification",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"required\" : [ \"eventGraph\", \"serviceNodeId\", \"specification\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"serviceNodeId\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"UUID of the service node to update\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"specification\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"New OpenAPI specification as a string\",\r\n      \"example\" : \"openapi: 3.0.1\\ninfo:\\n  title: Updated Service API\\n  version: 1.0.0\\n...\"\r\n    },\r\n    \"eventGraph\" : {\r\n      \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n    }\r\n  }\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "EventGraph"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            },
+            "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Successfully updated service specification",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+              },
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid input, service node not found, or invalid specification",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b218e9f4-10f7-48b5-8355-8a739427ab35",
+      "nodeDescription": "Accepts a JSON schema as a string and generates an example JSON based on the schema.\n",
+      "nodeUrl": "/generateJsonExample",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /generateJsonExample",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"required\" : [ \"jsonSchema\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"jsonSchema\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"The JSON schema as a string.\"\r\n    }\r\n  }\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "JSON"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": null
+            },
+            "eventId": null
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "A JSON example generated from the provided schema.",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid input data.",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "27e5c736-ecba-4036-9c4d-4fde752096ff",
+      "nodeDescription": "Accepts a JSON input as a string and generates a JSON schema based on that input.\n",
+      "nodeUrl": "/generateJsonSchema",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /generateJsonSchema",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"required\" : [ \"jsonInput\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"jsonInput\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"The JSON input as a string.\"\r\n    }\r\n  }\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "JSON"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": null
+            },
+            "eventId": null
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "A JSON schema generated from the provided JSON input.",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid input data.",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a46811fb-2512-45b1-a513-c29535bcfdde",
+      "nodeDescription": "Accepts an EventGraphDTO object and an optional list of service UUIDs. Generates Markdown documentation for the selected services and their interactions, or for the entire graph if no IDs are specified. Returns a download link to the generated README.md file.\n",
+      "nodeUrl": "/generateMarkdown",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /generateMarkdown",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [
+          {
+            "name": "serviceIds",
+            "description": "Optional list of service UUIDs to generate documentation for.",
+            "required": false,
+            "type": "array",
+            "schema": "{\r\n  \"type\" : \"array\",\r\n  \"items\" : {\r\n    \"type\" : \"string\",\r\n    \"format\" : \"uuid\"\r\n  }\r\n}",
+            "example": null
+          }
+        ],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            },
+            "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Markdown documentation generation successful",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid EventGraphDTO input",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error during Markdown generation",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "652e07a5-4075-4a6d-99da-9cbfc972c032",
+      "nodeDescription": "Accepts an EventGraphDTO object and an optional list of service UUIDs. Generates DOCX documentation for the selected services and their interactions, or for the entire graph if no IDs are specified. Returns a download link to the generated README.docx file.\n",
+      "nodeUrl": "/generateDocx",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /generateDocx",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [
+          {
+            "name": "serviceIds",
+            "description": "Optional list of service UUIDs to generate documentation for.",
+            "required": false,
+            "type": "array",
+            "schema": "{\r\n  \"type\" : \"array\",\r\n  \"items\" : {\r\n    \"type\" : \"string\",\r\n    \"format\" : \"uuid\"\r\n  }\r\n}",
+            "example": null
+          }
+        ],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            },
+            "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "DOCX documentation generation successful",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid EventGraphDTO input",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error during DOCX generation",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7612b843-6c86-4175-b149-a4fafa4a45fd",
+      "nodeDescription": "Accepts an EventGraphDTO object and an optional list of service UUIDs. Generates PDF documentation for the selected services and their interactions, or for the entire graph if no IDs are specified. Returns a download link to the generated README.pdf file.\n",
+      "nodeUrl": "/generatePdf",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /generatePdf",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [
+          {
+            "name": "serviceIds",
+            "description": "Optional list of service UUIDs to generate documentation for.",
+            "required": false,
+            "type": "array",
+            "schema": "{\r\n  \"type\" : \"array\",\r\n  \"items\" : {\r\n    \"type\" : \"string\",\r\n    \"format\" : \"uuid\"\r\n  }\r\n}",
+            "example": null
+          }
+        ],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            },
+            "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "PDF documentation generation successful",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid EventGraphDTO input",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error during PDF generation",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f6735720-2e4a-43e1-9338-13f7d680c73f",
+      "nodeDescription": "Accepts an EventGraphDTO object and generates a single consolidated PDF (or DOCX) document containing both the documentation and specifications for all services in the graph. For each service, a Markdown-based section is created and converted to PDF, preserving any links between services. At the end of the PDF, the raw specifications for each service are appended, each prefixed with a heading \"Specification of service <service name>\".\n",
+      "nodeUrl": "/generateAllServicePdf",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /generateAllServicePdf",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+            },
+            "eventId": "6200d7ef-49a8-47af-a271-0a86353e531e"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "PDF documentation generation successful",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/octet-stream",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/octet-stream",
+                "description": "{\"content\":{\"application/octet-stream\":{\"schema\":{\"type\":\"string\",\"format\":\"binary\",\"exampleSetFlag\":false,\"types\":[\"string\"]},\"examples\":{\"example1\":{\"summary\":\"Example DOCX file\",\"value\":\"(binary content)\",\"valueSetFlag\":true}},\"exampleSetFlag\":false}}}",
+                "format": "json"
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid EventGraphDTO input",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error during PDF generation",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a31570bd-66c9-493f-991c-ad9d0aa4fd7f",
+      "nodeDescription": null,
+      "nodeUrl": "/download/docx/{fileId}.docx",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /download/docx/{fileId}.docx",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Download"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "fileId",
+            "description": "Identifier of the DOCX specification",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "DOCX file successfully retrieved",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": "DOCX file not found",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Error while reading DOCX blob",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8e6285c8-50ab-4d75-af40-6b1f07cc0a50",
+      "nodeDescription": null,
+      "nodeUrl": "/download/pdf/{fileId}.pdf",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /download/pdf/{fileId}.pdf",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Download"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "fileId",
+            "description": "Identifier of the PDF specification",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "PDF file successfully retrieved",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/pdf",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/pdf",
+                "description": "{\"content\":{\"application/pdf\":{\"schema\":{\"type\":\"string\",\"format\":\"binary\",\"exampleSetFlag\":false,\"types\":[\"string\"]},\"exampleSetFlag\":false}}}",
+                "format": "json"
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "PDF file not found",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Error while reading PDF blob",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2ceb06b0-b6c5-4df7-9211-f186718e7fbc",
+      "nodeDescription": null,
+      "nodeUrl": "/download/markdown/{fileId}.md",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /download/markdown/{fileId}.md",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Download"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "fileId",
+            "description": "Identifier of the Markdown specification",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Markdown file successfully retrieved",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": "Markdown file not found",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Error while reading Markdown CLOB",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1b1cbc60-8eaa-4d72-a49a-6a17c336aed5",
+      "nodeDescription": null,
+      "nodeUrl": "/download/specs/{fileId}.json",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /download/specs/{fileId}.json",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Download"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "fileId",
+            "description": "Identifier of the JSON specification",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "JSON specification successfully retrieved",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "JSON file not found",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Error while reading JSON CLOB",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cb7b0698-ec40-4cd6-a8d0-68a2f3a6c871",
+      "nodeDescription": null,
+      "nodeUrl": "/download/specs/{fileId}.yaml",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /download/specs/{fileId}.yaml",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Download"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "fileId",
+            "description": "Identifier of the YAML specification",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "YAML specification successfully retrieved",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": "YAML file not found",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Error while reading YAML CLOB",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "85391e86-86c3-4d13-abed-3f177b804df2",
+      "nodeDescription": "Accepts Markdown content and a relative file path, then saves the content to a .md file on the server.\n",
+      "nodeUrl": "/saveMarkdown",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /saveMarkdown",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"required\" : [ \"filePath\", \"markdown\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"markdown\" : {\r\n      \"type\" : \"string\",\r\n      \"example\" : \"# Title\\nSome **markdown** content.\\n\"\r\n    },\r\n    \"filePath\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Relative path (e.g., \\\"markdown/readme_1.md\\\")\",\r\n      \"example\" : \"markdown/readme_1.md\"\r\n    }\r\n  }\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": [
+          {
+            "name": "Authorization",
+            "description": "Git token, e.g. \"Bearer ghp_xxx...\"",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ]
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": null
+            },
+            "eventId": null
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "201",
+          "description": "Markdown file successfully saved",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Invalid Markdown input",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error during saving Markdown",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3ea8aed9-226f-47cc-9a74-3efda725fb97",
+      "nodeDescription": "Return path where documentation was cloned\n",
+      "nodeUrl": "/cloneDocumentation",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /cloneDocumentation",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Documentation was cloned successfully",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "text/plain",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "text/plain",
+                "description": "{\"content\":{\"text/plain\":{\"schema\":{\"type\":\"string\",\"exampleSetFlag\":false,\"types\":[\"string\"]},\"exampleSetFlag\":false}}}",
+                "format": "json"
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Bad request",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error cloning documentation",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8145444d-de18-414c-9f62-e97a334e0eb1",
+      "nodeDescription": "commit documentation\n",
+      "nodeUrl": "/commitDocumentation",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /commitDocumentation",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "201",
+          "description": "documentation was committed",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "400",
+          "description": "Bad request",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error commit documentation",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "19b12fa7-3874-4fda-a5c6-b0ba5eff0446",
+      "nodeDescription": "Return merge request url\n",
+      "nodeUrl": "/createMRDocumentation",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /createMRDocumentation",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Merge request was created successfully",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "text/plain",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "text/plain",
+                "description": "{\"content\":{\"text/plain\":{\"schema\":{\"type\":\"string\",\"exampleSetFlag\":false,\"types\":[\"string\"]},\"exampleSetFlag\":false}}}",
+                "format": "json"
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error creating merge request",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5b21ef8a-7720-4fa8-84af-004b108c66d7",
+      "nodeDescription": "git add documentation\n",
+      "nodeUrl": "/addDocumentation",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /addDocumentation",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Path to documentation file in repository\",\r\n  \"example\" : \"section1/readme_1.md\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "text/plain",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "text/plain",
+              "description": "{\"content\":{\"text/plain\":{\"schema\":{\"type\":\"string\",\"description\":\"Path to documentation file in repository\",\"example\":\"section1/readme_1.md\",\"exampleSetFlag\":true,\"types\":[\"string\"]},\"exampleSetFlag\":false}}}",
+              "format": "json"
+            },
+            "eventId": null
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "documentation was added",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "400",
+          "description": "Bad request",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error add documentation",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6cf9aed5-56f0-440a-a5a5-e23d82999ed0",
+      "nodeDescription": "get documentation status\n",
+      "nodeUrl": "/documentationStatus",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /documentationStatus",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "status successfully received",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "text/plain",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "text/plain",
+                "description": "{\"content\":{\"text/plain\":{\"schema\":{\"type\":\"string\",\"exampleSetFlag\":false,\"types\":[\"string\"]},\"exampleSetFlag\":false}}}",
+                "format": "json"
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Bad request",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Internal server error get documentation status",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6ab20c62-108a-4c49-b9c3-ad9e4d3c19f0",
+      "nodeDescription": "Simple endpoint to check if the service is up and running.",
+      "nodeUrl": "/health",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /health",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Health"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Service is running",
+          "headers": [],
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "9634cb8c-6dde-47e4-90eb-6e2ecfdf302c",
+      "nodeDescription": null,
+      "nodeUrl": "/git",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /git",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "List of all git repository entities",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+              },
+              "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b3d50602-a423-4661-91d4-ab14b290fdd1",
+      "nodeDescription": null,
+      "nodeUrl": "/git",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /git",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/GitRepoDto\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+            },
+            "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Success created git repository entity",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+              },
+              "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Bad request",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "519ac534-d3e7-4ee7-b6cd-5549fd886d42",
+      "nodeDescription": null,
+      "nodeUrl": "/git/{id}",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /git/{id}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "id",
+            "description": null,
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Git repository entity",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+              },
+              "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Not found git repository entity",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6857e32f-40ff-4d64-9d11-99ff3691a239",
+      "nodeDescription": null,
+      "nodeUrl": "/git/{id}",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "PUT /git/{id}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/GitRepoDto\"\r\n}",
+      "responseBody": null,
+      "methodType": "PUT",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "id",
+            "description": null,
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+            },
+            "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Success updated git repository entity",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+              },
+              "eventId": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Bad request",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Not found git repository entity",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dd604beb-e382-4333-82be-e40b2c28635d",
+      "nodeDescription": null,
+      "nodeUrl": "/git/{id}",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "DELETE /git/{id}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "DELETE",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "id",
+            "description": null,
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Success delete git repository entity",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": "Not found git repository entity",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "048445f1-61a6-414f-94ea-1f6e6bf093b3",
+      "nodeDescription": null,
+      "nodeUrl": "/git/{id}/enabled/{enabled}",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "PATCH /git/{id}/enabled/{enabled}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "PATCH",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "id",
+            "description": null,
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          },
+          {
+            "name": "enabled",
+            "description": null,
+            "required": true,
+            "type": "boolean",
+            "schema": "{\r\n  \"type\" : \"boolean\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Выбранный репозиторий успешно включен/отключен",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": "Репозиторий не найден",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7cd699a9-364b-4755-a12b-88c35693821b",
+      "nodeDescription": "Возвращает список media types, для которых реализованы собственные подтипы HttpContentBody. Сейчас поддерживается только application/json.",
+      "nodeUrl": "/availableHttpContentTypes",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /availableHttpContentTypes",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Http"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Список поддерживаемых media types",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": "[ \"application/json\" ]",
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "336eb9d5-6a11-49b8-a8b5-bc4fe97a8a7b"
+              },
+              "eventId": "336eb9d5-6a11-49b8-a8b5-bc4fe97a8a7b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "20489bd9-c0f3-473b-aa33-6b79cc9fa1b7",
+      "nodeDescription": null,
+      "nodeUrl": "/brokers",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /brokers",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Brokers"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "List of brokers",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "007eb0fd-6f29-4b96-97c7-61a486cd0c89"
+              },
+              "eventId": "007eb0fd-6f29-4b96-97c7-61a486cd0c89"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5aa862e0-2226-460b-87fe-e4fac017d68c",
+      "nodeDescription": null,
+      "nodeUrl": "/brokers",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /brokers",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/Broker\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Brokers"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "007eb0fd-6f29-4b96-97c7-61a486cd0c89"
+            },
+            "eventId": "007eb0fd-6f29-4b96-97c7-61a486cd0c89"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "201",
+          "description": "Broker successfully added",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "007eb0fd-6f29-4b96-97c7-61a486cd0c89"
+              },
+              "eventId": "007eb0fd-6f29-4b96-97c7-61a486cd0c89"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1aec3fa5-7a43-4440-a715-3270b0f6d041",
+      "nodeDescription": null,
+      "nodeUrl": "/brokers/{id}",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /brokers/{id}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Brokers"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "id",
+            "description": "Unique identifier of the broker",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Broker found",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "007eb0fd-6f29-4b96-97c7-61a486cd0c89"
+              },
+              "eventId": "007eb0fd-6f29-4b96-97c7-61a486cd0c89"
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Broker not found",
+          "headers": [],
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "1b1b232a-da80-409f-bca7-29140160dfe4",
+      "nodeDescription": null,
+      "nodeUrl": "/brokers/{id}",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "DELETE /brokers/{id}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "DELETE",
+      "tags": [
+        "Brokers"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "id",
+            "description": "Unique identifier of the broker",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "204",
+          "description": "Broker successfully deleted",
+          "headers": [],
+          "content": []
+        },
+        {
+          "statusCode": "404",
+          "description": "Broker not found",
+          "headers": [],
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "9eb1db98-c656-4ef3-90ea-927c541ecd90",
+      "nodeDescription": "Возвращает список всех веток репозитория с информацией об их статусе относительно удалённого репозитория и базовой ветки (develop), а также дату и время последнего коммита. Поле \"current\" указывает на текущую ветку в локальном репозитории.\n",
+      "nodeUrl": "/git/branches",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /git/branches",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Список веток",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "d7c90b6d-7a5b-4f92-a6f4-9447dd35b379"
+              },
+              "eventId": "d7c90b6d-7a5b-4f92-a6f4-9447dd35b379"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Некорректный запрос. Возникает, если локальный репозиторий ещё не клонирован или запрос некорректен.",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cf2dd180-d0b6-4c9b-a5b0-59447c72f359",
+      "nodeDescription": "Выполняет переход на существующую ветку `name`. Если ветка не существует, возвращает ошибку 404.",
+      "nodeUrl": "/git/checkout/{name}",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /git/checkout/{name}",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "name",
+            "description": "Название ветки для переключения",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Успешный переход на ветку",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Ветка не найдена",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Внутренняя ошибка сервера",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1e4b3f31-978a-486a-a4a2-08f886c130e8",
+      "nodeDescription": "Создает новую ветку `name` и выполняет переход. Если ветка уже существует, возвращает ошибку 400.",
+      "nodeUrl": "/git/checkout/{name}/create",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "GET /git/checkout/{name}/create",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "GET",
+      "tags": [
+        "Git"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "name",
+            "description": "Название создаваемой ветки",
+            "required": true,
+            "type": "string",
+            "schema": "{\r\n  \"type\" : \"string\"\r\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": null,
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Ветка создана и активирована",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Ветка уже существует",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Внутренняя ошибка сервера",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": null
+              },
+              "eventId": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "864b8fc4-28a7-4218-9394-b7dddcf37211",
+      "nodeDescription": "Создаёт новую страницу документации в указанном каталоге выбранного репозитория. Поддерживаются типы страниц: Markdown (.md), PlantUML (.puml), OpenAPI/Swagger (.yaml).\n",
+      "nodeUrl": "/documentation/pages",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /documentation/pages",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/CreateDocumentPageRequest\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "73a42aab-ce82-419b-9cd4-02eed20cf347"
+            },
+            "eventId": "73a42aab-ce82-419b-9cd4-02eed20cf347"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "201",
+          "description": "Страница создана",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "79b96955-7fcb-45ea-aeca-4ea0c7caa94b"
+              },
+              "eventId": "79b96955-7fcb-45ea-aeca-4ea0c7caa94b"
+            }
+          ]
+        },
+        {
+          "statusCode": "400",
+          "description": "Некорректные параметры запроса",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "409",
+          "description": "Страница уже существует",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Внутренняя ошибка при создании страницы",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7a32b6b0-7f21-48e4-932f-525dc7022fe0",
+      "nodeDescription": "Удаляет страницу документации по относительному пути в выбранном репозитории.\n",
+      "nodeUrl": "/documentation/pages",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "DELETE /documentation/pages",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/DeleteDocumentPageRequest\"\r\n}",
+      "responseBody": null,
+      "methodType": "DELETE",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "66856e5e-755e-4480-bedb-3c6ce7a1b6c3"
+            },
+            "eventId": "66856e5e-755e-4480-bedb-3c6ce7a1b6c3"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Страница удалена",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "65789fe9-3881-45e8-a9e5-00069da1d6b7"
+              },
+              "eventId": "65789fe9-3881-45e8-a9e5-00069da1d6b7"
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Страница не найдена",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Внутренняя ошибка при удалении страницы",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1074ca05-90f9-4daa-a09b-a8533b4a0c77",
+      "nodeDescription": "Перемещает страницу документации в указанный каталог внутри выбранного репозитория. Можно указать порядковый номер страницы в целевом каталоге.\n",
+      "nodeUrl": "/documentation/pages/move",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /documentation/pages/move",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/MoveDocumentPageRequest\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "b5690955-4dc5-40a7-9171-af6626e30e93"
+            },
+            "eventId": "b5690955-4dc5-40a7-9171-af6626e30e93"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Страница перемещена",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "7ad6d3f3-dee0-4d25-a038-063af01a67d8"
+              },
+              "eventId": "7ad6d3f3-dee0-4d25-a038-063af01a67d8"
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Страница или целевой каталог не найдены",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Внутренняя ошибка при перемещении страницы",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f3368794-83cb-4564-82b2-1915c55e4214",
+      "nodeDescription": "Переименовывает страницу документации, сохраняя расширение исходного файла.\n",
+      "nodeUrl": "/documentation/pages/rename",
+      "belongsToGraph": [
+        "30417e73-4624-489f-baff-8238afb84c22"
+      ],
+      "name": "POST /documentation/pages/rename",
+      "type": "HTTP",
+      "brokerType": null,
+      "requestBody": "{\r\n  \"$ref\" : \"#/components/schemas/RenameDocumentPageRequest\"\r\n}",
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [
+        "Documentation"
+      ],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": true,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {
+              "type": "application/json",
+              "eventId": "787ee954-87fc-45ba-95ac-97a084adc4cd"
+            },
+            "eventId": "787ee954-87fc-45ba-95ac-97a084adc4cd"
+          }
+        ]
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Страница переименована",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "547d8838-3ee8-4f35-9b1c-b8fee5d5bea3"
+              },
+              "eventId": "547d8838-3ee8-4f35-9b1c-b8fee5d5bea3"
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Страница не найдена",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "409",
+          "description": "Конфликт имени — страница с таким именем уже существует в каталоге",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        },
+        {
+          "statusCode": "500",
+          "description": "Внутренняя ошибка при переименовании страницы",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+              },
+              "eventId": "fa7f558c-9050-4cf3-a76d-8ac13f95227b"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "815ca914-7e93-42cd-a2cc-3e2a71e138b7",
+      "schema": "{\n  \"type\" : \"object\",\n  \"description\" : \"Event published when a new order is created\",\n  \"x-incoming\" : {\n    \"topics\" : [ \"Notification\" ]\n  }\n}",
+      "name": "OrderCreatedEvent",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Event published when a new order is created",
+      "usageContext": [
+        "ASYNC_MESSAGING"
+      ]
+    },
+    {
+      "id": "09f2772c-c229-4c72-9f31-00693a352945",
+      "schema": "{\n  \"type\" : \"object\",\n  \"x-incoming\" : {\n    \"topics\" : [ \"OrderTopic\" ]\n  }\n}",
+      "name": "OrderProcessedEvent",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "ASYNC_MESSAGING"
+      ]
+    },
+    {
+      "id": "8f3ecf39-b301-4ea8-9e75-d387cae3aa0f",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"description\" : \"Object for create new order\",\r\n  \"properties\" : {\r\n    \"id\": {\r\n    \"type\": \"string\"\r\n  }}\r\n}",
+      "name": "CreateOrder",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "",
+      "usageContext": []
+    },
+    {
+      "id": "6200d7ef-49a8-47af-a271-0a86353e531e",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"name\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Name of the EventGraph.\",\r\n      \"example\" : \"SampleEventGraph\"\r\n    },\r\n    \"nodes\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"List of nodes in the EventGraph.\",\r\n      \"example\" : [ {\r\n        \"id\" : \"123e4567-e89b-12d3-a456-426614174000\",\r\n        \"name\" : \"ServiceNode1\",\r\n        \"type\" : \"SERVICE\",\r\n        \"belongsToGraph\" : [ \"ServiceNode1\" ]\r\n      }, {\r\n        \"id\" : \"223e4567-e89b-12d3-a456-426614174003\",\r\n        \"name\" : \"ServiceNode2\",\r\n        \"type\" : \"SERVICE\",\r\n        \"belongsToGraph\" : [ \"ServiceNode2\" ]\r\n      }, {\r\n        \"id\" : \"323e4567-e89b-12d3-a456-426614174006\",\r\n        \"name\" : \"TopicNode1\",\r\n        \"type\" : \"TOPIC\",\r\n        \"belongsToGraph\" : [ \"ServiceNode1\" ]\r\n      }, {\r\n        \"id\" : \"323e4567-e89b-12d3-a456-426614174008\",\r\n        \"name\" : \"TopicNode2\",\r\n        \"type\" : \"TOPIC\",\r\n        \"belongsToGraph\" : [ \"ServiceNode2\" ]\r\n      } ],\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/NodeDTO\"\r\n      }\r\n    },\r\n    \"events\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"List of nodes in the EventGraph.\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/EventDTO\"\r\n      }\r\n    },\r\n    \"links\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"List of links in the EventGraph.\",\r\n      \"example\" : [ {\r\n        \"fromId\" : \"123e4567-e89b-12d3-a456-426614174000\",\r\n        \"toId\" : \"323e4567-e89b-12d3-a456-426614174006\",\r\n        \"eventId\" : \"123e4567-e89b-12d3-a456-426614174001\"\r\n      }, {\r\n        \"fromId\" : \"223e4567-e89b-12d3-a456-426614174003\",\r\n        \"toId\" : \"323e4567-e89b-12d3-a456-426614174008\",\r\n        \"eventId\" : \"223e4567-e89b-12d3-a456-426614174004\"\r\n      } ],\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/LinkDTO\"\r\n      }\r\n    },\r\n    \"errors\" : {\r\n      \"type\" : \"array\",\r\n      \"example\" : [ {\r\n        \"fileName\" : \"service1.yaml\",\r\n        \"errorMessage\" : \"Invalid service definition\"\r\n      } ],\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/ErrorDTO\"\r\n      }\r\n    },\r\n    \"tags\" : {\r\n      \"uniqueItems\" : true,\r\n      \"type\" : \"array\",\r\n      \"items\" : {\r\n        \"type\" : \"string\"\r\n      }\r\n    }\r\n  }\r\n}",
+      "name": "EventGraphDTO",
+      "tags": [
+        "Documentation",
+        "EventGraph"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "fa7f558c-9050-4cf3-a76d-8ac13f95227b",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"code\" : {\r\n      \"type\" : \"integer\",\r\n      \"description\" : \"Message code\",\r\n      \"example\" : 50001\r\n    },\r\n    \"message\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Response message\",\r\n      \"example\" : \"Empty response from specification generator\"\r\n    },\r\n    \"status\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Indicates failure due to client error\",\r\n      \"example\" : \"ERROR\"\r\n    }\r\n  }\r\n}",
+      "name": "BaseResponse",
+      "tags": [
+        "Git",
+        "Documentation",
+        "JSON",
+        "Download",
+        "EventGraph"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "cd871e76-2923-4362-8e68-58f2c2dffca8",
+      "schema": "{\r\n  \"required\" : [ \"eventGraph\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"eventGraph\" : {\r\n      \"$ref\" : \"#/components/schemas/EventGraphDTO\"\r\n    },\r\n    \"serviceIds\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Список ID сервисов, для которых нужно сгенерировать код. Если не указан, генерируются все сервисы\",\r\n      \"items\" : {\r\n        \"type\" : \"string\",\r\n        \"format\" : \"uuid\"\r\n      }\r\n    },\r\n    \"brokerUrls\" : {\r\n      \"type\" : \"object\",\r\n      \"additionalProperties\" : {\r\n        \"type\" : \"string\",\r\n        \"example\" : \"http://localhost:9092\"\r\n      },\r\n      \"description\" : \"URL-адреса брокеров, применяются ко всем сервисам. На каждый тип брокера один URL.\"\r\n    }\r\n  }\r\n}",
+      "name": "GenerateCodeRequest",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "1a2dfc8c-c81d-43a8-8f21-3f3ed3583f9c",
+      "schema": "{\r\n  \"required\" : [ \"authType\", \"enabled\", \"status\", \"type\", \"url\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"id\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"service\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"url\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"authType\" : {\r\n      \"type\" : \"string\",\r\n      \"enum\" : [ \"TOKEN\", \"LOGIN\" ]\r\n    },\r\n    \"token\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"login\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"password\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"status\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"enabled\" : {\r\n      \"type\" : \"boolean\",\r\n      \"description\" : \"Признак активного репозитория, доступного для работы\",\r\n      \"x-field-extra-annotation\" : \"@jakarta.validation.constraints.NotNull\"\r\n    },\r\n    \"type\" : {\r\n      \"type\" : \"string\",\r\n      \"enum\" : [ \"CODE\", \"DOCUMENTATION\" ]\r\n    }\r\n  }\r\n}",
+      "name": "GitRepoDto",
+      "tags": [
+        "Git"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "007eb0fd-6f29-4b96-97c7-61a486cd0c89",
+      "schema": "{\r\n  \"required\" : [ \"name\", \"type\", \"url\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"id\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Unique identifier of the broker\",\r\n      \"format\" : \"uuid\",\r\n      \"example\" : \"123e4567-e89b-12d3-a456-426614174000\"\r\n    },\r\n    \"name\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Name of the broker\",\r\n      \"example\" : \"Kafka\"\r\n    },\r\n    \"type\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Type of the broker (e.g., KAFKA, MQTT)\",\r\n      \"example\" : \"KAFKA\"\r\n    },\r\n    \"url\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Broker URL\",\r\n      \"example\" : \"http://broker1.example.com:9092\"\r\n    }\r\n  }\r\n}",
+      "name": "Broker",
+      "tags": [
+        "Brokers"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "73a42aab-ce82-419b-9cd4-02eed20cf347",
+      "schema": "{\r\n  \"required\" : [ \"pageName\", \"targetDirectory\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"targetDirectory\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Относительный путь каталога, где создать страницу\",\r\n      \"example\" : \"documentation/article/section1\"\r\n    },\r\n    \"pageName\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Имя страницы без расширения; расширение определяется по полю kind\",\r\n      \"example\" : \"qqq\"\r\n    },\r\n    \"kind\" : {\r\n      \"$ref\" : \"#/components/schemas/DocumentPageKind\"\r\n    }\r\n  }\r\n}",
+      "name": "CreateDocumentPageRequest",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "79b96955-7fcb-45ea-aeca-4ea0c7caa94b",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"relativePath\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Относительный путь к созданному файлу\",\r\n      \"example\" : \"documentation/article/section1/qqq.md\"\r\n    }\r\n  }\r\n}",
+      "name": "CreateDocumentPageResponse",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "66856e5e-755e-4480-bedb-3c6ce7a1b6c3",
+      "schema": "{\r\n  \"required\" : [ \"relativePath\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"relativePath\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Относительный путь удаляемой страницы (.md/.puml/.yaml)\",\r\n      \"example\" : \"documentation/article/section1/qqq.md\"\r\n    }\r\n  }\r\n}",
+      "name": "DeleteDocumentPageRequest",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "65789fe9-3881-45e8-a9e5-00069da1d6b7",
+      "schema": "{\r\n  \"required\" : [ \"parentHasChildren\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"message\" : {\r\n      \"type\" : \"string\",\r\n      \"example\" : \"Страница удалена\"\r\n    },\r\n    \"parentHasChildren\" : {\r\n      \"type\" : \"boolean\",\r\n      \"description\" : \"true — если после удаления у родительского каталога остались дочерние страницы\",\r\n      \"example\" : true\r\n    }\r\n  }\r\n}",
+      "name": "DeleteDocumentPageResponse",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "b5690955-4dc5-40a7-9171-af6626e30e93",
+      "schema": "{\r\n  \"required\" : [ \"destinationDirectory\", \"page\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"destinationDirectory\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Относительный путь каталога, куда переносится страница\",\r\n      \"example\" : \"documentation/article/section2\"\r\n    },\r\n    \"page\" : {\r\n      \"$ref\" : \"#/components/schemas/DocumentPageRef\"\r\n    },\r\n    \"order\" : {\r\n      \"type\" : \"integer\",\r\n      \"description\" : \"Порядковый номер страницы в новом месте\",\r\n      \"format\" : \"int32\",\r\n      \"example\" : 2\r\n    }\r\n  }\r\n}",
+      "name": "MoveDocumentPageRequest",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "7ad6d3f3-dee0-4d25-a038-063af01a67d8",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"relativePath\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Новый относительный путь перенесённой страницы\",\r\n      \"example\" : \"documentation/article/section2/qqq.md\"\r\n    }\r\n  }\r\n}",
+      "name": "MoveDocumentPageResponse",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "787ee954-87fc-45ba-95ac-97a084adc4cd",
+      "schema": "{\r\n  \"required\" : [ \"newName\", \"page\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"page\" : {\r\n      \"$ref\" : \"#/components/schemas/DocumentPageRef\"\r\n    },\r\n    \"newName\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Новое имя без расширения\",\r\n      \"example\" : \"qqq-new\"\r\n    }\r\n  }\r\n}",
+      "name": "RenameDocumentPageRequest",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "547d8838-3ee8-4f35-9b1c-b8fee5d5bea3",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"relativePath\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Относительный путь к файлу после переименования\",\r\n      \"example\" : \"documentation/article/section1/qqq-new.md\"\r\n    }\r\n  }\r\n}",
+      "name": "RenameDocumentPageResponse",
+      "tags": [
+        "Documentation"
+      ],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "586b99ab-0897-4d8c-adae-ac618be0f7f9",
+      "schema": "{\r\n  \"required\" : [ \"belongsToGraph\", \"name\", \"type\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"id\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Unique identifier for the node.\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"nodeDescription\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Description of node\"\r\n    },\r\n    \"nodeUrl\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"URL og HTTP node(only for HTTP nodes)\"\r\n    },\r\n    \"belongsToGraph\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"List of nodes(services) - ids - to which the node belongs.\",\r\n      \"items\" : {\r\n        \"type\" : \"string\",\r\n        \"format\" : \"uuid\"\r\n      }\r\n    },\r\n    \"name\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"type\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Type of the node. SERVICE or TOPIC. not NULL\",\r\n      \"enum\" : [ \"SERVICE\", \"TOPIC\", \"HTTP\" ]\r\n    },\r\n    \"brokerType\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Broker type for the node. null if: no broker type is specified or node is SERVICE. Kafka, JMS, RabbitMQ are supported.\",\r\n      \"enum\" : [ \"KAFKA\", \"JMS\", \"RABBITMQ\", \"UNDEFINED\" ]\r\n    },\r\n    \"requestBody\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Schema of request body (deprecated - use httpRequestBody instead)\",\r\n      \"deprecated\" : true\r\n    },\r\n    \"responseBody\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Schema of response body (deprecated - use httpResponses instead)\",\r\n      \"deprecated\" : true\r\n    },\r\n    \"methodType\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"http method type\",\r\n      \"enum\" : [ \"GET\", \"POST\", \"PUT\", \"HEAD\", \"DELETE\", \"PATCH\", \"OPTIONS\", \"CONNECT\", \"TRACE\" ]\r\n    },\r\n    \"tags\" : {\r\n      \"uniqueItems\" : true,\r\n      \"type\" : \"array\",\r\n      \"items\" : {\r\n        \"type\" : \"string\"\r\n      }\r\n    },\r\n    \"documentationFileLinks\" : {\r\n      \"uniqueItems\" : true,\r\n      \"type\" : \"array\",\r\n      \"description\" : \"List of documentation files related to this node (service, topic, http).\",\r\n      \"items\" : {\r\n        \"type\" : \"string\"\r\n      }\r\n    },\r\n    \"httpParameters\" : {\r\n      \"$ref\" : \"#/components/schemas/HttpParametersDTO\"\r\n    },\r\n    \"httpRequestBody\" : {\r\n      \"$ref\" : \"#/components/schemas/HttpRequestBodyDTO\"\r\n    },\r\n    \"httpResponses\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Описание HTTP ответов для различных статус кодов\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/HttpResponseDTO\"\r\n      }\r\n    }\r\n  }\r\n}",
+      "name": "NodeDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": []
+    },
+    {
+      "id": "cd1596e6-09e9-4c3c-b705-ad8427f778b9",
+      "schema": "{\r\n  \"required\" : [ \"id\", \"name\", \"schema\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"id\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Unique identifier for the event.\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"schema\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"name\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"tags\" : {\r\n      \"uniqueItems\" : true,\r\n      \"type\" : \"array\",\r\n      \"items\" : {\r\n        \"type\" : \"string\"\r\n      }\r\n    },\r\n    \"eventType\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"eventDescription\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"usageContext\" : {\r\n      \"uniqueItems\" : true,\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Контекст использования события - где оно применяется\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/EventUsageContextEnum\"\r\n      }\r\n    }\r\n  }\r\n}",
+      "name": "EventDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": []
+    },
+    {
+      "id": "41be427d-9e7f-4793-a896-c18ce2a0ec86",
+      "schema": "{\r\n  \"required\" : [ \"eventId\", \"fromId\", \"toId\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"id\" : {\r\n      \"type\" : \"string\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"fromId\" : {\r\n      \"type\" : \"string\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"toId\" : {\r\n      \"type\" : \"string\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"group\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"eventId\" : {\r\n      \"type\" : \"string\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"tags\" : {\r\n      \"uniqueItems\" : true,\r\n      \"type\" : \"array\",\r\n      \"items\" : {\r\n        \"type\" : \"string\"\r\n      }\r\n    }\r\n  },\r\n  \"description\" : \"Link between two nodes in the EventGraph.\"\r\n}",
+      "name": "LinkDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Link between two nodes in the EventGraph.",
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "af7c4a96-b2cb-41ba-a181-2369a0d31b94",
+      "schema": "{\r\n  \"required\" : [ \"errorMessage\", \"fileName\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"fileName\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"errorMessage\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"linkId\" : {\r\n      \"type\" : \"string\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"nodeId\" : {\r\n      \"type\" : \"string\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"eventId\" : {\r\n      \"type\" : \"string\",\r\n      \"format\" : \"uuid\"\r\n    }\r\n  },\r\n  \"description\" : \"Error message for a file upload or EventGraph validation.\"\r\n}",
+      "name": "ErrorDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Error message for a file upload or EventGraph validation.",
+      "usageContext": []
+    },
+    {
+      "id": "282e31cb-7728-4e66-8e74-bc4109596cda",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"specificationPath\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"port\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"name\" : {\r\n      \"type\" : \"string\"\r\n    },\r\n    \"brokerAddress\" : {\r\n      \"type\" : \"string\"\r\n    }\r\n  },\r\n  \"description\" : \"Object who saved info about service\"\r\n}",
+      "name": "ServiceInfo",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Object who saved info about service",
+      "usageContext": []
+    },
+    {
+      "id": "fdae13da-008a-4f7e-b379-92e9942be65a",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"mdString\" : {\r\n      \"type\" : \"string\"\r\n    }\r\n  }\r\n}",
+      "name": "MDResponse",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": null,
+      "usageContext": []
+    },
+    {
+      "id": "682430e1-d08b-4cc0-9bc0-cdfba28a036d",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"pathParameters\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Параметры пути (path parameters)\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/HttpParameterDTO\"\r\n      }\r\n    },\r\n    \"queryParameters\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Параметры запроса (query parameters)\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/HttpParameterDTO\"\r\n      }\r\n    },\r\n    \"headerParameters\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Заголовки запроса (header parameters)\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/HttpParameterDTO\"\r\n      }\r\n    }\r\n  },\r\n  \"description\" : \"Параметры HTTP запроса\"\r\n}",
+      "name": "HttpParametersDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Параметры HTTP запроса",
+      "usageContext": []
+    },
+    {
+      "id": "934442db-bc47-45ce-8179-568c36eb44f6",
+      "schema": "{\r\n  \"required\" : [ \"name\", \"type\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"name\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Название параметра\",\r\n      \"example\" : \"userId\"\r\n    },\r\n    \"description\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Описание параметра\",\r\n      \"example\" : \"Уникальный идентификатор пользователя\"\r\n    },\r\n    \"required\" : {\r\n      \"type\" : \"boolean\",\r\n      \"description\" : \"Обязательность параметра\",\r\n      \"default\" : false\r\n    },\r\n    \"type\" : {\r\n      \"$ref\" : \"#/components/schemas/HttpParameterTypeEnum\"\r\n    },\r\n    \"schema\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"JSON схема параметра (дополнительные ограничения)\",\r\n      \"example\" : \"{\\\"format\\\": \\\"uuid\\\", \\\"minLength\\\": 36, \\\"maxLength\\\": 36}\"\r\n    },\r\n    \"example\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Пример значения параметра\",\r\n      \"example\" : \"123e4567-e89b-12d3-a456-426614174000\"\r\n    }\r\n  },\r\n  \"description\" : \"Описание HTTP параметра\"\r\n}",
+      "name": "HttpParameterDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Описание HTTP параметра",
+      "usageContext": []
+    },
+    {
+      "id": "5d3087ea-c38b-41e3-9c11-bf79ca75c254",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"description\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Описание тела запроса\",\r\n      \"example\" : \"Данные для создания пользователя\"\r\n    },\r\n    \"required\" : {\r\n      \"type\" : \"boolean\",\r\n      \"description\" : \"Обязательность тела запроса\",\r\n      \"default\" : false\r\n    },\r\n    \"content\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Содержимое для различных media types\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/HttpContentDTO\"\r\n      }\r\n    }\r\n  },\r\n  \"description\" : \"Описание тела HTTP запроса\"\r\n}",
+      "name": "HttpRequestBodyDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Описание тела HTTP запроса",
+      "usageContext": []
+    },
+    {
+      "id": "8266bbe4-b187-46c7-9beb-8afcb9f51939",
+      "schema": "{\r\n  \"required\" : [ \"mediaType\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"mediaType\" : {\r\n      \"$ref\" : \"#/components/schemas/HttpContentTypeEnum\"\r\n    },\r\n    \"example\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Пример данных для данного media type\",\r\n      \"example\" : \"{\\\"name\\\": \\\"Иван Иванов\\\", \\\"email\\\": \\\"ivan@example.com\\\"}\"\r\n    },\r\n    \"examples\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Множественные примеры данных\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/HttpExampleDTO\"\r\n      }\r\n    },\r\n    \"body\" : {\r\n      \"$ref\" : \"#/components/schemas/HttpContentBody\"\r\n    },\r\n    \"eventId\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"DEPRECATED: используйте body для application/json\",\r\n      \"format\" : \"uuid\",\r\n      \"deprecated\" : true\r\n    }\r\n  },\r\n  \"description\" : \"Содержимое для конкретного media type\"\r\n}",
+      "name": "HttpContentDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Содержимое для конкретного media type",
+      "usageContext": []
+    },
+    {
+      "id": "4856b7fc-fda1-49f4-86d2-34e692cc10f3",
+      "schema": "{\r\n  \"description\" : \"Абстрактный тип тела контента. Подтип выбирается по type\",\r\n  \"discriminator\" : {\r\n    \"propertyName\" : \"type\",\r\n    \"mapping\" : {\r\n      \"application/json\" : \"#/components/schemas/HttpContentBodyEventReference\",\r\n      \"multipart/form-data\" : \"#/components/schemas/HttpContentBodyMultipart\",\r\n      \"text/plain\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"text/html\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/EDI-X12\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/EDIFACT\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/atom+xml\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/font-woff\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/gzip\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/javascript\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/octet-stream\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/ogg\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/pdf\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/postscript\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/soap+xml\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/x-bittorrent\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/x-tex\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/xhtml+xml\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/xml-dtd\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/xop+xml\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/zip\" : \"#/components/schemas/HttpContentBodyDefault\",\r\n      \"application/x-www-form-urlencoded\" : \"#/components/schemas/HttpContentBodyDefault\"\r\n    }\r\n  },\r\n  \"oneOf\" : [ {\r\n    \"$ref\" : \"#/components/schemas/HttpContentBodyEventReference\"\r\n  }, {\r\n    \"$ref\" : \"#/components/schemas/HttpContentBodyMultipart\"\r\n  }, {\r\n    \"$ref\" : \"#/components/schemas/HttpContentBodyDefault\"\r\n  } ]\r\n}",
+      "name": "HttpContentBody",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Абстрактный тип тела контента. Подтип выбирается по type",
+      "usageContext": []
+    },
+    {
+      "id": "8bfdfa13-323d-4d0d-a4b8-afff388b45c8",
+      "schema": "{\r\n  \"required\" : [ \"eventId\", \"type\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"type\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дискриминатор; соответствует mediaType\"\r\n    },\r\n    \"eventId\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"ID EventDTO, связанного с JSON-схемой\",\r\n      \"format\" : \"uuid\"\r\n    }\r\n  },\r\n  \"description\" : \"Тело для поддерживаемых типов\"\r\n}",
+      "name": "HttpContentBodyEventReference",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Тело для поддерживаемых типов",
+      "usageContext": []
+    },
+    {
+      "id": "9ae41b8a-fbab-49b8-a895-ebbae75f6d44",
+      "schema": "{\r\n  \"required\" : [ \"eventId\", \"files\", \"type\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"files\" : {\r\n      \"type\" : \"object\",\r\n      \"additionalProperties\" : {\r\n        \"type\" : \"string\",\r\n        \"enum\" : [ \"single\", \"list\" ]\r\n      },\r\n      \"description\" : \"Список ожидаемых файлов в виде ключ -> значение. Ключ - название поля в multipart запросе. Ключ event зарезервирован, содержит ссылку на часть с объектом (Event)\"\r\n    }\r\n  },\r\n  \"description\" : \"Тело для типа multipart/form-data\",\r\n  \"allOf\" : [ {\r\n    \"$ref\" : \"#/components/schemas/HttpContentBodyEventReference\"\r\n  } ]\r\n}",
+      "name": "HttpContentBodyMultipart",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Тело для типа multipart/form-data",
+      "usageContext": []
+    },
+    {
+      "id": "ba18a6b1-04e4-4911-b79f-517d204ef3a6",
+      "schema": "{\r\n  \"required\" : [ \"description\", \"format\", \"type\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"type\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дискриминатор; если тип не поддержан отдельной схемой, используйте 'default'\"\r\n    },\r\n    \"description\" : {\r\n      \"minLength\" : 1,\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Описание взаимодействия — фрагмент спецификации, начинающийся с 'content: mediatype:'\",\r\n      \"example\" : \"content:\\n  application/pdf:\\n    schema:\\n      type: string\\n\"\r\n    },\r\n    \"format\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"\",\r\n      \"enum\" : [ \"json\", \"yaml\" ]\r\n    }\r\n  },\r\n  \"description\" : \"Тело для прочих типов media type\"\r\n}",
+      "name": "HttpContentBodyDefault",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Тело для прочих типов media type",
+      "usageContext": []
+    },
+    {
+      "id": "168dc895-5add-42b0-896e-d9cd7c13aeae",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"name\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Название примера\",\r\n      \"example\" : \"Пример создания пользователя\"\r\n    },\r\n    \"summary\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Краткое описание примера\",\r\n      \"example\" : \"Создание нового пользователя с базовыми данными\"\r\n    },\r\n    \"description\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Подробное описание примера\",\r\n      \"example\" : \"Этот пример показывает, как создать нового пользователя с минимальным набором данных\"\r\n    },\r\n    \"value\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Значение примера в виде строки\",\r\n      \"example\" : \"{\\\"name\\\": \\\"Иван Иванов\\\", \\\"email\\\": \\\"ivan@example.com\\\"}\"\r\n    }\r\n  },\r\n  \"description\" : \"Пример данных\"\r\n}",
+      "name": "HttpExampleDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Пример данных",
+      "usageContext": []
+    },
+    {
+      "id": "b854711d-9ebf-40c7-adf0-343401c88d57",
+      "schema": "{\r\n  \"required\" : [ \"statusCode\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"statusCode\" : {\r\n      \"$ref\" : \"#/components/schemas/HttpStatusCodeEnum\"\r\n    },\r\n    \"description\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Описание ответа\",\r\n      \"example\" : \"Успешное создание пользователя\"\r\n    },\r\n    \"headers\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Заголовки ответа\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/HttpParameterDTO\"\r\n      }\r\n    },\r\n    \"content\" : {\r\n      \"type\" : \"array\",\r\n      \"description\" : \"Содержимое ответа для различных media types\",\r\n      \"items\" : {\r\n        \"$ref\" : \"#/components/schemas/HttpContentDTO\"\r\n      }\r\n    }\r\n  },\r\n  \"description\" : \"Описание HTTP ответа\"\r\n}",
+      "name": "HttpResponseDTO",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Описание HTTP ответа",
+      "usageContext": []
+    },
+    {
+      "id": "7ef1c622-a6e0-4635-b549-0e24113ba4a2",
+      "schema": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Возможные типы HTTP параметров\",\r\n  \"enum\" : [ \"integer\", \"number\", \"string\", \"boolean\", \"array\", \"object\" ]\r\n}",
+      "name": "HttpParameterTypeEnum",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Возможные типы HTTP параметров",
+      "usageContext": []
+    },
+    {
+      "id": "e25ce406-7089-4470-b175-7da9951f00a0",
+      "schema": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Возможные HTTP статус коды\",\r\n  \"enum\" : [ \"100\", \"101\", \"102\", \"103\", \"200\", \"201\", \"202\", \"203\", \"204\", \"205\", \"206\", \"207\", \"208\", \"226\", \"300\", \"301\", \"302\", \"303\", \"304\", \"305\", \"306\", \"307\", \"308\", \"400\", \"401\", \"402\", \"403\", \"404\", \"405\", \"406\", \"407\", \"408\", \"409\", \"410\", \"411\", \"412\", \"413\", \"414\", \"415\", \"416\", \"417\", \"418\", \"419\", \"421\", \"422\", \"423\", \"424\", \"425\", \"426\", \"428\", \"429\", \"431\", \"449\", \"451\", \"499\", \"500\", \"501\", \"502\", \"503\", \"504\", \"505\", \"506\", \"507\", \"508\", \"509\", \"510\", \"511\", \"520\", \"521\", \"522\", \"523\", \"524\", \"525\", \"526\" ]\r\n}",
+      "name": "HttpStatusCodeEnum",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Возможные HTTP статус коды",
+      "usageContext": []
+    },
+    {
+      "id": "9360c64b-648c-4fdc-b56e-01e442eec269",
+      "schema": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Возможные типы содержимого (Content-Type)\",\r\n  \"enum\" : [ \"application/json\", \"multipart/form-data\", \"text/plain\", \"text/html\", \"application/EDI-X12\", \"application/EDIFACT\", \"application/atom+xml\", \"application/font-woff\", \"application/gzip\", \"application/javascript\", \"application/octet-stream\", \"application/ogg\", \"application/pdf\", \"application/postscript\", \"application/soap+xml\", \"application/x-bittorrent\", \"application/x-tex\", \"application/xhtml+xml\", \"application/xml-dtd\", \"application/xop+xml\", \"application/zip\", \"application/x-www-form-urlencoded\" ]\r\n}",
+      "name": "HttpContentTypeEnum",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Возможные типы содержимого (Content-Type)",
+      "usageContext": []
+    },
+    {
+      "id": "336eb9d5-6a11-49b8-a8b5-bc4fe97a8a7b",
+      "schema": "{\r\n  \"required\" : [ \"isSupport\", \"type\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"type\" : {\r\n      \"$ref\" : \"#/components/schemas/HttpContentTypeEnum\"\r\n    },\r\n    \"isSupport\" : {\r\n      \"type\" : \"boolean\",\r\n      \"description\" : \"Признак поддержки работы с данным типом в рамках системы\"\r\n    }\r\n  },\r\n  \"description\" : \"Информация по типу содержимого (Content-Type), для дальнейшего использования в системе\"\r\n}",
+      "name": "HttpContentTypeItem",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Информация по типу содержимого (Content-Type), для дальнейшего использования в системе",
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "4b4c2ef2-7bd3-4eea-90eb-19bc157caa00",
+      "schema": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Контекст использования события - где оно применяется\",\r\n  \"enum\" : [ \"HTTP\", \"ASYNC_MESSAGING\" ]\r\n}",
+      "name": "EventUsageContextEnum",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Контекст использования события - где оно применяется",
+      "usageContext": []
+    },
+    {
+      "id": "d7c90b6d-7a5b-4f92-a6f4-9447dd35b379",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"name\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Название ветки\",\r\n      \"example\" : \"feature/foo\"\r\n    },\r\n    \"current\" : {\r\n      \"type\" : \"boolean\",\r\n      \"description\" : \"Признак текущей ветки репозитория\",\r\n      \"example\" : true\r\n    },\r\n    \"remoteStatus\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Статус ветки относительно удалённого репозитория: - LOCAL — существует только локально - REMOTE — существует только на удалённом репозитории - PUBLISHED — ветка локальная и опубликована на удалённом репозитории\\n\",\r\n      \"example\" : \"PUBLISHED\",\r\n      \"enum\" : [ \"LOCAL\", \"REMOTE\", \"PUBLISHED\" ]\r\n    },\r\n    \"baseStatus\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Статус ветки относительно базовой ветки (develop): - ACTUAL — ветка синхронизирована с базовой - OUTDATED — ветка отстаёт от базовой - UNKNOWN — невозможно определить\\n\",\r\n      \"example\" : \"OUTDATED\",\r\n      \"enum\" : [ \"ACTUAL\", \"OUTDATED\", \"UNKNOWN\" ]\r\n    },\r\n    \"lastCommit\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Дата и время последнего коммита\",\r\n      \"example\" : \"2025-09-09T10:45:21Z\"\r\n    }\r\n  },\r\n  \"description\" : \"Информация о ветке репозитория\"\r\n}",
+      "name": "BranchInfo",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Информация о ветке репозитория",
+      "usageContext": [
+        "HTTP"
+      ]
+    },
+    {
+      "id": "cfbc4653-da4f-4ed6-9be6-9a69a0320e30",
+      "schema": "{\r\n  \"type\" : \"string\",\r\n  \"description\" : \"Тип создаваемой страницы\",\r\n  \"enum\" : [ \"MARKDOWN\", \"PLANTUML\", \"OPENAPI\" ]\r\n}",
+      "name": "DocumentPageKind",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Тип создаваемой страницы",
+      "usageContext": []
+    },
+    {
+      "id": "f4599d5e-ed5d-4ebb-997e-50a42b9cf097",
+      "schema": "{\r\n  \"required\" : [ \"relativePath\" ],\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"id\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Уникальный идентификатор страницы\",\r\n      \"format\" : \"uuid\"\r\n    },\r\n    \"relativePath\" : {\r\n      \"type\" : \"string\",\r\n      \"description\" : \"Относительный путь до файла страницы, включая расширение\",\r\n      \"example\" : \"documentation/article/section1/qqq.md\"\r\n    }\r\n  },\r\n  \"description\" : \"Идентификатор страницы документации\"\r\n}",
+      "name": "DocumentPageRef",
+      "tags": [],
+      "eventType": null,
+      "eventDescription": "Идентификатор страницы документации",
+      "usageContext": []
+    }
+  ],
+  "links": [
+    {
+      "id": "c56536e0-6d5e-4168-b8de-6590eda25a93",
+      "fromId": "9e997af9-788f-445d-9472-382e7589766b",
+      "toId": "08501333-7e23-4a64-be66-009dbbadef4e",
+      "group": "default",
+      "eventId": "815ca914-7e93-42cd-a2cc-3e2a71e138b7",
+      "tags": []
+    },
+    {
+      "id": "c00ab7f0-0ae1-4b80-a32f-afd4e8e94263",
+      "fromId": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "toId": "08501333-7e23-4a64-be66-009dbbadef4e",
+      "group": "default",
+      "eventId": "09f2772c-c229-4c72-9f31-00693a352945",
+      "tags": []
+    },
+    {
+      "id": "8227854a-5e86-4393-a2b4-8de50f5e74ab",
+      "fromId": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "toId": "c55cded4-aca7-4420-bc6d-cabbafc22097",
+      "group": "default",
+      "eventId": "815ca914-7e93-42cd-a2cc-3e2a71e138b7",
+      "tags": []
+    },
+    {
+      "id": "d12ce120-db03-4285-9f82-638cb1afb63e",
+      "fromId": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "toId": "cec9d9e3-9c8a-4ec7-9e3d-6ad8a78cabbe",
+      "group": "default",
+      "eventId": "09f2772c-c229-4c72-9f31-00693a352945",
+      "tags": []
+    },
+    {
+      "id": "3f859483-97e0-4a39-8926-061e96512daa",
+      "fromId": "1ea67271-18e2-4369-a958-000b6e029c40",
+      "toId": "eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f",
+      "group": null,
+      "eventId": "8f3ecf39-b301-4ea8-9e75-d387cae3aa0f",
+      "tags": []
+    },
+    {
+      "id": "a44e8a92-f4ce-4ed1-811b-b92855ec619f",
+      "fromId": "eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f",
+      "toId": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "group": null,
+      "eventId": "815ca914-7e93-42cd-a2cc-3e2a71e138b7",
+      "tags": []
+    },
+    {
+      "id": "39465f43-4c57-458b-836b-c08da01cb5af",
+      "fromId": "edc28cd7-ef48-4a40-9335-6988d0c6d1f5",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "4c48555e-83a3-4ec0-967d-42bc0fa1e376",
+      "fromId": "136e0de6-5e6b-44cf-a028-1f67a166d8cc",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation",
+        "EventGraph"
+      ]
+    },
+    {
+      "id": "8e6acd86-0ccf-42b9-b2b5-409bd4b245db",
+      "fromId": "72affc7f-9e2b-4f00-b198-ef338fc7a7d3",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation"
+      ]
+    },
+    {
+      "id": "0aff558d-732b-4232-a1b9-74bc0f6816dd",
+      "fromId": "da89873e-d79c-4a6e-85d3-e37263918df5",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "c4e5fafb-9d8f-46ba-88bf-a555fe5323a3",
+      "fromId": "fe892bc3-8a37-4ae2-b305-0b2f04a05917",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "8f53efa2-a257-4d96-86de-ff01f126d0ad",
+      "fromId": "6c46ecf1-9512-43a2-9b4c-99aabdafe537",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "852999bf-fbb6-461f-a77a-273e60943bda",
+      "fromId": "b218e9f4-10f7-48b5-8355-8a739427ab35",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "3c2851fc-840c-41fd-9617-967c9a2e7fef",
+      "fromId": "27e5c736-ecba-4036-9c4d-4fde752096ff",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "df2816fb-41e2-481c-85b8-0cdfbe14736e",
+      "fromId": "a46811fb-2512-45b1-a513-c29535bcfdde",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation",
+        "EventGraph"
+      ]
+    },
+    {
+      "id": "8d2b9c6e-9540-4bbd-817c-209833cf8ed1",
+      "fromId": "652e07a5-4075-4a6d-99da-9cbfc972c032",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation",
+        "EventGraph"
+      ]
+    },
+    {
+      "id": "f6fd9924-0197-4b3e-97bf-efb8495056d5",
+      "fromId": "7612b843-6c86-4175-b149-a4fafa4a45fd",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation",
+        "EventGraph"
+      ]
+    },
+    {
+      "id": "3a9a8226-e5e3-4e7b-a745-e9a3c90e799c",
+      "fromId": "f6735720-2e4a-43e1-9338-13f7d680c73f",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation",
+        "EventGraph"
+      ]
+    },
+    {
+      "id": "1ff013d9-553a-438e-ac83-8b2e3ceac74b",
+      "fromId": "a31570bd-66c9-493f-991c-ad9d0aa4fd7f",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "fab8bbd0-1910-43ee-bf77-01e7c0aa7cd8",
+      "fromId": "8e6285c8-50ab-4d75-af40-6b1f07cc0a50",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "3117e25b-9f1c-466d-855f-73f7297f506a",
+      "fromId": "2ceb06b0-b6c5-4df7-9211-f186718e7fbc",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "9b4b9d35-8625-46eb-9943-fc8b475d3ded",
+      "fromId": "1b1cbc60-8eaa-4d72-a49a-6a17c336aed5",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "e7299268-d424-42b0-8af5-73fdd75816df",
+      "fromId": "cb7b0698-ec40-4cd6-a8d0-68a2f3a6c871",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "f3c56272-2347-426e-a1e5-93d032e90b35",
+      "fromId": "85391e86-86c3-4d13-abed-3f177b804df2",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "58c92f76-8558-41a9-8a3a-3f7ca523b678",
+      "fromId": "3ea8aed9-226f-47cc-9a74-3efda725fb97",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "88ae298d-495d-44cc-a291-51fc443eda1e",
+      "fromId": "8145444d-de18-414c-9f62-e97a334e0eb1",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "7125fc93-c314-4a0e-a782-064dd4ed0ac3",
+      "fromId": "19b12fa7-3874-4fda-a5c6-b0ba5eff0446",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "6d5233b5-faaf-45b9-a59f-814d74697ad7",
+      "fromId": "5b21ef8a-7720-4fa8-84af-004b108c66d7",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "6008ea11-b77b-48db-9de2-6b0932978700",
+      "fromId": "6cf9aed5-56f0-440a-a5a5-e23d82999ed0",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "3a9124fd-cf9e-41da-b238-78f476d120de",
+      "fromId": "6ab20c62-108a-4c49-b9c3-ad9e4d3c19f0",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "e1b408f0-bd93-401d-9c76-71511134536d",
+      "fromId": "9634cb8c-6dde-47e4-90eb-6e2ecfdf302c",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "0c458fb6-e3a8-4a13-a2db-5926d1720e61",
+      "fromId": "b3d50602-a423-4661-91d4-ab14b290fdd1",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "1c2d0600-c79a-4a23-b83b-67289a4f7034",
+      "fromId": "519ac534-d3e7-4ee7-b6cd-5549fd886d42",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "1ee16415-1d08-4cef-82ac-6604b11fe6af",
+      "fromId": "6857e32f-40ff-4d64-9d11-99ff3691a239",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "a34a0b7c-c326-49c0-a1bd-6ae985b35585",
+      "fromId": "dd604beb-e382-4333-82be-e40b2c28635d",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "2da261c2-3209-4c9e-9faa-e5ed6fe04128",
+      "fromId": "048445f1-61a6-414f-94ea-1f6e6bf093b3",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "3d8b6ba3-c0f4-4264-bb09-52420f43ff6b",
+      "fromId": "7cd699a9-364b-4755-a12b-88c35693821b",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "3648ad59-5916-4de9-84e7-bc5ac05e7d9c",
+      "fromId": "20489bd9-c0f3-473b-aa33-6b79cc9fa1b7",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "a84473bc-9589-4a45-9b96-10775cb41fb0",
+      "fromId": "5aa862e0-2226-460b-87fe-e4fac017d68c",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "87572f2d-2ff1-4dff-b4d5-dc1b26a09823",
+      "fromId": "1aec3fa5-7a43-4440-a715-3270b0f6d041",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "71b2fda9-f2c8-4331-9259-22374a38f8b4",
+      "fromId": "1b1b232a-da80-409f-bca7-29140160dfe4",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "f5bb64b1-1ac8-4269-bf16-90f7f6a46c69",
+      "fromId": "9eb1db98-c656-4ef3-90ea-927c541ecd90",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "1aec6312-cb4b-4ee2-b1d4-d405de195818",
+      "fromId": "cf2dd180-d0b6-4c9b-a5b0-59447c72f359",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "419a65a2-0855-4f26-a276-df9f0b5e0daf",
+      "fromId": "1e4b3f31-978a-486a-a4a2-08f886c130e8",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "ee0bc068-08d6-4b91-b32a-75b9d6868694",
+      "fromId": "864b8fc4-28a7-4218-9394-b7dddcf37211",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation"
+      ]
+    },
+    {
+      "id": "57e3833c-659d-4b2a-95bb-35bae49d74e3",
+      "fromId": "7a32b6b0-7f21-48e4-932f-525dc7022fe0",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation"
+      ]
+    },
+    {
+      "id": "0202199e-0010-4449-9da1-5c450d18f76f",
+      "fromId": "1074ca05-90f9-4daa-a09b-a8533b4a0c77",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation"
+      ]
+    },
+    {
+      "id": "f580a6fb-e4d3-4fbf-a4e2-a38ec6d08b71",
+      "fromId": "f3368794-83cb-4564-82b2-1915c55e4214",
+      "toId": "30417e73-4624-489f-baff-8238afb84c22",
+      "group": null,
+      "eventId": null,
+      "tags": [
+        "Documentation"
+      ]
+    },
+    {
+      "id": "b7a21204-6f4b-428f-9010-c06579900941",
+      "fromId": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "toId": "eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f",
+      "eventId": "09f2772c-c229-4c72-9f31-00693a352945"
+    }
+  ],
+  "errors": [],
+  "tags": [
+    "Git",
+    "Health",
+    "Documentation",
+    "Brokers",
+    "JSON",
+    "Http",
+    "Download",
+    "EventGraph"
+  ],
+  "edges": [
+    {
+      "id": "c56536e0-6d5e-4168-b8de-6590eda25a93",
+      "source": "9e997af9-788f-445d-9472-382e7589766b",
+      "target": "08501333-7e23-4a64-be66-009dbbadef4e",
+      "type": "custom",
+      "data": {
+        "eventId": "815ca914-7e93-42cd-a2cc-3e2a71e138b7",
+        "color": "#2d958d"
+      }
+    },
+    {
+      "id": "c00ab7f0-0ae1-4b80-a32f-afd4e8e94263",
+      "source": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "target": "08501333-7e23-4a64-be66-009dbbadef4e",
+      "type": "custom",
+      "data": {
+        "eventId": "09f2772c-c229-4c72-9f31-00693a352945",
+        "color": "#19f4fd"
+      }
+    },
+    {
+      "id": "8227854a-5e86-4393-a2b4-8de50f5e74ab",
+      "source": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "target": "c55cded4-aca7-4420-bc6d-cabbafc22097",
+      "type": "custom",
+      "data": {
+        "eventId": "815ca914-7e93-42cd-a2cc-3e2a71e138b7",
+        "color": "#2d958d"
+      }
+    },
+    {
+      "id": "d12ce120-db03-4285-9f82-638cb1afb63e",
+      "source": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "target": "cec9d9e3-9c8a-4ec7-9e3d-6ad8a78cabbe",
+      "type": "custom",
+      "data": {
+        "eventId": "09f2772c-c229-4c72-9f31-00693a352945",
+        "color": "#19f4fd"
+      }
+    },
+    {
+      "id": "3f859483-97e0-4a39-8926-061e96512daa",
+      "source": "1ea67271-18e2-4369-a958-000b6e029c40",
+      "target": "eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f",
+      "type": "custom",
+      "data": {
+        "eventId": "8f3ecf39-b301-4ea8-9e75-d387cae3aa0f",
+        "color": "#7d20c0"
+      }
+    },
+    {
+      "id": "e87f954b-b7e4-48be-a0b6-8e99b873e156&eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f",
+      "source": "eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f",
+      "target": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "type": "expandable",
+      "data": {
+        "isExpanded": false,
+        "topicId": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+        "relatedItems": [
+          {
+            "linkId": "a44e8a92-f4ce-4ed1-811b-b92855ec619f",
+            "eventId": "815ca914-7e93-42cd-a2cc-3e2a71e138b7"
+          },
+          {
+            "linkId": "b7a21204-6f4b-428f-9010-c06579900941",
+            "eventId": "09f2772c-c229-4c72-9f31-00693a352945"
+          }
+        ],
+        "compoundLinkId": "e87f954b-b7e4-48be-a0b6-8e99b873e156&eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f"
+      }
+    },
+    {
+      "id": "39465f43-4c57-458b-836b-c08da01cb5af",
+      "source": "edc28cd7-ef48-4a40-9335-6988d0c6d1f5",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "4c48555e-83a3-4ec0-967d-42bc0fa1e376",
+      "source": "136e0de6-5e6b-44cf-a028-1f67a166d8cc",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "8e6acd86-0ccf-42b9-b2b5-409bd4b245db",
+      "source": "72affc7f-9e2b-4f00-b198-ef338fc7a7d3",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "0aff558d-732b-4232-a1b9-74bc0f6816dd",
+      "source": "da89873e-d79c-4a6e-85d3-e37263918df5",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "c4e5fafb-9d8f-46ba-88bf-a555fe5323a3",
+      "source": "fe892bc3-8a37-4ae2-b305-0b2f04a05917",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "8f53efa2-a257-4d96-86de-ff01f126d0ad",
+      "source": "6c46ecf1-9512-43a2-9b4c-99aabdafe537",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "852999bf-fbb6-461f-a77a-273e60943bda",
+      "source": "b218e9f4-10f7-48b5-8355-8a739427ab35",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "3c2851fc-840c-41fd-9617-967c9a2e7fef",
+      "source": "27e5c736-ecba-4036-9c4d-4fde752096ff",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "df2816fb-41e2-481c-85b8-0cdfbe14736e",
+      "source": "a46811fb-2512-45b1-a513-c29535bcfdde",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "8d2b9c6e-9540-4bbd-817c-209833cf8ed1",
+      "source": "652e07a5-4075-4a6d-99da-9cbfc972c032",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "f6fd9924-0197-4b3e-97bf-efb8495056d5",
+      "source": "7612b843-6c86-4175-b149-a4fafa4a45fd",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "3a9a8226-e5e3-4e7b-a745-e9a3c90e799c",
+      "source": "f6735720-2e4a-43e1-9338-13f7d680c73f",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "1ff013d9-553a-438e-ac83-8b2e3ceac74b",
+      "source": "a31570bd-66c9-493f-991c-ad9d0aa4fd7f",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "fab8bbd0-1910-43ee-bf77-01e7c0aa7cd8",
+      "source": "8e6285c8-50ab-4d75-af40-6b1f07cc0a50",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "3117e25b-9f1c-466d-855f-73f7297f506a",
+      "source": "2ceb06b0-b6c5-4df7-9211-f186718e7fbc",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "9b4b9d35-8625-46eb-9943-fc8b475d3ded",
+      "source": "1b1cbc60-8eaa-4d72-a49a-6a17c336aed5",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "e7299268-d424-42b0-8af5-73fdd75816df",
+      "source": "cb7b0698-ec40-4cd6-a8d0-68a2f3a6c871",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "f3c56272-2347-426e-a1e5-93d032e90b35",
+      "source": "85391e86-86c3-4d13-abed-3f177b804df2",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "58c92f76-8558-41a9-8a3a-3f7ca523b678",
+      "source": "3ea8aed9-226f-47cc-9a74-3efda725fb97",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "88ae298d-495d-44cc-a291-51fc443eda1e",
+      "source": "8145444d-de18-414c-9f62-e97a334e0eb1",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "7125fc93-c314-4a0e-a782-064dd4ed0ac3",
+      "source": "19b12fa7-3874-4fda-a5c6-b0ba5eff0446",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "6d5233b5-faaf-45b9-a59f-814d74697ad7",
+      "source": "5b21ef8a-7720-4fa8-84af-004b108c66d7",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "6008ea11-b77b-48db-9de2-6b0932978700",
+      "source": "6cf9aed5-56f0-440a-a5a5-e23d82999ed0",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "3a9124fd-cf9e-41da-b238-78f476d120de",
+      "source": "6ab20c62-108a-4c49-b9c3-ad9e4d3c19f0",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "e1b408f0-bd93-401d-9c76-71511134536d",
+      "source": "9634cb8c-6dde-47e4-90eb-6e2ecfdf302c",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "0c458fb6-e3a8-4a13-a2db-5926d1720e61",
+      "source": "b3d50602-a423-4661-91d4-ab14b290fdd1",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "1c2d0600-c79a-4a23-b83b-67289a4f7034",
+      "source": "519ac534-d3e7-4ee7-b6cd-5549fd886d42",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "1ee16415-1d08-4cef-82ac-6604b11fe6af",
+      "source": "6857e32f-40ff-4d64-9d11-99ff3691a239",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "a34a0b7c-c326-49c0-a1bd-6ae985b35585",
+      "source": "dd604beb-e382-4333-82be-e40b2c28635d",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "2da261c2-3209-4c9e-9faa-e5ed6fe04128",
+      "source": "048445f1-61a6-414f-94ea-1f6e6bf093b3",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "3d8b6ba3-c0f4-4264-bb09-52420f43ff6b",
+      "source": "7cd699a9-364b-4755-a12b-88c35693821b",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "3648ad59-5916-4de9-84e7-bc5ac05e7d9c",
+      "source": "20489bd9-c0f3-473b-aa33-6b79cc9fa1b7",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "a84473bc-9589-4a45-9b96-10775cb41fb0",
+      "source": "5aa862e0-2226-460b-87fe-e4fac017d68c",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "87572f2d-2ff1-4dff-b4d5-dc1b26a09823",
+      "source": "1aec3fa5-7a43-4440-a715-3270b0f6d041",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "71b2fda9-f2c8-4331-9259-22374a38f8b4",
+      "source": "1b1b232a-da80-409f-bca7-29140160dfe4",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "f5bb64b1-1ac8-4269-bf16-90f7f6a46c69",
+      "source": "9eb1db98-c656-4ef3-90ea-927c541ecd90",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "1aec6312-cb4b-4ee2-b1d4-d405de195818",
+      "source": "cf2dd180-d0b6-4c9b-a5b0-59447c72f359",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "419a65a2-0855-4f26-a276-df9f0b5e0daf",
+      "source": "1e4b3f31-978a-486a-a4a2-08f886c130e8",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "ee0bc068-08d6-4b91-b32a-75b9d6868694",
+      "source": "864b8fc4-28a7-4218-9394-b7dddcf37211",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "57e3833c-659d-4b2a-95bb-35bae49d74e3",
+      "source": "7a32b6b0-7f21-48e4-932f-525dc7022fe0",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "0202199e-0010-4449-9da1-5c450d18f76f",
+      "source": "1074ca05-90f9-4daa-a09b-a8533b4a0c77",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    },
+    {
+      "id": "f580a6fb-e4d3-4fbf-a4e2-a38ec6d08b71",
+      "source": "f3368794-83cb-4564-82b2-1915c55e4214",
+      "target": "30417e73-4624-489f-baff-8238afb84c22",
+      "type": "custom",
+      "data": {
+        "eventId": "",
+        "color": "#6d2f43"
+      }
+    }
+  ]
+}

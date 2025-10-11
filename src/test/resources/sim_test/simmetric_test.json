@@ -1,0 +1,40 @@
+{
+  "serviceNodeId": "471306bf-1fd5-493d-8c84-c6f4ba8cc059",
+  "eventGraph": {
+    "name": "df43509f-dbdd-4c40-b945-ce5dbf60eccb",
+    "nodes": [
+      {
+        "id": "471306bf-1fd5-493d-8c84-c6f4ba8cc059",
+        "belongsToGraph": [],
+        "name": "Service_0",
+        "type": "SERVICE",
+        "brokerType": null
+      },
+      {
+        "id": "4e1b89ed-e856-44e5-8edc-797e3dd41d93",
+        "belongsToGraph": [],
+        "name": "Topic_0",
+        "type": "TOPIC"
+      }
+    ],
+    "events": [
+      {
+        "id": "1c1e9f07-f7e4-4bbe-b66d-759d8acfaa54",
+        "name": "eee",
+        "schema": "{\"type\":\"object\",\"description\":\"desc\",\"x-axenapi-uuid\":\"UUID_IGNORED\",\"x-outgoing\":{\"topics\":[\"UNDEFINED/Topic_0\"]}}",        "eventDescription": "desc",
+        "tags": [],
+        "usageContext":  ["ASYNC_MESSAGING"]
+      }
+    ],
+    "links": [
+      {
+        "id": "b1b0f931-6bd8-4698-932e-01d2c082655b",
+        "fromId": "471306bf-1fd5-493d-8c84-c6f4ba8cc059",
+        "toId": "4e1b89ed-e856-44e5-8edc-797e3dd41d93",
+        "eventId": "1c1e9f07-f7e4-4bbe-b66d-759d8acfaa54"
+      }
+    ],
+    "errors": [],
+    "tags": []
+  }
+}

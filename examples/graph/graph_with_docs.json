@@ -1,0 +1,207 @@
+{
+  "name": "f5b7e6dd-4776-4c49-af8e-268bfd36cafc&NotificationService&OrderService&PaymentService&EventGraph API (with docs)",
+  "nodes": [
+    {
+      "id": "08501333-7e23-4a64-be66-009dbbadef4e",
+      "name": "NotificationService",
+      "type": "SERVICE",
+      "nodeDescription": "AxenAPI Specification for NotificationService",
+      "belongsToGraph": ["08501333-7e23-4a64-be66-009dbbadef4e"],
+      "nodeUrl": null,
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [
+        {
+          "path": "axenapidoc_new_flow/API/Аутентификация/Аутентификация.md",
+          "title": "Overview"
+        },
+        {
+          "path": "axenapidoc_new_flow/API/Справочники/Справочники.md",
+          "title": "Notification topic"
+        }
+      ],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "9e997af9-788f-445d-9472-382e7589766b",
+      "name": "Notification",
+      "type": "TOPIC",
+      "nodeDescription": null,
+      "belongsToGraph": ["08501333-7e23-4a64-be66-009dbbadef4e"],
+      "nodeUrl": null,
+      "brokerType": "KAFKA",
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [
+        {
+          "path": "axenapidoc_new_flow/Справочник/Справочник.md",
+          "title": "Topic description"
+        }
+      ],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "e87f954b-b7e4-48be-a0b6-8e99b873e156",
+      "name": "main",
+      "type": "TOPIC",
+      "nodeDescription": null,
+      "belongsToGraph": [
+        "08501333-7e23-4a64-be66-009dbbadef4e",
+        "c55cded4-aca7-4420-bc6d-cabbafc22097",
+        "cec9d9e3-9c8a-4ec7-9e3d-6ad8a78cabbe"
+      ],
+      "nodeUrl": null,
+      "brokerType": "KAFKA",
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [
+        {
+          "path": "axenapidoc_new_flow/README.md",
+          "title": "Main topic"
+        }
+      ],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "c55cded4-aca7-4420-bc6d-cabbafc22097",
+      "name": "OrderService",
+      "type": "SERVICE",
+      "nodeDescription": "AxenAPI Specification for OrderService",
+      "belongsToGraph": ["c55cded4-aca7-4420-bc6d-cabbafc22097"],
+      "nodeUrl": null,
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [
+        {
+          "path": "axenapidoc_new_flow/API/Заказы/Заказы.md",
+          "title": "Overview"
+        },
+        {
+          "path": "axenapidoc_new_flow/API/Заказы/Схема объекта заказа/Схема объекта заказа.md",
+          "title": "createOrder endpoint"
+        }
+      ],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "cec9d9e3-9c8a-4ec7-9e3d-6ad8a78cabbe",
+      "name": "PaymentService",
+      "type": "SERVICE",
+      "nodeDescription": "AxenAPI Specification for PaymentService",
+      "belongsToGraph": ["cec9d9e3-9c8a-4ec7-9e3d-6ad8a78cabbe"],
+      "nodeUrl": null,
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [
+        {
+          "path": "axenapidoc_new_flow/Rules.md",
+          "title": "Overview"
+        }
+      ],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    },
+    {
+      "id": "1ea67271-18e2-4369-a958-000b6e029c40",
+      "name": "createOrder",
+      "type": "HTTP",
+      "nodeDescription": null,
+      "belongsToGraph": [],
+      "nodeUrl": "/createOrder",
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": "POST",
+      "tags": [],
+      "documentationFileLinks": [
+        {
+          "path": "axenapidoc_new_flow/API/API.md",
+          "title": "Endpoint description"
+        }
+      ],
+      "httpParameters": {
+        "pathParameters": [],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpRequestBody": {
+        "description": null,
+        "required": false,
+        "content": [
+          {
+            "mediaType": "application/json",
+            "example": null,
+            "examples": [],
+            "body": {"type": "application/json", "eventId": "8f3ecf39-b301-4ea8-9e75-d387cae3aa0f"},
+            "eventId": null
+          }
+        ]
+      },
+      "httpResponses": [
+        {"statusCode": "201", "description": "", "headers": [], "content": []}
+      ]
+    },
+    {
+      "id": "eba29d04-7b3a-48c3-9b6b-3c0b815f8f0f",
+      "name": "FrontOffice",
+      "type": "SERVICE",
+      "nodeDescription": null,
+      "belongsToGraph": [],
+      "nodeUrl": null,
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": [],
+      "documentationFileLinks": [
+        {"path": "axenapidoc_new_flow/Руководства/Руководства.md", "title": "Overview"}
+      ],
+      "httpParameters": {"pathParameters": [], "queryParameters": [], "headerParameters": []},
+      "httpRequestBody": {"description": null, "required": false, "content": []},
+      "httpResponses": []
+    },
+    {
+      "id": "30417e73-4624-489f-baff-8238afb84c22",
+      "name": "ApiService",
+      "type": "SERVICE",
+      "nodeDescription": null,
+      "belongsToGraph": ["30417e73-4624-489f-baff-8238afb84c22"],
+      "nodeUrl": null,
+      "brokerType": null,
+      "requestBody": null,
+      "responseBody": null,
+      "methodType": null,
+      "tags": ["Git","Health","Documentation","Brokers","JSON","Http","Download","EventGraph"],
+      "documentationFileLinks": [
+        {"path": "axenapidoc_new_flow/AxenAPIDoc_New_Flow.md", "title": "Overview"},
+        {"path": "axenapidoc_new_flow/Примеры/Примеры.md", "title": "Endpoints"}
+      ],
+      "httpParameters": null,
+      "httpRequestBody": null,
+      "httpResponses": []
+    }
+  ],
+  "links": []
+}

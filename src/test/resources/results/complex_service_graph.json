@@ -1,0 +1,141 @@
+{
+    "name":  "Complex-Service-Graph",
+    "tags":  [
+
+             ],
+    "nodes":  [
+                  {
+                      "id":  "a59a7295-81a4-4475-8e54-7f41538a5323",
+                      "name":  "Complex-Service",
+                      "type":  "SERVICE",
+                      "belongsToGraph":  [
+                                             "a59a7295-81a4-4475-8e54-7f41538a5323"
+                                         ]
+                  },
+                  {
+                      "id":  "f516d411-9152-40e1-950c-1823a1a36861",
+                      "name":  "incoming-topic",
+                      "type":  "TOPIC",
+                      "brokerType":  "KAFKA",
+                      "belongsToGraph":  [
+                                             "a59a7295-81a4-4475-8e54-7f41538a5323"
+                                         ]
+                  },
+                  {
+                      "id":  "27b7f16a-d464-448e-a9b0-1335b8979144",
+                      "name":  "outgoing-topic",
+                      "type":  "TOPIC",
+                      "brokerType":  "KAFKA",
+                      "belongsToGraph":  [
+                                             "a59a7295-81a4-4475-8e54-7f41538a5323"
+                                         ]
+                  },
+                  {
+                      "id":  "1e3a792c-0535-4de3-a642-63b536be0b53",
+                      "name":  "rabbit-topic",
+                      "type":  "TOPIC",
+                      "brokerType":  "RABBITMQ",
+                      "belongsToGraph":  [
+                                             "a59a7295-81a4-4475-8e54-7f41538a5323"
+                                         ]
+                  },
+                  {
+                      "id":  "d0e1b3d1-4b1e-4b6b-871d-5b3a3d6a4b1e",
+                      "name":  "jms-topic",
+                      "type":  "TOPIC",
+                      "brokerType":  "JMS",
+                      "belongsToGraph":  [
+                                             "a59a7295-81a4-4475-8e54-7f41538a5323"
+                                         ]
+                  },
+                  {
+                      "id":  "c1f7a7b8-2a7e-4e4e-9e1e-2a7e4e4e9e1e",
+                      "name":  "undefined-topic",
+                      "type":  "TOPIC",
+                      "brokerType":  "UNDEFINED",
+                      "belongsToGraph":  [
+                                             "a59a7295-81a4-4475-8e54-7f41538a5323"
+                                         ]
+                  },
+                  {
+                      "id":  "b3e3e3e3-3e3e-3e3e-3e3e-3e3e3e3e3e3e",
+                      "name":  "/user/{id}",
+                      "type":  "HTTP",
+                      "methodType":  "GET",
+                      "nodeUrl":  "/user/{id}",
+                      "belongsToGraph":  [
+                                             "a59a7295-81a4-4475-8e54-7f41538a5323"
+                                         ]
+                  }
+              ],
+    "links":  [
+                  {
+                      "fromId":  "f516d411-9152-40e1-950c-1823a1a36861",
+                      "toId":  "a59a7295-81a4-4475-8e54-7f41538a5323",
+                      "group":  "group1",
+                      "eventId":  "a1b2c3d4-e5f6-a1b2-c3d4-e5f6a1b2c3d4"
+                  },
+                  {
+                      "fromId":  "a59a7295-81a4-4475-8e54-7f41538a5323",
+                      "toId":  "27b7f16a-d464-448e-a9b0-1335b8979144",
+                      "group":  "group2",
+                      "eventId":  "b1c2d3e4-f5a6-b1c2-d3e4-f5a6b1c2d3e4"
+                  },
+                  {
+                      "fromId":  "1e3a792c-0535-4de3-a642-63b536be0b53",
+                      "toId":  "a59a7295-81a4-4475-8e54-7f41538a5323",
+                      "eventId":  "c1d2e3f4-a5b6-c1d2-e3f4-a5b6c1d2e3f4"
+                  },
+                  {
+                      "fromId":  "d0e1b3d1-4b1e-4b6b-871d-5b3a3d6a4b1e",
+                      "toId":  "a59a7295-81a4-4475-8e54-7f41538a5323",
+                      "eventId":  "d1e2f3a4-b5c6-d1e2-f3a4-b5c6d1e2f3a4"
+                  },
+                  {
+                      "fromId":  "c1f7a7b8-2a7e-4e4e-9e1e-2a7e4e4e9e1e",
+                      "toId":  "a59a7295-81a4-4475-8e54-7f41538a5323",
+                      "eventId":  "e1f2a3b4-c5d6-e1f2-a3b4-c5d6e1f2a3b4"
+                  },
+                  {
+                      "fromId":  "b3e3e3e3-3e3e-3e3e-3e3e-3e3e3e3e3e3e",
+                      "toId":  "a59a7295-81a4-4475-8e54-7f41538a5323"
+                  }
+              ],
+    "events":  [
+                   {
+                       "id":  "a1b2c3d4-e5f6-a1b2-c3d4-e5f6a1b2c3d4",
+                       "name":  "IncomingEvent",
+                       "schema":  "{\"type\": \"object\"}"
+                   },
+                   {
+                       "id":  "b1c2d3e4-f5a6-b1c2-d3e4-f5a6b1c2d3e4",
+                       "name":  "UserCreatedEvent",
+                       "schema":  "{\"type\": \"object\"}"
+                   },
+                   {
+                       "id":  "c1d2e3f4-a5b6-c1d2-e3f4-a5b6c1d2e3f4",
+                       "name":  "RabbitEvent",
+                       "schema":  "{\"type\": \"object\"}"
+                   },
+                   {
+                       "id":  "d1e2f3a4-b5c6-d1e2-f3a4-b5c6d1e2f3a4",
+                       "name":  "JmsEvent",
+                       "schema":  "{\"type\": \"object\"}"
+                   },
+                   {
+                       "id":  "e1f2a3b4-c5d6-e1f2-a3b4-c5d6e1f2a3b4",
+                       "name":  "UndefinedEvent",
+                       "schema":  "{\"type\": \"object\"}"
+                   },
+                   {
+                       "id":  "f1a2b3c4-d5e6-f1a2-b3c4-d5e6f1a2b3c4",
+                       "name":  "UserDTO",
+                       "schema":  "{\"type\": \"object\"}"
+                   },
+                   {
+                       "id":  "a2b3c4d5-e6f1-a2b3-c4d5-e6f1a2b3c4d5",
+                       "name":  "Error",
+                       "schema":  "{\"type\": \"object\"}"
+                   }
+               ]
+}

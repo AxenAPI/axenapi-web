@@ -1,0 +1,241 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "User Management API",
+    "version": "1.0.0",
+    "description": "description"
+  },
+  "paths": {
+    "/users/{userId}": {
+      "post": {
+        "summary": "РЎРѕР·РґР°РЅРёРµ РёР»Рё РѕР±РЅРѕРІР»РµРЅРёРµ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ",
+        "description": "description",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "description": "description",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "description",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+          },
+          {
+            "name": "includeDetails",
+            "in": "query",
+            "required": false,
+            "description": "description",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "default": "false"
+            },
+            "example": "true"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "description",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateRequest"
+              },
+              "example": {
+                "name": "РРІР°РЅ РРІР°РЅРѕРІ",
+                "email": "ivan.ivanov@example.com",
+                "age": 30,
+                "isActive": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "description",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserUpdateResponse"
+                },
+                "example": {
+                  "id": "123e4567-e89b-12d3-a456-426614174000",
+                  "name": "РРІР°РЅ РРІР°РЅРѕРІ",
+                  "email": "ivan.ivanov@example.com",
+                  "age": 30,
+                  "isActive": true,
+                  "updatedAt": "2023-12-01T10:30:00Z"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "description",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCreateResponse"
+                },
+                "example": {
+                  "id": "456e7890-e89b-12d3-a456-426614174001",
+                  "name": "РРІР°РЅ РРІР°РЅРѕРІ",
+                  "email": "ivan.ivanov@example.com",
+                  "age": 30,
+                  "isActive": true,
+                  "createdAt": "2023-12-01T10:30:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "description",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": "VALIDATION_ERROR",
+                  "message": "РџРµСЂРµРґР°РЅС‹ РЅРµРєРѕСЂСЂРµРєС‚РЅС‹Рµ РґР°РЅРЅС‹Рµ",
+                  "details": [
+                    "РџРѕР»Рµ 'email' РґРѕР»Р¶РЅРѕ СЃРѕРґРµСЂР¶Р°С‚СЊ РєРѕСЂСЂРµРєС‚РЅС‹Р№ email Р°РґСЂРµСЃ",
+                    "РџРѕР»Рµ 'age' РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ Р±РѕР»СЊС€Рµ 18"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UserCreateRequest": {
+        "type": "object",
+        "description": "description",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "description"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "description"
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 18,
+            "maximum": 120,
+            "description": "description"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "description"
+          }
+        },
+        "required": ["name", "email"]
+      },
+      "UserUpdateResponse": {
+        "type": "object",
+        "description": "description",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "description"
+          },
+          "name": {
+            "type": "string",
+            "description": "description"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "description"
+          },
+          "age": {
+            "type": "integer",
+            "description": "description"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "description"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "description"
+          }
+        }
+      },
+      "UserCreateResponse": {
+        "type": "object",
+        "description": "description",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "description"
+          },
+          "name": {
+            "type": "string",
+            "description": "description"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "description"
+          },
+          "age": {
+            "type": "integer",
+            "description": "description"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "description"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "description"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "description",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "description"
+          },
+          "message": {
+            "type": "string",
+            "description": "description"
+          },
+          "details": {
+            "type": "array",
+            "description": "description",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

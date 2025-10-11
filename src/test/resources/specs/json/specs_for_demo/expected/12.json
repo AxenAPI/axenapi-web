@@ -1,0 +1,19 @@
+{
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "12",
+    "version" : "1.0.0"
+  },
+  "paths" : { },
+  "components" : {
+    "schemas" : {
+      "2" : {
+        "type" : "object",
+        "x-outgoing" : {
+          "topics" : [ "KAFKA/t1" ],
+          "tags" : [ "event2" ]
+        }
+      }
+    }
+  }
+}

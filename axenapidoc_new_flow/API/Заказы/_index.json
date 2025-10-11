@@ -1,0 +1,11 @@
+{
+  "id": "bb066d9c-abd9-4d8d-810b-4f4a70c7adc4",
+  "title": "Заказы",
+  "tags": ["orders", "crud"],
+  "linked_objects": [
+    { "type": "topic", "id": "9688bcfd-6e38-4d14-88af-df1a2efdd20d" }
+  ],
+  "child_pages": [
+    { "id": "d599207d-12dc-4750-ab7e-12f770d7e6b7", "title": "Схема объекта заказа", "order": 1, "has_children": false }
+  ]
+}
