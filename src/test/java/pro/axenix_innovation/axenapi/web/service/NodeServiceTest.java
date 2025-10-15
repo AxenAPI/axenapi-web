@@ -1,8 +1,7 @@
 package pro.axenix_innovation.axenapi.web.service;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 
@@ -16,8 +15,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class NodeServiceTest {
     private ObjectMapper objectMapper = new ObjectMapper();
-
-    private static final Logger logger = LoggerFactory.getLogger(NodeService.class);
 
     private EventGraphDTO graph;
     public void setUp(String graphFilePath) throws Exception {

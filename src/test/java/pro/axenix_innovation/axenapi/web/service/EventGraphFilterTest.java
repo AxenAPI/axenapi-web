@@ -3,15 +3,15 @@ package pro.axenix_innovation.axenapi.web.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
+import pro.axenix_innovation.axenapi.web.service.docs.MarkdownSpecService;
 
 import java.io.IOException;
 import java.util.Set;
@@ -21,9 +21,9 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+@Slf4j
 class EventGraphFilterTest {
 
-    private static final Logger log = LoggerFactory.getLogger(EventGraphFilterTest.class);
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @ParameterizedTest

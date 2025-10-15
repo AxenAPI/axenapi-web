@@ -1,8 +1,7 @@
 package pro.axenix_innovation.axenapi.web.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -24,27 +23,18 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_ADDING_FILE_TO_ARCHIVE;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_CREATE_ZIP_ARCHIVE;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_DELETING_PATH;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_READ_FILE;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_TRAVERSING_FILES_DIRECTORY;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.FAIL_TO_PREPARE_DIR;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_COUL_NOT_DELETE_FILE;
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CodeServiceImpl implements CodeService {
-
-    private static final Logger log = LoggerFactory.getLogger(CodeServiceImpl.class);
 
     private final ServiceCodeRepository serviceCodeRepository;
     private final CodeGenerator codeGenerator;
@@ -55,20 +45,43 @@ public class CodeServiceImpl implements CodeService {
 
     @Override
     @Transactional
-    public byte[] generateCode(EventGraphDTO eventGraph) {
-        List<NodeDTO> services = eventGraph.getNodes().stream()
-                .filter(node -> "SERVICE".equals(node.getType().getValue()))
-                .toList();
+    public byte[] generateCode(EventGraphDTO eventGraph,
+                               List<UUID> serviceIds,
+                               Map<String, String> brokerUrls) {
+
+        Stream<NodeDTO> serviceStream = eventGraph.getNodes().stream()
+                .filter(node -> "SERVICE".equals(node.getType().getValue()));
+
+        if (serviceIds != null && !serviceIds.isEmpty()) {
+            serviceStream = serviceStream.filter(node -> serviceIds.contains(node.getId()));
+        }
+
+        List<NodeDTO> services = serviceStream.toList();
 
         AtomicInteger counter = new AtomicInteger(88);
 
+        String kafkaUrl = brokerUrls != null ? brokerUrls.get("KAFKA") : null;
+        String jmsUrl = brokerUrls != null ? brokerUrls.get("JMS") : null;
+        String rabbitUrl = brokerUrls != null ? brokerUrls.get("RABBITMQ") : null;
+
         List<ServiceInfo> serviceInfoList = services.stream()
-                .map(service -> new ServiceInfo(
-                        service.getName(),
-                        String.valueOf(counter.getAndIncrement()),
-                        service.getName(),
-                        "localhost:2181"
-                ))
+                .map(service -> {
+                    String url = null;
+                    if (service.getBrokerType() != null) {
+                        switch (service.getBrokerType()) {
+                            case KAFKA -> url = kafkaUrl;
+                            case JMS -> url = jmsUrl;
+                            case RABBITMQ -> url = rabbitUrl;
+                            default -> url = null;
+                        }
+                    }
+                    return new ServiceInfo(
+                            service.getName(),
+                            String.valueOf(counter.getAndIncrement()),
+                            service.getName(),
+                            url
+                    );
+                })
                 .toList();
 
         prepareCodeDirectory(exportCodeDirectory);
@@ -81,7 +94,6 @@ public class CodeServiceImpl implements CodeService {
         log.info(messageHelper.getMessage("axenapi.info.saved.service.code.id.size",
                 serviceCode.getId(),
                 serviceCode.getServiceCodeFile() != null ? serviceCode.getServiceCodeFile().length : 0));
-
 
         cleanExportDir(exportCodeDirectory);
 

@@ -1,7 +1,7 @@
 package pro.axenix_innovation.axenapi.web.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
+import pro.axenix_innovation.axenapi.web.exception.eventGraph.CalculatePathException;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
@@ -9,17 +9,21 @@ import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 public class PathsService {
 
-    private static final Logger logger = LoggerFactory.getLogger(PathsService.class);
 
     public static List<List<LinkDTO>> findAllPaths(EventGraphDTO graph, UUID from, UUID to) {
-        Map<UUID, List<LinkDTO>> adjacencyMap = buildAdjacencyMap(graph);
-        List<List<LinkDTO>> allPaths = new ArrayList<>();
-        Set<String> uniquePaths = new HashSet<>();
-        findPathsDFS(from, to, adjacencyMap, new ArrayList<>(), allPaths, new HashSet<>(), uniquePaths);
-        logger.info("Total unique paths found: {}", allPaths.size());
-        return allPaths;
+        try {
+            Map<UUID, List<LinkDTO>> adjacencyMap = buildAdjacencyMap(graph);
+            List<List<LinkDTO>> allPaths = new ArrayList<>();
+            Set<String> uniquePaths = new HashSet<>();
+            findPathsDFS(from, to, adjacencyMap, new ArrayList<>(), allPaths, new HashSet<>(), uniquePaths);
+            log.info("Total unique paths found: {}", allPaths.size());
+            return allPaths;
+        } catch (Exception e) {
+            throw new CalculatePathException(e.getMessage());
+        }
     }
 
     public static List<List<LinkDTO>> findAllShortestPaths(EventGraphDTO graph, UUID from, UUID to) {
@@ -61,7 +65,7 @@ public class PathsService {
 
     public static List<List<LinkDTO>> minimalSpanningPaths(EventGraphDTO graph) {
         if (!isGraphConnected(graph)) {
-            logger.error("Graph is not connected. No spanning trees exist.");
+            log.error("Graph is not connected. No spanning trees exist.");
             return null;
         }
 
@@ -72,19 +76,23 @@ public class PathsService {
         List<List<LinkDTO>> mstResults = new ArrayList<>();
         buildSpanningTrees(links, new ArrayList<>(), 0, requiredEdges, allNodes, mstResults);
 
-        logger.info("Found {} minimal spanning trees", mstResults.size());
+        log.info("Found {} minimal spanning trees", mstResults.size());
         return mstResults;
     }
 
     public static Set<String> extractUniqueTags(List<List<LinkDTO>> paths) {
-        return paths.stream()
-                .flatMap(List::stream)
-                .filter(link -> link.getTags() != null)
-                .flatMap(link -> link.getTags().stream())
-                .collect(Collectors.toSet());
+        try {
+            return paths.stream()
+                    .flatMap(List::stream)
+                    .filter(link -> link.getTags() != null)
+                    .flatMap(link -> link.getTags().stream())
+                    .collect(Collectors.toSet());
+        } catch (Exception e) {
+            throw new CalculatePathException(e.getMessage());
+        }
     }
     public static List<String> findInvalidLinks(EventGraphDTO eventGraph) {
-        logger.info("Starting validation of links in the EventGraph.");
+        log.info("Starting validation of links in the EventGraph.");
         List<String> invalidLinks = new ArrayList<>();
 
         Map<UUID, String> nodeTypeMap = new HashMap<>();
@@ -108,11 +116,11 @@ public class PathsService {
                             fromId, fromType, toId, toType
                     );
                     invalidLinks.add(errorMessage);
-                    logger.warn(errorMessage);
+                    log.warn(errorMessage);
                 }
             }
         }
-        logger.info("Validation completed. Found {} invalid links.", invalidLinks.size());
+        log.info("Validation completed. Found {} invalid links.", invalidLinks.size());
         return invalidLinks;
     }
     private static boolean isValidLink(String fromType, String toType) {
@@ -135,7 +143,7 @@ public class PathsService {
                     .collect(Collectors.joining(","));
             if (uniquePathKeys.add(key)) {
                 allPaths.add(new ArrayList<>(path));
-                logger.debug("Unique path: {}", key);
+                log.debug("Unique path: {}", key);
             }
             visited.remove(current);
             return;

@@ -4,33 +4,24 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Schema;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.*;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiGeneratorFacade;
 
 import java.lang.reflect.Field;
 import java.util.*;
-
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import io.swagger.v3.oas.models.OpenAPI;
-import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
-import pro.axenix_innovation.axenapi.web.model.LinkDTO;
-import pro.axenix_innovation.axenapi.web.model.NodeDTO;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 public class OpenAPITranslatorFromJsonToSpecTest {
     @BeforeEach
@@ -56,6 +47,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         NodeDTO serviceNode1 = NodeDTO.builder()
                 .id(UUID.randomUUID())
                 .name("ServiceA")
+                .nodeDescription("AxenAPI Specification for ServiceA")
                 .type(NodeDTO.TypeEnum.SERVICE)
                 .belongsToGraph(new ArrayList<>())
                 .build();
@@ -63,6 +55,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         NodeDTO serviceNode2 = NodeDTO.builder()
                 .id(UUID.randomUUID())
                 .name("ServiceB")
+                .nodeDescription("AxenAPI Specification for ServiceB")
                 .type(NodeDTO.TypeEnum.SERVICE)
                 .belongsToGraph(new ArrayList<>())
                 .build();
@@ -71,7 +64,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(serviceNode2);
 
         // Act
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         // Assert
         assertEquals(2, result.size());
@@ -149,7 +142,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addLink(linkJMS);
 
         // Act
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         // Assert
         assertEquals(1, result.size());
@@ -203,7 +196,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addLink(link);
 
         // Act
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         // Assert
         assertEquals(1, result.size());
@@ -251,7 +244,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(httpNode);
         eventGraph.addLink(link);
 
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         assertEquals(1, result.size());
         assertTrue(result.containsKey("ServiceA"));
@@ -288,7 +281,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(topicNode);
         eventGraph.addLink(link);
 
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         assertEquals(1, result.size());
         assertTrue(result.containsKey("ServiceA"));
@@ -327,7 +320,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(topicNode);
         eventGraph.addLink(link);
 
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         assertEquals(1, result.size());
         assertTrue(result.containsKey("ServiceA"));
@@ -365,7 +358,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(topicNode);
         eventGraph.addLink(link);
 
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         assertEquals(1, result.size());
         assertTrue(result.containsKey("ServiceA"));
@@ -403,7 +396,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(topicNode);
         eventGraph.addLink(link);
 
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         assertEquals(1, result.size());
         assertTrue(result.containsKey("ServiceA"));
@@ -442,7 +435,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(httpNode);
         eventGraph.addLink(link);
 
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         assertEquals(1, result.size());
         assertTrue(result.containsKey("ServiceA"));
@@ -452,6 +445,128 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         assertNotNull(openAPI.getPaths().get("/test").getPost());
         assertNull(openAPI.getPaths().get("/test").getPost().getRequestBody());
         assertNull(openAPI.getPaths().get("/test").getGet());
+    }
+
+    @Test
+    @DisplayName("Проверка заполнения компонентов openapi спеки, по объектам указанным в http узле. Исправление по AXENAPI-434")
+    public void test_creates_spec_from_graph_with_event_in_http_request() throws JsonProcessingException {
+        EventGraphDTO eventGraphDTO = new EventGraphDTO();
+        EventGraphFacade eventGraph = new EventGraphFacade(eventGraphDTO);
+
+        var schema = """
+                {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                }
+                """;
+        var reqRefEvent = new EventDTO()
+            .id(UUID.randomUUID())
+            .name(RandomStringUtils.insecure().nextAlphabetic(10))
+            .schema(schema);
+        var reqMultEvent = new EventDTO()
+            .id(UUID.randomUUID())
+            .name(RandomStringUtils.insecure().nextAlphabetic(10))
+            .schema(schema);
+        var respRefEvent = new EventDTO()
+            .id(UUID.randomUUID())
+            .name(RandomStringUtils.insecure().nextAlphabetic(10))
+            .schema(schema);
+        var respMultEvent = new EventDTO()
+            .id(UUID.randomUUID())
+            .name(RandomStringUtils.insecure().nextAlphabetic(10))
+            .schema(schema);
+        eventGraph.addEvent(reqRefEvent);
+        eventGraph.addEvent(reqMultEvent);
+        eventGraph.addEvent(respRefEvent);
+        eventGraph.addEvent(respMultEvent);
+        
+        NodeDTO serviceNode = NodeDTO.builder()
+                .id(UUID.randomUUID())
+                .name("ServiceA")
+                .type(NodeDTO.TypeEnum.SERVICE)
+                .belongsToGraph(new ArrayList<>()).build();
+
+        NodeDTO httpNode = NodeDTO.builder()
+            .id(UUID.randomUUID())
+            .name("/test")
+            .type(NodeDTO.TypeEnum.HTTP)
+            .methodType(NodeDTO.MethodTypeEnum.POST)
+            .nodeUrl("/test")
+            .belongsToGraph(List.of(serviceNode.getId()))
+            .httpRequestBody(
+                new HttpRequestBodyDTO(
+                    RandomStringUtils.insecure().nextAlphabetic(10),
+                    true,
+                    List.of(
+                        new HttpContentDTO()
+                            .mediaType(HttpContentTypeEnum.APPLICATION_JSON)
+                            .body(
+                                new HttpContentBodyEventReference()
+                                    .type(HttpContentTypeEnum.APPLICATION_JSON.toString())
+                                    .eventId(reqRefEvent.getId())
+                            ),
+
+                        new HttpContentDTO()
+                            .mediaType(HttpContentTypeEnum.MULTIPART_FORM_DATA)
+                            .body(
+                                new HttpContentBodyEventReference()
+                                    .type(HttpContentTypeEnum.MULTIPART_FORM_DATA.toString())
+                                    .eventId(reqMultEvent.getId())
+                            )
+                    )
+                )
+            )
+            .httpResponses(
+                List.of(
+                    new HttpResponseDTO()
+                        .statusCode(HttpStatusCodeEnum._200)
+                        .content(
+                            List.of(
+                                new HttpContentDTO()
+                                    .mediaType(HttpContentTypeEnum.APPLICATION_JSON)
+                                    .body(
+                                        new HttpContentBodyEventReference()
+                                            .type(HttpContentTypeEnum.APPLICATION_JSON.toString())
+                                            .eventId(respRefEvent.getId())
+                                    ),
+
+                                new HttpContentDTO()
+                                    .mediaType(HttpContentTypeEnum.MULTIPART_FORM_DATA)
+                                    .body(
+                                        new HttpContentBodyEventReference()
+                                            .type(HttpContentTypeEnum.MULTIPART_FORM_DATA.toString())
+                                            .eventId(respMultEvent.getId())
+                                    )
+                            )
+                        )
+                )
+            )
+            .build();
+
+        // ссылка на событие отсутствует, так как связь показывает только событие ответа
+        LinkDTO link = new LinkDTO(httpNode.getId(), serviceNode.getId(), null);
+
+        eventGraph.addNode(serviceNode);
+        eventGraph.addNode(httpNode);
+        eventGraph.addLink(link);
+
+        // when
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
+
+        // then
+        assertEquals(1, result.size());
+        assertTrue(result.containsKey("ServiceA"));
+
+        OpenAPI openAPI = result.get("ServiceA");
+
+        assertTrue(openAPI.getComponents().getSchemas().containsKey(reqRefEvent.getName()));
+        assertTrue(openAPI.getComponents().getSchemas().containsKey(reqMultEvent.getName()));
+        assertTrue(openAPI.getComponents().getSchemas().containsKey(respRefEvent.getName()));
+        assertTrue(openAPI.getComponents().getSchemas().containsKey(respMultEvent.getName()));
     }
 
     @Test
@@ -480,7 +595,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(httpNode);
         eventGraph.addLink(link);
 
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         assertEquals(1, result.size());
         assertTrue(result.containsKey("ServiceA"));
@@ -518,7 +633,7 @@ public class OpenAPITranslatorFromJsonToSpecTest {
         eventGraph.addNode(httpNode);
         eventGraph.addLink(link);
 
-        Map<String, OpenAPI> result = OpenAPIGenerator.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         assertEquals(1, result.size());
         assertTrue(result.containsKey("ServiceA"));

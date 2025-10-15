@@ -1,192 +1,241 @@
 {
-  "name": "service_no_common_consume_topics_common_events_common_outgoing_topics_2&service_no_common_consume_topics_common_events_common_outgoing_topics_1",
-  "tags": [],
-  "nodes": [
-    {
-      "id": "12345678-90ab-cdef-1234-567890abcdef",
-      "belongsToGraph": ["12345678-90ab-cdef-1234-567890abcdef"],
-      "name": "service_no_common_consume_topics_common_events_common_outgoing_topics_1",
-      "type": "SERVICE",
-      "brokerType": null
-    },
-    {
-      "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "belongsToGraph": ["a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "service_no_common_consume_topics_common_events_common_outgoing_topics_2",
-      "type": "SERVICE",
-      "brokerType": null
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef03",
-      "belongsToGraph": ["12345678-90ab-cdef-1234-567890abcdef"],
-      "name": "topicConsumeKafka_1",
-      "type": "TOPIC",
-      "brokerType": "KAFKA"
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef04",
-      "belongsToGraph": ["a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicConsumeKafka_2",
-      "type": "TOPIC",
-      "brokerType": "KAFKA"
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef05",
-      "belongsToGraph": ["12345678-90ab-cdef-1234-567890abcdef"],
-      "name": "topicConsumeRabbitMQ_1",
-      "type": "TOPIC",
-      "brokerType": "RABBITMQ"
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef06",
-      "belongsToGraph": ["a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicConsumeRabbitMQ_2",
-      "type": "TOPIC",
-      "brokerType": "RABBITMQ"
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef07",
-      "belongsToGraph": ["12345678-90ab-cdef-1234-567890abcdef"],
-      "name": "topicConsumeJMS_1",
-      "type": "TOPIC",
-      "brokerType": "JMS"
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef08",
-      "belongsToGraph": ["a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicConsumeJMS_2",
-      "type": "TOPIC",
-      "brokerType": "JMS"
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef09",
-      "belongsToGraph": ["12345678-90ab-cdef-1234-567890abcdef", "a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicOutKafka",
-      "type": "TOPIC",
-      "brokerType": "KAFKA"
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef10",
-      "belongsToGraph": ["12345678-90ab-cdef-1234-567890abcdef", "a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicOutRabbitMQ",
-      "type": "TOPIC",
-      "brokerType": "RABBITMQ"
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef11",
-      "belongsToGraph": ["12345678-90ab-cdef-1234-567890abcdef", "a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicOutJMS",
-      "type": "TOPIC",
-      "brokerType": "JMS"
-    }
-  ],
-  "links": [
-    {
-      "id": "cef83388-d9ef-4f8f-bd10-723862f8d726",
-      "fromId": "12345678-90ab-cdef-1234-567890abcdef",
-      "toId": "b2c3d4e5-f678-9012-3456-7890abcdef09",
-      "eventId": "c3d4e5f6-7890-1234-5678-90abcdef012a"
-    },
-    {
-      "id": "dae8deea-2b58-4b89-9a8e-adbb12659eeb",
-      "fromId": "12345678-90ab-cdef-1234-567890abcdef",
-      "toId": "b2c3d4e5-f678-9012-3456-7890abcdef10",
-      "eventId": "bdc6803e-5395-45f2-aece-c359de3d3f0b"
-    },
-    {
-      "id": "47b3787b-2341-4d3e-81ba-d35961c67b15",
-      "fromId": "12345678-90ab-cdef-1234-567890abcdef",
-      "toId": "b2c3d4e5-f678-9012-3456-7890abcdef11",
-      "eventId": "a1b2c3d4-1234-5678-1234-567890abcde1"
-    },
-    {
-      "id": "7173d262-5ad8-495f-a902-e0c2451d0732",
-      "fromId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "toId": "b2c3d4e5-f678-9012-3456-7890abcdef09",
-      "eventId": "c3d4e5f6-7890-1234-5678-90abcdef012a"
-    },
-    {
-      "id": "4dc94b2a-706f-4358-8803-35a6f32739aa",
-      "fromId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "toId": "b2c3d4e5-f678-9012-3456-7890abcdef10",
-      "eventId": "bdc6803e-5395-45f2-aece-c359de3d3f0b"
-    },
-    {
-      "id": "05c0f827-8a87-4376-826b-9c7c8fc8ee2b",
-      "fromId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "toId": "b2c3d4e5-f678-9012-3456-7890abcdef11",
-      "eventId": "a1b2c3d4-1234-5678-1234-567890abcde1"
-    },
-    {
-      "id": "ed0b533f-b174-4d78-b2e2-2dfa3c547b97",
-      "toId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "fromId": "b2c3d4e5-f678-9012-3456-7890abcdef04",
-      "eventId": "a1b2c3d4-1234-5678-1234-567890abcde2",
-      "group": "group1"
-    },
-    {
-      "id": "44b048d2-521a-4851-8db2-6eb3efc2d082",
-      "toId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "fromId": "b2c3d4e5-f678-9012-3456-7890abcdef06",
-      "eventId": "a1b2c3d4-1234-5678-1234-567890abcde3"
-    },
-    {
-      "id": "9cadc071-af25-41be-89b6-7e1bc8051530",
-      "toId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "fromId": "b2c3d4e5-f678-9012-3456-7890abcdef08",
-      "eventId": "a1b2c3d4-1234-5678-1234-567890abcde4"
-    },
-    {
-      "id": "435b5a23-b6c7-4e59-8799-36eaceadca5f",
-      "toId": "12345678-90ab-cdef-1234-567890abcdef",
-      "fromId": "b2c3d4e5-f678-9012-3456-7890abcdef03",
-      "eventId": "a1b2c3d4-1234-5678-1234-567890abcde2",
-      "group": "group1"
-    },
-    {
-      "id": "caafbe84-3f41-4eb7-b522-da0124d05500",
-      "toId": "12345678-90ab-cdef-1234-567890abcdef",
-      "fromId": "b2c3d4e5-f678-9012-3456-7890abcdef05",
-      "eventId": "a1b2c3d4-1234-5678-1234-567890abcde3"
-    },
-    {
-      "id": "0c493a8f-da83-4598-be2c-89b625e3cd22",
-      "toId": "12345678-90ab-cdef-1234-567890abcdef",
-      "fromId": "b2c3d4e5-f678-9012-3456-7890abcdef07",
-      "eventId": "a1b2c3d4-1234-5678-1234-567890abcde4"
-    }
-  ],
-  "events": [
-    {
-      "id": "c3d4e5f6-7890-1234-5678-90abcdef012a",
-      "name": "EventOutgoingKafka",
-      "schema": "{\"type\":\"object\",\"x-outgoing\":{\"topics\":[\"kafka/topicOutKafka\"]}}"
-    },
-    {
-      "id": "bdc6803e-5395-45f2-aece-c359de3d3f0b",
-      "name": "EventOutgoingRabbitMQ",
-      "schema": "{\"type\":\"object\",\"x-outgoing\":{\"topics\":[\"rabbitmq/topicOutRabbitMQ\"]}}"
-    },
-    {
-      "id": "a1b2c3d4-1234-5678-1234-567890abcde1",
-      "name": "EventOutgoingJMS",
-      "schema": "{\"type\":\"object\",\"x-outgoing\":{\"topics\":[\"jms/topicOutJMS\"]}}"
-    },
-    {
-      "id": "a1b2c3d4-1234-5678-1234-567890abcde2",
-      "name": "EventConsumeKafka",
-      "schema": "{\"type\":\"object\",\"x-incoming\":{\"topics\":[\"kafka/topicConsumeKafka_2\"]}}"
-    },
-    {
-      "id": "a1b2c3d4-1234-5678-1234-567890abcde3",
-      "name": "EventConsumeRabbitMQ",
-      "schema": "{\"type\":\"object\",\"x-incoming\":{\"topics\":[\"rabbitmq/topicConsumeRabbitMQ_2\"]}}"
-    },
-    {
-      "id": "a1b2c3d4-1234-5678-1234-567890abcde4",
-      "name": "EventConsumeJMS",
-      "schema": "{\"type\":\"object\",\"x-incoming\":{\"topics\":[\"jms/topicConsumeJMS_2\"]}}"
-    }
-  ],
-  "errors": []
+    "name":  "service_no_common_consume_topics_common_events_common_outgoing_topics_2\u0026service_no_common_consume_topics_common_events_common_outgoing_topics_1",
+    "tags":  [
+
+             ],
+    "nodes":  [
+                  {
+                      "id":  "12345678-90ab-cdef-1234-567890abcdef",
+                      "nodeDescription":  "AxenAPI Specification for a service that consume an event from a single Kafka topic",
+                      "belongsToGraph":  [
+                                             "12345678-90ab-cdef-1234-567890abcdef"
+                                         ],
+                      "name":  "service_no_common_consume_topics_common_events_common_outgoing_topics_1",
+                      "type":  "SERVICE",
+                      "brokerType":  null
+                  },
+                  {
+                      "id":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "nodeDescription":  "AxenAPI Specification for a service that consume an event from a single Kafka topic",
+                      "belongsToGraph":  [
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "service_no_common_consume_topics_common_events_common_outgoing_topics_2",
+                      "type":  "SERVICE",
+                      "brokerType":  null
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef03",
+                      "belongsToGraph":  [
+                                             "12345678-90ab-cdef-1234-567890abcdef"
+                                         ],
+                      "name":  "topicConsumeKafka_1",
+                      "type":  "TOPIC",
+                      "brokerType":  "KAFKA"
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef04",
+                      "belongsToGraph":  [
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicConsumeKafka_2",
+                      "type":  "TOPIC",
+                      "brokerType":  "KAFKA"
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef05",
+                      "belongsToGraph":  [
+                                             "12345678-90ab-cdef-1234-567890abcdef"
+                                         ],
+                      "name":  "topicConsumeRabbitMQ_1",
+                      "type":  "TOPIC",
+                      "brokerType":  "RABBITMQ"
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef06",
+                      "belongsToGraph":  [
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicConsumeRabbitMQ_2",
+                      "type":  "TOPIC",
+                      "brokerType":  "RABBITMQ"
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef07",
+                      "belongsToGraph":  [
+                                             "12345678-90ab-cdef-1234-567890abcdef"
+                                         ],
+                      "name":  "topicConsumeJMS_1",
+                      "type":  "TOPIC",
+                      "brokerType":  "JMS"
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef08",
+                      "belongsToGraph":  [
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicConsumeJMS_2",
+                      "type":  "TOPIC",
+                      "brokerType":  "JMS"
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef09",
+                      "belongsToGraph":  [
+                                             "12345678-90ab-cdef-1234-567890abcdef",
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicOutKafka",
+                      "type":  "TOPIC",
+                      "brokerType":  "KAFKA"
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef10",
+                      "belongsToGraph":  [
+                                             "12345678-90ab-cdef-1234-567890abcdef",
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicOutRabbitMQ",
+                      "type":  "TOPIC",
+                      "brokerType":  "RABBITMQ"
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef11",
+                      "belongsToGraph":  [
+                                             "12345678-90ab-cdef-1234-567890abcdef",
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicOutJMS",
+                      "type":  "TOPIC",
+                      "brokerType":  "JMS"
+                  }
+              ],
+    "links":  [
+                  {
+                      "id":  "cef83388-d9ef-4f8f-bd10-723862f8d726",
+                      "fromId":  "12345678-90ab-cdef-1234-567890abcdef",
+                      "toId":  "b2c3d4e5-f678-9012-3456-7890abcdef09",
+                      "eventId":  "c3d4e5f6-7890-1234-5678-90abcdef012a"
+                  },
+                  {
+                      "id":  "dae8deea-2b58-4b89-9a8e-adbb12659eeb",
+                      "fromId":  "12345678-90ab-cdef-1234-567890abcdef",
+                      "toId":  "b2c3d4e5-f678-9012-3456-7890abcdef10",
+                      "eventId":  "bdc6803e-5395-45f2-aece-c359de3d3f0b"
+                  },
+                  {
+                      "id":  "47b3787b-2341-4d3e-81ba-d35961c67b15",
+                      "fromId":  "12345678-90ab-cdef-1234-567890abcdef",
+                      "toId":  "b2c3d4e5-f678-9012-3456-7890abcdef11",
+                      "eventId":  "a1b2c3d4-1234-5678-1234-567890abcde1"
+                  },
+                  {
+                      "id":  "7173d262-5ad8-495f-a902-e0c2451d0732",
+                      "fromId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "toId":  "b2c3d4e5-f678-9012-3456-7890abcdef09",
+                      "eventId":  "c3d4e5f6-7890-1234-5678-90abcdef012a"
+                  },
+                  {
+                      "id":  "4dc94b2a-706f-4358-8803-35a6f32739aa",
+                      "fromId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "toId":  "b2c3d4e5-f678-9012-3456-7890abcdef10",
+                      "eventId":  "bdc6803e-5395-45f2-aece-c359de3d3f0b"
+                  },
+                  {
+                      "id":  "05c0f827-8a87-4376-826b-9c7c8fc8ee2b",
+                      "fromId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "toId":  "b2c3d4e5-f678-9012-3456-7890abcdef11",
+                      "eventId":  "a1b2c3d4-1234-5678-1234-567890abcde1"
+                  },
+                  {
+                      "id":  "ed0b533f-b174-4d78-b2e2-2dfa3c547b97",
+                      "toId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "fromId":  "b2c3d4e5-f678-9012-3456-7890abcdef04",
+                      "eventId":  "a1b2c3d4-1234-5678-1234-567890abcde2",
+                      "group":  "group1"
+                  },
+                  {
+                      "id":  "44b048d2-521a-4851-8db2-6eb3efc2d082",
+                      "toId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "fromId":  "b2c3d4e5-f678-9012-3456-7890abcdef06",
+                      "eventId":  "a1b2c3d4-1234-5678-1234-567890abcde3"
+                  },
+                  {
+                      "id":  "9cadc071-af25-41be-89b6-7e1bc8051530",
+                      "toId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "fromId":  "b2c3d4e5-f678-9012-3456-7890abcdef08",
+                      "eventId":  "a1b2c3d4-1234-5678-1234-567890abcde4"
+                  },
+                  {
+                      "id":  "435b5a23-b6c7-4e59-8799-36eaceadca5f",
+                      "toId":  "12345678-90ab-cdef-1234-567890abcdef",
+                      "fromId":  "b2c3d4e5-f678-9012-3456-7890abcdef03",
+                      "eventId":  "a1b2c3d4-1234-5678-1234-567890abcde2",
+                      "group":  "group1"
+                  },
+                  {
+                      "id":  "caafbe84-3f41-4eb7-b522-da0124d05500",
+                      "toId":  "12345678-90ab-cdef-1234-567890abcdef",
+                      "fromId":  "b2c3d4e5-f678-9012-3456-7890abcdef05",
+                      "eventId":  "a1b2c3d4-1234-5678-1234-567890abcde3"
+                  },
+                  {
+                      "id":  "0c493a8f-da83-4598-be2c-89b625e3cd22",
+                      "toId":  "12345678-90ab-cdef-1234-567890abcdef",
+                      "fromId":  "b2c3d4e5-f678-9012-3456-7890abcdef07",
+                      "eventId":  "a1b2c3d4-1234-5678-1234-567890abcde4"
+                  }
+              ],
+    "events":  [
+                   {
+                       "id":  "c3d4e5f6-7890-1234-5678-90abcdef012a",
+                       "name":  "EventOutgoingKafka",
+                       "schema":  "{\"type\":\"object\",\"x-outgoing\":{\"topics\":[\"kafka/topicOutKafka\"]}}",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   },
+                   {
+                       "id":  "bdc6803e-5395-45f2-aece-c359de3d3f0b",
+                       "name":  "EventOutgoingRabbitMQ",
+                       "schema":  "{\"type\":\"object\",\"x-outgoing\":{\"topics\":[\"rabbitmq/topicOutRabbitMQ\"]}}",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   },
+                   {
+                       "id":  "a1b2c3d4-1234-5678-1234-567890abcde1",
+                       "name":  "EventOutgoingJMS",
+                       "schema":  "{\"type\":\"object\",\"x-outgoing\":{\"topics\":[\"jms/topicOutJMS\"]}}",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   },
+                   {
+                       "id":  "a1b2c3d4-1234-5678-1234-567890abcde2",
+                       "name":  "EventConsumeKafka",
+                       "schema":  "{\"type\":\"object\",\"x-incoming\":{\"topics\":[\"kafka/topicConsumeKafka_2\"]}}",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   },
+                   {
+                       "id":  "a1b2c3d4-1234-5678-1234-567890abcde3",
+                       "name":  "EventConsumeRabbitMQ",
+                       "schema":  "{\"type\":\"object\",\"x-incoming\":{\"topics\":[\"rabbitmq/topicConsumeRabbitMQ_2\"]}}",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   },
+                   {
+                       "id":  "a1b2c3d4-1234-5678-1234-567890abcde4",
+                       "name":  "EventConsumeJMS",
+                       "schema":  "{\"type\":\"object\",\"x-incoming\":{\"topics\":[\"jms/topicConsumeJMS_2\"]}}",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   }
+               ],
+    "errors":  [
+
+               ]
 }

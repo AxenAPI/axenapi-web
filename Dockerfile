@@ -5,10 +5,10 @@ MAINTAINER axenix_innovation
 WORKDIR /app
 
 # Сейчас генерируется 2 артефакта
-# build/libs/axenapi-web-1.0-SNAPSHOT-plain.jar
-# build/libs/axenapi-web-1.0-SNAPSHOT.jar
-COPY build/libs/axenapi-web-1.0-SNAPSHOT.jar app.jar
+# build/libs/axenapi-web-X.X.X[-SNAPSHOT]-plain.jar
+# build/libs/axenapi-web-X.X.X[-SNAPSHOT].jar
+COPY build/libs/axenapi-web-*.jar app.jar
 
-EXPOSE 8080/tcp
+EXPOSE 50001/tcp
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

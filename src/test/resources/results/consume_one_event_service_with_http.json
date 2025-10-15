@@ -1,77 +1,216 @@
 {
-  "name": "consume_one_event_service",
-  "nodes": [
-    {
-      "id": "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
-      "belongsToGraph": ["56196b0a-a244-4d83-85b7-1bb8c2adf97c"],
-      "name": "consume_one_event_service",
-      "type": "SERVICE",
-      "brokerType": null
-    },
-    {
-      "id": "5bd7062e-0afa-4c84-a26d-f1b072fa2f50",
-      "belongsToGraph": [
-        "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
-        "56196b0a-a244-4d83-85b7-1bb8c2adf97c"
-      ],
-      "name": "/events/{eventId}",
-      "type": "HTTP",
-      "brokerType": null,
-      "methodType": "GET",
-      "nodeUrl": "/events/{eventId}",
-      "nodeDescription": "Description of the HTTP node"
-    },
-    {
-      "id": "b6cc3cd9-7ae3-49e5-9082-d3a3b5f1f25a",
-      "belongsToGraph": ["56196b0a-a244-4d83-85b7-1bb8c2adf97c"],
-      "name": "/events/{eventId}",
-      "type": "HTTP",
-      "brokerType": null,
-      "methodType": "PATCH",
-      "nodeUrl": "/events/{eventId}",
-      "nodeDescription": "Description of the HTTP node"
-    },
-    {
-      "id": "71e58b8e-fa0d-4aad-93a4-ee71b6b7a1ff",
-      "belongsToGraph": ["56196b0a-a244-4d83-85b7-1bb8c2adf97c"],
-      "name": "topic1",
-      "type": "TOPIC",
-      "brokerType": "KAFKA"
-    }
-  ],
-  "links": [
-    {
-      "id": "d839b3b0-d799-4f0c-875f-cfe9cefdf95f",
-      "fromId": "5bd7062e-0afa-4c84-a26d-f1b072fa2f50",
-      "toId": "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
-      "group": null,
-      "eventId": "418afd8e-85a6-4539-9316-e986f0e96fdd",
-      "tags": []
-    },
-    {
-      "id": "974a5728-5db9-42f3-bb71-5d1438de47c5",
-      "fromId": "b6cc3cd9-7ae3-49e5-9082-d3a3b5f1f25a",
-      "toId": "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
-      "group": null,
-      "eventId": "418afd8e-85a6-4539-9316-e986f0e96fdd",
-      "tags": []
-    },
-    {
-      "id": "c59a2945-7e55-4383-9e84-5d1aeacf03c7",
-      "fromId": "71e58b8e-fa0d-4aad-93a4-ee71b6b7a1ff",
-      "toId": "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
-      "group": "group1",
-      "eventId": "418afd8e-85a6-4539-9316-e986f0e96fdd",
-      "tags": []
-    }
-  ],
-  "events": [
-    {
-      "id": "418afd8e-85a6-4539-9316-e986f0e96fdd",
-      "name": "Event1",
-      "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"description\": \"Unique identifier for the event\"\n    },\n    \"data\": {\n      \"type\": \"object\",\n      \"description\": \"Payload of the event\"\n    }\n  },\n  \"x-incoming\": {\n    \"topics\": [\"topic1\"],\n       \"tags\": [\"HTTP\"]\n            },\n   \"x-http-name\": \"/events/{eventId}\"\n}"
-    }
-  ],
-  "errors": [],
-  "tags" : [ "HTTP" ]
+    "name":  "consume_one_event_service",
+    "nodes":  [
+                  {
+                      "id":  "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
+                      "nodeDescription":  "AxenAPI Specification for consume_one_event_service",
+                      "belongsToGraph":  [
+                                             "56196b0a-a244-4d83-85b7-1bb8c2adf97c"
+                                         ],
+                      "name":  "consume_one_event_service",
+                      "type":  "SERVICE",
+                      "brokerType":  null,
+                      "tags":  [
+                                   "HTTP"
+                               ],
+                      "httpParameters":  null,
+                      "httpRequestBody":  null,
+                      "httpResponses":  [
+
+                                        ]
+                  },
+                  {
+                      "id":  "5bd7062e-0afa-4c84-a26d-f1b072fa2f50",
+                      "belongsToGraph":  [
+                                             "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
+                                             "56196b0a-a244-4d83-85b7-1bb8c2adf97c"
+                                         ],
+                      "name":  "/events/{eventId}",
+                      "type":  "HTTP",
+                      "brokerType":  null,
+                      "methodType":  "GET",
+                      "nodeUrl":  "/events/{eventId}",
+                      "nodeDescription":  "Description of the HTTP node",
+                      "tags":  [
+                                   "HTTP"
+                               ],
+                      "httpParameters":  {
+                                             "pathParameters":  [
+                                                                    {
+                                                                        "name":  "eventId",
+                                                                        "description":  "Description of the HTTP node",
+                                                                        "required":  true,
+                                                                        "type":  "string",
+                                                                        "schema":  "{\"type\":\"string\"}",
+                                                                        "example":  null
+                                                                    }
+                                                                ],
+                                             "queryParameters":  [
+
+                                                                 ],
+                                             "headerParameters":  [
+
+                                                                  ]
+                                         },
+                      "httpRequestBody":  null,
+                      "httpResponses":  [
+                                            {
+                                                "statusCode":  "200",
+                                                "description":  "Event retrieved successfully",
+                                                "headers":  [
+
+                                                            ],
+                                                "content":  [
+                                                                {
+                                                                    "mediaType":  "application/json",
+                                                                    "eventId":  "418afd8e-85a6-4539-9316-e986f0e96fdd",
+                                                                    "example":  null,
+                                                                    "examples":  [
+
+                                                                                 ]
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "statusCode":  "404",
+                                                "description":  "Event not found",
+                                                "headers":  [
+
+                                                            ],
+                                                "content":  [
+
+                                                            ]
+                                            }
+                                        ]
+                  },
+                  {
+                      "id":  "b6cc3cd9-7ae3-49e5-9082-d3a3b5f1f25a",
+                      "belongsToGraph":  [
+                                             "56196b0a-a244-4d83-85b7-1bb8c2adf97c"
+                                         ],
+                      "name":  "/events/{eventId}",
+                      "type":  "HTTP",
+                      "brokerType":  null,
+                      "methodType":  "PATCH",
+                      "nodeUrl":  "/events/{eventId}",
+                      "nodeDescription":  "Description of the HTTP node",
+                      "tags":  [
+                                   "HTTP"
+                               ],
+                      "httpParameters":  {
+                                             "pathParameters":  [
+                                                                    {
+                                                                        "name":  "eventId",
+                                                                        "description":  "Description of the HTTP node",
+                                                                        "required":  true,
+                                                                        "type":  "string",
+                                                                        "schema":  "{\"type\":\"string\"}",
+                                                                        "example":  null
+                                                                    }
+                                                                ],
+                                             "queryParameters":  [
+
+                                                                 ],
+                                             "headerParameters":  [
+
+                                                                  ]
+                                         },
+                      "httpRequestBody":  null,
+                      "httpResponses":  [
+                                            {
+                                                "statusCode":  "200",
+                                                "description":  "Event retrieved successfully",
+                                                "headers":  [
+
+                                                            ],
+                                                "content":  [
+                                                                {
+                                                                    "mediaType":  "application/json",
+                                                                    "eventId":  "418afd8e-85a6-4539-9316-e986f0e96fdd",
+                                                                    "example":  null,
+                                                                    "examples":  [
+
+                                                                                 ]
+                                                                }
+                                                            ]
+                                            },
+                                            {
+                                                "statusCode":  "404",
+                                                "description":  "Event not found",
+                                                "headers":  [
+
+                                                            ],
+                                                "content":  [
+
+                                                            ]
+                                            }
+                                        ]
+                  },
+                  {
+                      "id":  "71e58b8e-fa0d-4aad-93a4-ee71b6b7a1ff",
+                      "belongsToGraph":  [
+                                             "56196b0a-a244-4d83-85b7-1bb8c2adf97c"
+                                         ],
+                      "name":  "topic1",
+                      "type":  "TOPIC",
+                      "brokerType":  "KAFKA",
+                      "tags":  [
+                                   "HTTP"
+                               ]
+                  }
+              ],
+    "links":  [
+                  {
+                      "id":  "d839b3b0-d799-4f0c-875f-cfe9cefdf95f",
+                      "fromId":  "5bd7062e-0afa-4c84-a26d-f1b072fa2f50",
+                      "toId":  "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
+                      "group":  null,
+                      "eventId":  null,
+                      "tags":  [
+
+                               ]
+                  },
+                  {
+                      "id":  "974a5728-5db9-42f3-bb71-5d1438de47c5",
+                      "fromId":  "b6cc3cd9-7ae3-49e5-9082-d3a3b5f1f25a",
+                      "toId":  "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
+                      "group":  null,
+                      "eventId":  null,
+                      "tags":  [
+
+                               ]
+                  },
+                  {
+                      "id":  "c59a2945-7e55-4383-9e84-5d1aeacf03c7",
+                      "fromId":  "71e58b8e-fa0d-4aad-93a4-ee71b6b7a1ff",
+                      "toId":  "56196b0a-a244-4d83-85b7-1bb8c2adf97c",
+                      "group":  "group1",
+                      "eventId":  "418afd8e-85a6-4539-9316-e986f0e96fdd",
+                      "tags":  [
+
+                               ]
+                  }
+              ],
+    "events":  [
+                   {
+                       "id":  "418afd8e-85a6-4539-9316-e986f0e96fdd",
+                       "name":  "Event1",
+                       "schema":  "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"id\": {\n      \"type\": \"string\",\n      \"description\": \"Unique identifier for the event\"\n    },\n    \"data\": {\n      \"type\": \"object\",\n      \"description\": \"Payload of the event\"\n    }\n  },\n  \"x-incoming\": {\n    \"topics\": [\"topic1\"],\n       \"tags\": [\"HTTP\"]\n            }\n}",
+                       "tags":  [
+                                    "HTTP"
+                                ],
+                       "eventType":  null,
+                       "eventDescription":  null,
+                       "usageContext":  [
+                                            "HTTP",
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   }
+               ],
+    "errors":  [
+
+               ],
+    "tags":  [
+                 "HTTP"
+             ]
 }

@@ -1,7 +1,6 @@
 package pro.axenix_innovation.axenapi.web.generate;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -17,11 +16,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @Service
 @Primary
 public class MarkdownSpecificationDbHandler implements SpecificationMarkdownHandler {
-
-    private static final Logger logger = LoggerFactory.getLogger(MarkdownSpecificationDbHandler.class);
 
     private final MarkdownSpecificationRepository markdownSpecificationRepository;
 
@@ -48,15 +46,15 @@ public class MarkdownSpecificationDbHandler implements SpecificationMarkdownHand
             } catch (SQLException e) {
                 String errorMessage = "Error converting Markdown to CLOB for: " + key;
                 errors.put(key, errorMessage + ": " + e.getMessage());
-                logger.error(errorMessage, e);
+                log.error(errorMessage, e);
             } catch (Exception e) {
                 String errorMessage = "Unexpected error for key: " + key;
                 errors.put(key, errorMessage + ": " + e.getMessage());
-                logger.error(errorMessage, e);
+                log.error(errorMessage, e);
             }
         });
 
-        logger.debug("Generated Markdown download links: {}", downloadLinks);
+        log.debug("Generated Markdown download links: {}", downloadLinks);
         return errors.isEmpty() ? downloadLinks : errors;
     }
 

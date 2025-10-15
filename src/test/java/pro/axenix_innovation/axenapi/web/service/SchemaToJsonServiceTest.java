@@ -2,11 +2,11 @@ package pro.axenix_innovation.axenapi.web.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import pro.axenix_innovation.axenapi.web.entity.AppCodeMessage;
+import pro.axenix_innovation.axenapi.web.exception.BadRequestException;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 
@@ -18,11 +18,11 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 import static pro.axenix_innovation.axenapi.web.validate.EventGraphDTOValidator.validateEventGraph;
 
+@Slf4j
 class SchemaToJsonServiceTest {
 
     private SchemaToJsonService schemaToJsonService;
     private ObjectMapper objectMapper;
-    private static final Logger logger = LoggerFactory.getLogger(SchemaToJsonServiceTest.class);
 
     @BeforeEach
     void setUp() {
@@ -170,7 +170,7 @@ class SchemaToJsonServiceTest {
 
     @Test
     void generateJsonFromNullSchema_shouldThrowException() {
-        assertThrows(IllegalArgumentException.class, () -> {
+        assertThrows(BadRequestException.class, () -> {
             schemaToJsonService.generateJsonFromSchema(null);
         });
     }
@@ -198,7 +198,7 @@ class SchemaToJsonServiceTest {
         String jsonString = SchemaToJsonService.generateJsonFromSchema(schemaNode);
         JsonNode generated = objectMapper.readTree(jsonString);
 
-        logger.info("Сгенерированный JSON:\n{}", jsonString);
+        log.info("Сгенерированный JSON:\n{}", jsonString);
 
         assertTrue(generated.has("id"), "Поле 'id' должно присутствовать");
         JsonNode idNode = generated.get("id");
@@ -240,7 +240,7 @@ class SchemaToJsonServiceTest {
         String jsonString = SchemaToJsonService.generateJsonFromSchema(schemaNode);
         JsonNode generated = objectMapper.readTree(jsonString);
 
-        logger.info("Сгенерированный JSON курса:\n{}", jsonString);
+        log.info("Сгенерированный JSON курса:\n{}", jsonString);
 
         assertTrue(generated.has("courseId"), "Поле 'courseId' должно присутствовать");
         String courseId = generated.get("courseId").asText();
@@ -308,7 +308,7 @@ class SchemaToJsonServiceTest {
         String jsonString = SchemaToJsonService.generateJsonFromSchema(schemaNode);
         JsonNode generated = objectMapper.readTree(jsonString);
 
-        logger.info("Сгенерированный JSON книги:\n{}", jsonString);
+        log.info("Сгенерированный JSON книги:\n{}", jsonString);
 
         assertTrue(generated.has("title"), "Поле 'title' должно присутствовать");
         String title = generated.get("title").asText();
@@ -361,7 +361,7 @@ class SchemaToJsonServiceTest {
         String jsonString = SchemaToJsonService.generateJsonFromSchema(schemaNode);
         JsonNode generated = objectMapper.readTree(jsonString);
 
-        logger.info("Сгенерированный JSON альбома:\n{}", jsonString);
+        log.info("Сгенерированный JSON альбома:\n{}", jsonString);
 
         assertTrue(generated.has("albumId"), "Поле 'albumId' должно присутствовать");
         assertTrue(generated.get("albumId").asText().matches("ALB-\\d{5}"), "albumId должен соответствовать шаблону ALB-00000");

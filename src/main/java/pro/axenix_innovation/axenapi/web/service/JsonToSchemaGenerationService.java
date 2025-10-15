@@ -5,11 +5,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import pro.axenix_innovation.axenapi.web.exception.BadRequestException;
 
 import java.io.IOException;
+
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
+
+@Slf4j
 @Service
 @Getter
 @NoArgsConstructor
@@ -17,18 +21,23 @@ public class JsonToSchemaGenerationService {
 
 
     private static final ObjectMapper objectMapper = new ObjectMapper();
-    private static final Logger logger = LoggerFactory.getLogger(JsonToSchemaGenerationService.class);
 
     private String schema;
 
-    public String generateSchema(String jsonInput) throws IOException {
-        logger.info("Начинаю генерацию схемы для входного JSON");
+    public String generateSchema(String jsonInput) {
+        try {
+            log.info("Начинаю генерацию схемы для входного JSON");
 
-        JsonNode jsonNode = objectMapper.readTree(jsonInput);
-        String schema = generateSchemaFromJson(jsonNode);
+            JsonNode jsonNode = objectMapper.readTree(jsonInput);
+            String schema = generateSchemaFromJson(jsonNode);
 
-        logger.info("Генерация схемы завершена: {}", schema);
-        return schema;
+            log.info("Генерация схемы завершена: {}", schema);
+            return schema;
+        } catch (IOException e) {
+            throw new BadRequestException(RESP_ERROR_INVALID_INPUT_DATA);
+        } catch (Exception e) {
+            throw new BadRequestException(RESP_UNEXPECTED_ERROR);
+        }
     }
 
     private String generateSchemaFromJson(JsonNode jsonNode) {
@@ -59,10 +68,10 @@ public class JsonToSchemaGenerationService {
 
         try {
             String schemaJson = objectMapper.writeValueAsString(schemaNode);
-            logger.debug("Сгенерированная схема: {}", schemaJson);  // Логируем сгенерированную схему
+            log.debug("Сгенерированная схема: {}", schemaJson);  // Логируем сгенерированную схему
             return schemaJson;
         } catch (IOException e) {
-            logger.error("Ошибка при генерации схемы", e);
+            log.error("Ошибка при генерации схемы", e);
             return "{}";
         }
     }

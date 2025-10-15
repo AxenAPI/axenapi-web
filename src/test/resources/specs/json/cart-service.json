@@ -96,8 +96,7 @@
           "userId": {
             "type": "string"
           }
-        },
-        "x-http-name": "/api/cart"
+        }
       }
     }
   }

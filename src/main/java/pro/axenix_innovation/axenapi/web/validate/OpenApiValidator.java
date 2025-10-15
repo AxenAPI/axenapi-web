@@ -3,11 +3,9 @@ package pro.axenix_innovation.axenapi.web.validate;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.multipart.MultipartFile;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
-
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,9 +15,8 @@ import java.util.Set;
 
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_FAIL_EXTRACT_FROM_TOPIC;
 
+@Slf4j
 public class OpenApiValidator {
-
-    private static final Logger log = LoggerFactory.getLogger(OpenApiValidator.class);
 
     public static boolean validateOpenApiSpec(MultipartFile specFile) {
             JsonNode rootNode = parseSpec(specFile);

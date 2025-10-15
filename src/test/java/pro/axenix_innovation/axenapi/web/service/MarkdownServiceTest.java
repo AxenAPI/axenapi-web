@@ -4,6 +4,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import pro.axenix_innovation.axenapi.web.exception.git.MarkdownException;
 import pro.axenix_innovation.axenapi.web.model.SaveMarkdownPost201Response;
 
 import java.io.File;
@@ -58,14 +59,14 @@ class MarkdownServiceTest {
     @Test
     void testSaveMarkdownToFile_emptyMarkdown() {
         String relPath = "test_md_" + UUID.randomUUID() + ".md";
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(MarkdownException.class, () ->
                 markdownService.saveMarkdownToFile("   ", relPath)
         );
     }
 
     @Test
     void testSaveMarkdownToFile_emptyPath() {
-        assertThrows(IllegalArgumentException.class, () ->
+        assertThrows(MarkdownException.class, () ->
                 markdownService.saveMarkdownToFile("# test", "   ")
         );
     }

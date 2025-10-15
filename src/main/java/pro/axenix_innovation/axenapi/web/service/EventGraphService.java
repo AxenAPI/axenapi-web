@@ -1,42 +1,57 @@
 package pro.axenix_innovation.axenapi.web.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import io.swagger.v3.oas.models.OpenAPI;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import pro.axenix_innovation.axenapi.web.api.AxenAPIController;
-import pro.axenix_innovation.axenapi.web.exception.NotServiceNode;
-import pro.axenix_innovation.axenapi.web.exception.OpenAPISpecParseException;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.exception.eventGraph.NotServiceNodeException;
+import pro.axenix_innovation.axenapi.web.exception.eventGraph.OpenAPISpecParseException;
+import pro.axenix_innovation.axenapi.web.exception.file.FileException;
+import pro.axenix_innovation.axenapi.web.exception.file.FileStorageException;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
-import pro.axenix_innovation.axenapi.web.model.ErrorDTO;
-import pro.axenix_innovation.axenapi.web.model.EventDTO;
-import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
-import pro.axenix_innovation.axenapi.web.model.LinkDTO;
-import pro.axenix_innovation.axenapi.web.model.NodeDTO;
-import pro.axenix_innovation.axenapi.web.model.UpdateServiceSpecificationPostRequest;
-import pro.axenix_innovation.axenapi.web.util.OpenAPIParser;
-import pro.axenix_innovation.axenapi.web.util.SolidOpenAPITranslator;
+import pro.axenix_innovation.axenapi.web.model.*;
+import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
 import pro.axenix_innovation.axenapi.web.util.ProcessingFiles;
+import pro.axenix_innovation.axenapi.web.util.SolidOpenAPITranslator;
+import pro.axenix_innovation.axenapi.web.validate.EventGraphDTOValidator;
 import pro.axenix_innovation.axenapi.web.validate.OpenApiValidator;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_UNKNOWN_ERROR_PROC_FILE;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_UNKNOWN_ERROR_PROC_SPEC;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_ALL_ITEMS_HAD_ERRORS;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_INVALID_JSON_FORMAT_SPEC;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_INVALID_OPEN_API_FORMAT_TITLE;
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
 import static pro.axenix_innovation.axenapi.web.graph.EventGraphFacade.merge;
 
+//todo: сделать рефакторинг класса
+@Slf4j
 @Service
 public class EventGraphService {
 
-    private static final Logger log = LoggerFactory.getLogger(AxenAPIController.class);
+    public static final String EVENT_GRAPH_DIRECTORY = "eventgraph";
+    public static final String EVENT_GRAPH_FILE_NAME = "eventgraph.json";
+
+    private static ObjectMapper objectMapper;
+    private static Path eventGraphBaseDir;
+
+    @PostConstruct
+    public void init() {
+        objectMapper = new ObjectMapper();
+        objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+        eventGraphBaseDir = Paths
+                .get(LocalGitRepositoryService.DOC_REPOSITORY_PATH)
+                .toAbsolutePath()
+                .normalize()
+                .resolve(EVENT_GRAPH_DIRECTORY);
+    }
+
 
     public static EventGraphDTO addServiceToGraph(List<MultipartFile> files, EventGraphDTO eventGraph) {
         EventGraphDTO updatedGraph = initGraph(eventGraph);
@@ -96,25 +111,55 @@ public class EventGraphService {
         return mergeGraphs(oldGraph, newGraph, "File: " + serviceName);
     }
 
-    public static EventGraphDTO updateServiceSpecification(UpdateServiceSpecificationPostRequest request) throws OpenAPISpecParseException, NotServiceNode {
+    public static EventGraphDTO updateServiceSpecification(UpdateServiceSpecificationPostRequest request) throws OpenAPISpecParseException, NotServiceNodeException {
         if (request.getSpecification() == null || request.getSpecification().trim().isEmpty()) {
-            throw new OpenAPISpecParseException("Specification is empty");
+            log.error("Specification is empty");
+            throw new OpenAPISpecParseException("Specification is empty", ERROR_PARSE_OPEN_API_SPEC_FAIL);
         }
         EventGraphDTO updatedGraph = initGraph(request.getEventGraph());
         List<ErrorDTO> errors = new ArrayList<>();
         EventGraphFacade graphFacade = new EventGraphFacade(updatedGraph);
         NodeDTO nodeById = graphFacade.getNodeById(request.getServiceNodeId());
-        if(nodeById == null || nodeById.getType() != NodeDTO.TypeEnum.SERVICE) {
-            throw new NotServiceNode(request.getServiceNodeId());
+        if (nodeById == null || nodeById.getType() != NodeDTO.TypeEnum.SERVICE) {
+            throw new NotServiceNodeException(request.getServiceNodeId());
         }
         EventGraphFacade eventGraphFacade = SolidOpenAPITranslator.parseOPenAPI(request.getSpecification(), request.getServiceNodeId());
         if (eventGraphFacade == null || eventGraphFacade.eventGraph() == null || eventGraphFacade.eventGraph().getName() == null || eventGraphFacade.eventGraph().getName().trim().isEmpty()) {
-            throw new OpenAPISpecParseException("Service name is missing in specification");
+            log.error("Service name is missing in specification");
+            throw new OpenAPISpecParseException("Service name is missing in specification", ERROR_PARSE_OPEN_API_SPEC_FAIL);
         }
-        updatedGraph = removeService(updatedGraph, request.getServiceNodeId(), "");
-        updatedGraph = filterUnusedEvents(updatedGraph);
-        EventGraphDTO result = addGraphToService(updatedGraph, eventGraphFacade.eventGraph(), errors);
-        return handleResult(result, errors, 1, request.getEventGraph());
+        try {
+            updatedGraph = removeService(updatedGraph, request.getServiceNodeId(), "");
+            updatedGraph = filterUnusedEvents(updatedGraph);
+            EventGraphDTO result = addGraphToService(updatedGraph, eventGraphFacade.eventGraph(), errors);
+            return handleResult(result, errors, 1, request.getEventGraph());
+        } catch (OpenAPISpecParseException e) {
+            throw new OpenAPISpecParseException(e.getMessage(), request.getEventGraph(), null, ERROR_PARSE_OPEN_API_SPEC_FAIL);
+        } catch (NotServiceNodeException e) {
+            throw new NotServiceNodeException(request.getServiceNodeId());
+        }
+    }
+
+    public static String saveEventGraphToRepository(EventGraphDTO eventGraphDTO) {
+        try {
+            if (eventGraphDTO == null) {
+                throw new IllegalArgumentException("EventGraphDTO cannot be null");
+            }
+
+            if (!Files.exists(eventGraphBaseDir)) {
+                Files.createDirectories(eventGraphBaseDir);
+            }
+
+            Path filePath = eventGraphBaseDir.resolve(EVENT_GRAPH_FILE_NAME);
+            objectMapper.writeValue(filePath.toFile(), eventGraphDTO);
+
+            return Paths.get(EVENT_GRAPH_DIRECTORY, EVENT_GRAPH_FILE_NAME).toString().replace("\\", "/");
+
+        } catch (IOException e) {
+            throw new FileStorageException(AppCodeMessageKey.RESP_ERROR_SAVE_EVENT_GRAPH, e.getMessage());
+        } catch (Exception e) {
+            throw new FileException(e.getMessage());
+        }
     }
 
     private static EventGraphDTO filterUnusedEvents(EventGraphDTO graph) {
@@ -144,6 +189,7 @@ public class EventGraphService {
             return originalGraph;
         }
 
+        errors.addAll(EventGraphDTOValidator.collectEventGraphErrors(updatedGraph));
         if (!errors.isEmpty()) {
             updatedGraph.setErrors(errors);
         }

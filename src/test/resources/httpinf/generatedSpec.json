@@ -7,14 +7,14 @@
   },
   "paths" : {
     "/events/{eventId}" : {
-      "summary" : "Retrieve a specific event by ID",
       "description" : "Description of the HTTP node",
       "get" : {
         "tags" : [ "HTTP" ],
+        "summary" : "Retrieve a specific event by ID",
         "parameters" : [ {
           "name" : "eventId",
           "in" : "path",
-          "description" : "ID of the event to retrieve",
+          "description" : "Description of the HTTP node",
           "required" : true,
           "schema" : {
             "type" : "string"
@@ -34,35 +34,11 @@
           "404" : {
             "description" : "Event not found"
           }
-        }
+        },
+        "x-axenapi-uuid" : "1abb16dc-337a-4b3d-aad6-c12f31e7717e",
+        "x-http-name" : "/events/{eventId}"
       },
-      "patch" : {
-        "tags" : [ "HTTP" ],
-        "parameters" : [ {
-          "name" : "eventId",
-          "in" : "path",
-          "description" : "ID of the event to retrieve",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "Event retrieved successfully",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Event1"
-                }
-              }
-            }
-          },
-          "404" : {
-            "description" : "Event not found"
-          }
-        }
-      }
+      "x-axenapi-uuid" : "1abb16dc-337a-4b3d-aad6-c12f31e7717e"
     },
     "/kafka/group1/topic1/Event1" : {
       "post" : {
@@ -72,7 +48,8 @@
             "description" : "Event sent successfully"
           }
         }
-      }
+      },
+      "x-axenapi-uuid" : "e09e1658-4499-4175-9517-d500315928a5"
     }
   },
   "components" : {
@@ -93,7 +70,7 @@
           "topics" : [ "topic1" ],
           "tags" : [ "HTTP" ]
         },
-        "x-http-name" : "/events/{eventId}"
+        "x-axenapi-uuid" : "cd817904-cbc9-4469-9628-3b2629933a02"
       }
     }
   }

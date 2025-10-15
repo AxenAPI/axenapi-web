@@ -4,13 +4,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.context.MessageSource;
-import pro.axenix_innovation.axenapi.web.exception.OpenAPISpecParseException;
+import pro.axenix_innovation.axenapi.web.exception.eventGraph.OpenAPISpecParseException;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
-import pro.axenix_innovation.axenapi.web.util.SolidOpenAPITranslator;
 
 import java.util.List;
 

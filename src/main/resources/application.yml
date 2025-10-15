@@ -1,9 +1,18 @@
 server:
-  port: 8080
+  port: 50001
 generator.folder: src/main/resources/specs
 export.code.folder: src/main/resources/code
 springdoc.swagger-ui.enabled: true
+
 spring:
+  mvc:
+    async:
+      request-timeout: 3600000
+  ai:
+    mcp:
+      server:
+        name: axenapi-mcp
+        instructions: This MCP server provides tools for interacting with AxenAPI documentation. These tools enable retrieval of information about documented services, including their API contracts (HTTP, message broker), object structures used in those contracts (OpenAPI-compatible schema definitions), and additional documentation such as service descriptions, architectural overviews (functional and technical), component diagrams, interaction flows, non-functional requirements, and more.
   datasource:
     url: jdbc:h2:file:./data/storage
     username: sa
@@ -16,17 +25,10 @@ spring:
       settings:
         trace: false
         web-allow-others: false
-  jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
   logging:
     level:
       pro.axenix_innovation.axenapi.web.service.impl: debug
+      io.modelcontextprotocol.server: trace
   messages:
     basename: messages
     encoding: UTF-8

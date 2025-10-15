@@ -1,7 +1,9 @@
 package pro.axenix_innovation.axenapi.web.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import pro.axenix_innovation.axenapi.web.exception.git.MarkdownException;
 import pro.axenix_innovation.axenapi.web.model.SaveMarkdownPost201Response;
 
 import java.io.File;
@@ -19,10 +21,10 @@ public class MarkdownService {
     public SaveMarkdownPost201Response saveMarkdownToFile(String markdownText, String relativeFilePath) {
 
         if (markdownText == null || markdownText.trim().isEmpty()) {
-            throw new IllegalArgumentException("Markdown content is empty");
+            throw new MarkdownException("Markdown content is empty", HttpStatus.BAD_REQUEST);
         }
         if (relativeFilePath == null || relativeFilePath.trim().isEmpty()) {
-            throw new IllegalArgumentException("File path is empty");
+            throw new MarkdownException("File path is empty", HttpStatus.BAD_REQUEST);
         }
 
         try {
@@ -55,7 +57,7 @@ public class MarkdownService {
             return response;
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed to save Markdown file: " + e.getMessage(), e);
+            throw new MarkdownException("Failed to save Markdown file: " + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 }

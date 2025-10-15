@@ -1,7 +1,7 @@
 package pro.axenix_innovation.axenapi.web.util;
 
 import io.swagger.v3.oas.models.OpenAPI;
-import pro.axenix_innovation.axenapi.web.exception.OpenAPISpecParseException;
+import pro.axenix_innovation.axenapi.web.exception.eventGraph.OpenAPISpecParseException;
 
 /**
  * Service for parsing OpenAPI specification strings into OpenAPI objects.

@@ -1,6 +1,6 @@
 package pro.axenix_innovation.axenapi.web.util;
 
-import pro.axenix_innovation.axenapi.web.exception.OpenAPISpecParseException;
+import pro.axenix_innovation.axenapi.web.exception.eventGraph.OpenAPISpecParseException;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import java.util.UUID;
 

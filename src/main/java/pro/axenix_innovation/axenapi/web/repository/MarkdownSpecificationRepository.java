@@ -1,16 +1,48 @@
 package pro.axenix_innovation.axenapi.web.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
 import pro.axenix_innovation.axenapi.web.entity.MarkdownSpecification;
+import pro.axenix_innovation.axenapi.web.mapper.MarkdownSpecificationMapper;
 
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
 
-public interface MarkdownSpecificationRepository extends JpaRepository<MarkdownSpecification, String> {
+@Repository
+@RequiredArgsConstructor
+public class MarkdownSpecificationRepository {
 
-    @Modifying
-    @Query("DELETE FROM MarkdownSpecification m WHERE m.createdAt < :time")
-    void deleteAllCreatedBefore(@Param("time") Instant time);
+    private final JdbcTemplate jdbcTemplate;
+    private final MarkdownSpecificationMapper markdownSpecificationMapper;
+
+    public MarkdownSpecification save(MarkdownSpecification entity) {
+        String newId = UUID.randomUUID().toString();
+        jdbcTemplate.update(
+                "insert into markdown_specifications(id, graph_name, markdown_file) values (?,?,?)",
+                newId, entity.getGraphName(), entity.getMarkdownFile()
+        );
+        entity.setId(newId);
+        return entity;
+    }
+
+    public Optional<MarkdownSpecification> findById(String id) {
+        try {
+            MarkdownSpecification markdownSpec = jdbcTemplate.queryForObject(
+                    "select id, graph_name, markdown_file, created_at from markdown_specifications where id = ?",
+                    markdownSpecificationMapper,
+                    id
+            );
+            return Optional.ofNullable(markdownSpec);
+        } catch (EmptyResultDataAccessException e) {
+            return Optional.empty();
+        }
+    }
+
+    public void deleteAllCreatedBefore(Instant time) {
+        jdbcTemplate.update("delete from markdown_specifications where created_at < ?", Timestamp.from(time));
+    }
 }

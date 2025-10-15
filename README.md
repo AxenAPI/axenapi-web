@@ -204,3 +204,25 @@ components:
         topics: [topicA]
 
 ```
+
+### Пример подключения к mcp серверу (cursor ai)
+```json
+{
+  "mcpServers": {
+    "axenapi": {
+      "type": "http",
+      "url": "http://localhost:50001/sse"
+    }
+  }
+}
+```
+### Пример для подключения к QoDo
+
+```json
+{
+    "axenapi": {
+        "url": "http://localhost:50001/sse",
+        "headers": {}
+    }
+}
+```

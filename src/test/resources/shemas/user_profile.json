@@ -1,6 +1,6 @@
 {
-  "schema": "http://json-schema.org/draft-07/schema#", "title": "User Profile", "description": "Сложная схема для примера пользователя с разными типами и валидациями", "type": "object", "properties": { "id": { "type": "string", "pattern": "^[a-f0-9]{24}",
-  "description": "Уникальный идентификатор в формате hex (24 символа)"
+  "schema": "http://json-schema.org/draft-07/schema#", "title": "User Profile", "description": "РЎР»РѕР¶РЅР°СЏ СЃС…РµРјР° РґР»СЏ РїСЂРёРјРµСЂР° РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ СЃ СЂР°Р·РЅС‹РјРё С‚РёРїР°РјРё Рё РІР°Р»РёРґР°С†РёСЏРјРё", "type": "object", "properties": { "id": { "type": "string", "pattern": "^[a-f0-9]{24}",
+  "description": "РЈРЅРёРєР°Р»СЊРЅС‹Р№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ РІ С„РѕСЂРјР°С‚Рµ hex (24 СЃРёРјРІРѕР»Р°)"
 },
   "name": {
     "type": "object",
@@ -20,7 +20,7 @@
     "type": "integer",
     "minimum": 0,
     "maximum": 130,
-    "description": "Возраст пользователя"
+    "description": "Р’РѕР·СЂР°СЃС‚ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ"
   },
   "roles": {
     "type": "array",
@@ -78,7 +78,7 @@
   },
   "metadata": {
     "type": "object",
-    "description": "Дополнительные данные",
+    "description": "Р”РѕРїРѕР»РЅРёС‚РµР»СЊРЅС‹Рµ РґР°РЅРЅС‹Рµ",
     "allOf": [
       {
         "properties": {

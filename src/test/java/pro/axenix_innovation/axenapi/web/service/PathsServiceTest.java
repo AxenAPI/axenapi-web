@@ -1,9 +1,8 @@
 package pro.axenix_innovation.axenapi.web.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
@@ -13,17 +12,11 @@ import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
-
 import static org.junit.jupiter.api.Assertions.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-
+@Slf4j
 @SpringBootTest
 public class PathsServiceTest {
-
-    private static final Logger logger = LoggerFactory.getLogger(PathsServiceTest.class);
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -53,10 +46,10 @@ public class PathsServiceTest {
                     .collect(Collectors.joining(","));
 
             actualPaths.add(pathKey);
-            logger.info("Найден путь: {}", pathKey);
+            log.info("Найден путь: {}", pathKey);
         }
 
-        logger.info("Общее количество уникальных путей: {}", actualPaths.size());
+        log.info("Общее количество уникальных путей: {}", actualPaths.size());
 
         for (String expectedPath : expectedPathStrings) {
             assertTrue(actualPaths.contains(expectedPath), "Ожидаемый путь не найден: " + expectedPath);
@@ -260,25 +253,25 @@ public class PathsServiceTest {
     @Test
     public void testFindInvalidLinks_NoInvalidLinks() throws Exception {
         String graphFilePath = "path/complex_event_driven_system_with_multiple_paths.json";
-        logger.info("Загрузка корректной спецификации графа из файла: {}", graphFilePath);
+        log.info("Загрузка корректной спецификации графа из файла: {}", graphFilePath);
         setUp(graphFilePath);
         List<String> invalidLinks = PathsService.findInvalidLinks(graph);
         assertTrue(invalidLinks.isEmpty(), "There should be no invalid links in the correct specification.");
-        logger.info("Проверка завершена. Некорректных линков не найдено.");
+        log.info("Проверка завершена. Некорректных линков не найдено.");
     }
 
     @Test
     public void testFindInvalidLinks_WithInvalidLinks() throws Exception {
         String graphFilePath = "path/for_test.json";
-        logger.info("Загрузка спецификации графа с некорректными линками из файла: {}", graphFilePath);
+        log.info("Загрузка спецификации графа с некорректными линками из файла: {}", graphFilePath);
         setUp(graphFilePath);
         List<String> invalidLinks = PathsService.findInvalidLinks(graph);
         assertFalse(invalidLinks.isEmpty(), "There should be invalid links in the specification.");
-        logger.info("Найдены следующие некорректные линки:");
+        log.info("Найдены следующие некорректные линки:");
         for (String invalidLink : invalidLinks) {
-            logger.warn("Некорректный линк: {}", invalidLink);
+            log.warn("Некорректный линк: {}", invalidLink);
         }
-        logger.info("Проверка завершена. Найдено {} некорректных линков.", invalidLinks.size());
+        log.info("Проверка завершена. Найдено {} некорректных линков.", invalidLinks.size());
     }
 
 }

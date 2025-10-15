@@ -1,8 +1,7 @@
 package pro.axenix_innovation.axenapi.web.generate;
 
 import jakarta.transaction.Transactional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -11,18 +10,17 @@ import pro.axenix_innovation.axenapi.web.repository.PdfSpecificationRepository;
 
 import javax.sql.rowset.serial.SerialBlob;
 import java.sql.Blob;
-
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @Service
 @Primary
 public class PdfSpecificationDbHandler {
 
-    private static final Logger logger = LoggerFactory.getLogger(PdfSpecificationDbHandler.class);
     private final PdfSpecificationRepository repository;
 
     public PdfSpecificationDbHandler(PdfSpecificationRepository repository) {
@@ -45,7 +43,7 @@ public class PdfSpecificationDbHandler {
                 downloadLinks.put(key, "/download/pdf/" + saved.getId() + ".pdf");
 
             } catch (Exception e) {
-                logger.error("Failed to store PDF for: {}", key, e);
+                log.error("Failed to store PDF for: {}", key, e);
             }
         });
 

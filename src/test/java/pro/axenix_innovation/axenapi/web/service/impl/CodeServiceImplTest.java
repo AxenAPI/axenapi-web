@@ -1,24 +1,30 @@
 package pro.axenix_innovation.axenapi.web.service.impl;
 
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.*;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import org.springframework.test.util.ReflectionTestUtils;
 import pro.axenix_innovation.axenapi.web.entity.ServiceCode;
 import pro.axenix_innovation.axenapi.web.generate.CodeGenerator;
-import pro.axenix_innovation.axenapi.web.model.*;
+import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
+import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.repository.ServiceCodeRepository;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
 import java.io.*;
 import java.lang.reflect.Method;
-import java.nio.file.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -26,6 +32,7 @@ import java.util.zip.ZipOutputStream;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@Slf4j
 class CodeServiceImplTest {
 
     @Mock
@@ -74,7 +81,7 @@ class CodeServiceImplTest {
         mockCode.setServiceCodeFile(new byte[]{1, 2, 3});
         when(serviceCodeRepository.save(any())).thenReturn(mockCode);
 
-        byte[] result = codeService.generateCode(graph);
+        byte[] result = codeService.generateCode(graph, null, null);
 
         assertNotNull(result);
         assertArrayEquals(new byte[]{1, 2, 3}, result);
@@ -127,7 +134,7 @@ class CodeServiceImplTest {
 
         when(serviceCodeRepository.save(any())).thenReturn(savedCode);
 
-        byte[] result = codeService.generateCode(graph);
+        byte[] result = codeService.generateCode(graph, null, null);
 
         assertArrayEquals("dummy zip".getBytes(), result);
         verify(codeGenerator).generateCode(anyList(), anyString());
@@ -150,7 +157,7 @@ class CodeServiceImplTest {
         when(serviceCodeRepository.save(any())).thenReturn(serviceCode);
         ReflectionTestUtils.setField(codeService, "exportCodeDirectory", tempDir.toString());
 
-        byte[] result = codeService.generateCode(graph);
+        byte[] result = codeService.generateCode(graph, null, null);
 
         assertNotNull(result);
         assertArrayEquals("empty".getBytes(), result);
@@ -208,7 +215,7 @@ class CodeServiceImplTest {
         when(serviceCodeRepository.save(any())).thenReturn(serviceCode);
         ReflectionTestUtils.setField(codeService, "exportCodeDirectory", tempDir.toString());
 
-        byte[] result = codeService.generateCode(graph);
+        byte[] result = codeService.generateCode(graph, null, null);
 
         assertNotNull(result);
         verify(codeGenerator).generateCode(argThat(list ->
@@ -232,7 +239,7 @@ class CodeServiceImplTest {
 
         when(serviceCodeRepository.save(any())).thenReturn(new ServiceCode());
 
-        codeService.generateCode(graph);
+        byte[] result = codeService.generateCode(graph, null, null);
 
         assertTrue(Files.exists(tempDir), "Директория должна быть создана методом prepareCodeDirectory");
     }
@@ -257,7 +264,7 @@ class CodeServiceImplTest {
         prepareCodeDirectoryMethod.setAccessible(true);
         prepareCodeDirectoryMethod.invoke(codeService, tempDir.toString());
 
-        codeService.generateCode(graph);
+        byte[] result = codeService.generateCode(graph, null, null);
 
         assertFalse(Files.exists(junkFile), "prepareCodeDirectory должна очистить старые файлы");
     }
@@ -404,8 +411,6 @@ class CodeServiceImplTest {
         Files.deleteIfExists(file2);
         Files.deleteIfExists(tempDir);
     }
-    private static final Logger log = LoggerFactory.getLogger(CodeServiceImplTest.class);
-
     @Test
     void PackToZipHandlesIOExceptionDuringFileCopy() throws IOException {
         Path tempDir = Files.createTempDirectory("zip-error-test-dir");

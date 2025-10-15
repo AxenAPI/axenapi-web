@@ -1,40 +1,30 @@
 package pro.axenix_innovation.axenapi.web.validate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.StringUtils;
 import pro.axenix_innovation.axenapi.web.entity.AppCodeMessage;
 import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
+import pro.axenix_innovation.axenapi.web.model.ErrorDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.validate.graph.ErrorHandler;
+import pro.axenix_innovation.axenapi.web.validate.graph.impl.ErrorsHandlerImpl;
+import pro.axenix_innovation.axenapi.web.validate.graph.impl.ErrorHandlerImpl;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_EVENT_GRAPH_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_EVENT_ID_DUPLICATE;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_EVENT_ID_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_EVENT_NAME_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_EVENT_SCHEMA_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_GRAPH_NAME_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_GRAPH_NULL_NODES;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_INVALID_NODE_BROKER_TYPE;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_INVALID_NODE_TYPE;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_LINKS_NULL_EVENTS;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_LINK_ID_FROM_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_LINK_ID_TO_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_NODE_ID_DUPLICATE;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_NODE_ID_FROM_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_NODE_ID_TO_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_NODE_IN_NULL;
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_VALID_NODE_NAME_NULL;
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
 
+@Slf4j
 public class EventGraphDTOValidator {
 
-    private static final Logger log = LoggerFactory.getLogger(EventGraphDTOValidator.class);
     private static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final ErrorHandlerImpl errorHandler = new ErrorHandlerImpl();
+    private static final ErrorsHandlerImpl errorsHandler = new ErrorsHandlerImpl();
 
     public static AppCodeMessage validateEventGraph(EventGraphDTO eventGraph) {
 
@@ -66,14 +56,15 @@ public class EventGraphDTOValidator {
         AppCodeMessage validationResult = validateEventGraphName(eventGraph);
         if (validationResult != null) return validationResult;
 
-        validationResult = validateNodes(eventGraph.getNodes());
-        if (validationResult != null) return validationResult;
+        errorHandler.setError(null);
+        validateNodes(eventGraph.getNodes(), errorHandler);
+        if (errorHandler.getError() != null) return errorHandler.getError();
 
-        validationResult = validateEvents(eventGraph.getEvents());
-        if (validationResult != null) return validationResult;
+        validateEvents(eventGraph.getEvents(), errorHandler);
+        if (errorHandler.getError() != null) return errorHandler.getError();
 
-        validationResult = validateLinks(eventGraph.getLinks(), eventGraph.getNodes());
-        if (validationResult != null) return validationResult;
+        validateLinks(eventGraph.getLinks(), eventGraph.getNodes(), errorHandler);
+        if (errorHandler.getError() != null) return errorHandler.getError();
 
         return null;
     }
@@ -129,89 +120,83 @@ public class EventGraphDTOValidator {
         return null;
     }
 
-    private static AppCodeMessage validateNodes(List<NodeDTO> nodes) {
+    private static void validateNodes(List<NodeDTO> nodes, ErrorHandler errorHandler) {
+        if (nodes == null || nodes.isEmpty()) return;
 
-        Set<String> nodeIds = new HashSet<>();
+        Set<UUID> nodeIds = new HashSet<>();
+        AppCodeMessage codeMessage;
         for (NodeDTO node : nodes) {
-            if (node.getType() == null || (!node.getType().equals(NodeDTO.TypeEnum.SERVICE) &&
-                    !node.getType().equals(NodeDTO.TypeEnum.TOPIC) && !node.getType().equals(NodeDTO.TypeEnum.HTTP))) {
-                return RESP_ERROR_VALID_INVALID_NODE_TYPE.withArgs(node.getType());
+            if (!isValidNodeType(node)) {
+                codeMessage = RESP_ERROR_VALID_INVALID_NODE_TYPE.withArgs(node.getType());
+                errorHandler.handleError(codeMessage, node.getId(), null, null);
             }
-
-            if (node.getBrokerType() != null &&
-                    !node.getBrokerType().equals(NodeDTO.BrokerTypeEnum.UNDEFINED) &&
-                    !node.getBrokerType().equals(NodeDTO.BrokerTypeEnum.KAFKA) &&
-                    !node.getBrokerType().equals(NodeDTO.BrokerTypeEnum.JMS) &&
-                    !node.getBrokerType().equals(NodeDTO.BrokerTypeEnum.RABBITMQ)) {
-                return RESP_ERROR_VALID_INVALID_NODE_BROKER_TYPE.withArgs(node.getBrokerType());
+            if (!isValidBrokerType(node)) {
+                codeMessage = RESP_ERROR_VALID_INVALID_NODE_BROKER_TYPE.withArgs(node.getBrokerType());
+                errorHandler.handleError(codeMessage, node.getId(), null, null);
             }
-
-            if (node.getName() == null || node.getName().isEmpty()) {
-                return RESP_ERROR_VALID_NODE_NAME_NULL.withArgs(node.getId());
+            if (!StringUtils.hasText(node.getName())) {
+                codeMessage = RESP_ERROR_VALID_NODE_NAME_NULL.withArgs(node.getId());
+                errorHandler.handleError(codeMessage, node.getId(), null, null);
             }
-
             if (node.getId() == null) {
-                return RESP_ERROR_VALID_NODE_IN_NULL.withArgs();
+                codeMessage = RESP_ERROR_VALID_NODE_IN_NULL.withArgs();
+                errorHandler.handleError(codeMessage, null, null, null);
             }
-
-            if (!nodeIds.add(node.getId().toString())) {
-                return RESP_ERROR_VALID_NODE_ID_DUPLICATE.withArgs(node.getId());
+            if (!nodeIds.add(node.getId())) {
+                codeMessage = RESP_ERROR_VALID_NODE_ID_DUPLICATE.withArgs(node.getId());
+                errorHandler.handleError(codeMessage, node.getId(), null, null);
             }
         }
-
-        return null;
     }
 
-    private static AppCodeMessage validateEvents(List<EventDTO> events) {
-        if (events != null && !events.isEmpty()) {
-            Set<String> eventIds = new HashSet<>();
-            for (EventDTO event : events) {
+    private static void validateEvents(List<EventDTO> events, ErrorHandler errorHandler) {
+        if (events == null || events.isEmpty()) return;
 
-                if (event.getId() == null) {
-                    return RESP_ERROR_VALID_EVENT_ID_NULL.withArgs();
-                }
-
-                if (!eventIds.add(event.getId().toString())) {
-                    return RESP_ERROR_VALID_EVENT_ID_DUPLICATE.withArgs(event.getId());
-                }
-
-                if (event.getName() == null || event.getName().isEmpty()) {
-                    return RESP_ERROR_VALID_EVENT_NAME_NULL.withArgs(event.getId());
-                }
-
-                if (event.getSchema() == null || event.getSchema().isEmpty()) {
-                    return RESP_ERROR_VALID_EVENT_SCHEMA_NULL.withArgs(event.getId());
-                }
+        Set<UUID> eventIds = new HashSet<>();
+        AppCodeMessage codeMessage;
+        for (EventDTO event : events) {
+            if (event.getId() == null) {
+                codeMessage = RESP_ERROR_VALID_EVENT_ID_NULL.withArgs();
+                errorHandler.handleError(codeMessage, null, null, null);
+            }
+            if (!eventIds.add(event.getId())) {
+                codeMessage = RESP_ERROR_VALID_EVENT_ID_DUPLICATE.withArgs(event.getId());
+                errorHandler.handleError(codeMessage, null, event.getId(), null);
+            }
+            if (!StringUtils.hasText(event.getName())) {
+                codeMessage = RESP_ERROR_VALID_EVENT_NAME_NULL.withArgs(event.getId());
+                errorHandler.handleError(codeMessage, null, event.getId(), null);
+            }
+            if (!StringUtils.hasText(event.getSchema())) {
+                codeMessage = RESP_ERROR_VALID_EVENT_SCHEMA_NULL.withArgs(event.getId());
+                errorHandler.handleError(codeMessage, null, event.getId(), null);
             }
         }
-        return null;
     }
 
-    private static AppCodeMessage validateLinks(List<LinkDTO> links, List<NodeDTO> nodes) {
-        if (links != null && !links.isEmpty()) {
-            Set<String> validNodeIds = new HashSet<>();
-            for (NodeDTO node : nodes) {
-                validNodeIds.add(node.getId().toString());
+    private static void validateLinks(List<LinkDTO> links, List<NodeDTO> nodes, ErrorHandler errorHandler) {
+        if (links == null || links.isEmpty()) return;
+
+        Set<UUID> validNodeIds = nodes.stream().map(NodeDTO::getId).collect(Collectors.toSet());
+        AppCodeMessage codeMessage;
+        for (LinkDTO link : links) {
+            if (link.getFromId() == null) {
+                codeMessage = RESP_ERROR_VALID_LINK_ID_FROM_NULL.withArgs();
+                errorHandler.handleError(codeMessage, null, null, link.getId());
             }
-
-            for (LinkDTO link : links) {
-                if (link.getFromId() == null) {
-                    return RESP_ERROR_VALID_LINK_ID_FROM_NULL.withArgs();
-                }
-
-                if (link.getToId() == null) {
-                    return RESP_ERROR_VALID_LINK_ID_TO_NULL.withArgs();
-                }
-
-                if (!validNodeIds.contains(link.getFromId().toString())) {
-                    return RESP_ERROR_VALID_NODE_ID_FROM_NULL.withArgs(link.getFromId());
-                }
-                if (!validNodeIds.contains(link.getToId().toString())) {
-                    return RESP_ERROR_VALID_NODE_ID_TO_NULL.withArgs(link.getToId());
-                }
+            if (link.getToId() == null) {
+                codeMessage = RESP_ERROR_VALID_LINK_ID_TO_NULL.withArgs();
+                errorHandler.handleError(codeMessage, null, null, link.getId());
+            }
+            if (!validNodeIds.contains(link.getFromId())) {
+                codeMessage = RESP_ERROR_VALID_NODE_ID_FROM_NULL.withArgs(link.getFromId());
+                errorHandler.handleError(codeMessage, null, null, link.getId());
+            }
+            if (!validNodeIds.contains(link.getToId())) {
+                codeMessage = RESP_ERROR_VALID_NODE_ID_TO_NULL.withArgs(link.getToId());
+                errorHandler.handleError(codeMessage, null, null, link.getId());
             }
         }
-        return null;
     }
 
     public static AppCodeMessage validateLinksHaveEvents(EventGraphDTO eventGraph) {
@@ -235,8 +220,9 @@ public class EventGraphDTOValidator {
 
         List<String> invalidLinkIds = eventGraph.getLinks().stream()
                 .filter(link -> {
+                    //id event может быть пустым - в этом случае не нужны все остальные проверки
                     if (link.getEventId() == null) {
-                        return true;
+                        return false;
                     }
                     String eventIdStr = link.getEventId().toString();
                     if (eventIdStr.isBlank()) {
@@ -263,5 +249,30 @@ public class EventGraphDTOValidator {
         }
 
         return null;
+    }
+
+    public static List<ErrorDTO> collectEventGraphErrors(EventGraphDTO eventGraph) {
+        if (eventGraph == null) return new ArrayList<>();
+
+        errorsHandler.setErrors(new ArrayList<>());
+        validateNodes(eventGraph.getNodes(), errorsHandler);
+        validateEvents(eventGraph.getEvents(), errorsHandler);
+        validateLinks(eventGraph.getLinks(), eventGraph.getNodes(), errorsHandler);
+
+        return errorsHandler.getErrors();
+    }
+
+    private static boolean isValidNodeType(NodeDTO node) {
+        return node.getType() != null && (node.getType().equals(NodeDTO.TypeEnum.SERVICE)
+                        || node.getType().equals(NodeDTO.TypeEnum.TOPIC)
+                        || node.getType().equals(NodeDTO.TypeEnum.HTTP));
+    }
+
+    private static boolean isValidBrokerType(NodeDTO node) {
+        return node.getBrokerType() == null
+                || node.getBrokerType().equals(NodeDTO.BrokerTypeEnum.UNDEFINED)
+                || node.getBrokerType().equals(NodeDTO.BrokerTypeEnum.KAFKA)
+                || node.getBrokerType().equals(NodeDTO.BrokerTypeEnum.JMS)
+                || node.getBrokerType().equals(NodeDTO.BrokerTypeEnum.RABBITMQ);
     }
 }

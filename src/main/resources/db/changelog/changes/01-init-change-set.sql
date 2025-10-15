@@ -6,5 +6,6 @@ create table if not exists gitrepo
     type                varchar(255)
 );
 
-INSERT INTO gitrepo (token, url, type) VALUES ('token', 'link', 'DOCUMENTATION');
-
+INSERT INTO gitrepo (token, url, type) VALUES ('glpat-YyqWE7SsSdkise7Z5kzo',
+                                       'http://gitlab-common.ru-central1.internal/axenapi/axenapi-md-files',
+                                               'DOCUMENTATION');

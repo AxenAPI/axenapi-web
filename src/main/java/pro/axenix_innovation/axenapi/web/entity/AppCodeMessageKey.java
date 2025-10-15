@@ -61,8 +61,11 @@ public enum AppCodeMessageKey {
     ERROR_TEMPLATES_MD_NOT_FOUND(50047, "axenapi.error.templates.md.not.found"),
     ERROR_COMMIT_DOC_NOT_CHANGES(50048, "axenapi.error.commit_doc_not_changes"),
     ERROR_DOC_CREATE_MR(50049, "axenapi.error.merge.request.doc"),
+    ERROR_GET_STATUS_DOC(50050, "axenapi.error.get.doc.status"),
+    ERROR_FILE_NOT_FOUND(50051, "axenapi.error.file.not.found"),
+    ERROR_INVALID_EVENT_GRAPH_DTO(50052, "axenapi.error.invalid.event.graph.dto"),
 
-//////////////////////////////////////////--- WARNINGS ---/////////////////////////////////////////
+    //////////////////////////////////////////--- WARNINGS ---/////////////////////////////////////////
 
     WARN_NO_SCHEMAS_FOUND(60001, "axenapi.warn.no.schemas.found"),
     WARN_NO_EXTENSIONS_IN_SCHEMA(60002, "axenapi.warn.no.extensions.in.schema"),
@@ -94,6 +97,7 @@ public enum AppCodeMessageKey {
     WARN_ALL_ITEMS_HAD_ERRORS(60028, "axenapi.warn.all.items.had.errors"),
     WARN_FOUND_UNUSED_EVENTS(60029, "axenapi.warn.found.unused.events"),
     WARN_TOPIC_NODE_NOT_FOUND_DOC_LINK(60030, "axenapi.warn.topic.node.not.found.doc.link"),
+    WARN_GIT_REPOSITORY_NOT_FOUND(60031, "axenapi.warn.git.repository.not.found"),
 
     //////////////////////////////////////////--- RESPONSES ---/////////////////////////////////////////
 
@@ -137,7 +141,33 @@ public enum AppCodeMessageKey {
     RESP_ERROR_CLONE_DOC_REP(70035, "axenapi.resp.error.clone.doc.rep"),
     RESP_ERROR_COMMIT_DOC(70036, "axenapi.resp.error.commit.doc"),
     RESP_ERROR_DOC_CREATE_MR(70038, "axenapi.resp.error.merge.request.doc"),
-    RESP_ERROR_ADD_DOC(70039, "axenapi.resp.error.add.doc");
+    RESP_ERROR_ADD_DOC(70039, "axenapi.resp.error.add.doc"),
+    ERROR_CLONE_DOC_INTERNAL(70040, "axenapi.resp.error.clone.doc.internal"),
+    RESP_PAGE_NOT_FOUND(70041, "axenapi.resp.page.not.found"),
+    RESP_PAGE_CONFLICT(70042, "axenapi.resp.page.conflict"),
+    RESP_INVALID_PATH(70043, "axenapi.resp.invalid.path"),
+    RESP_INVALID_NAME(70044, "axenapi.resp.invalid.name"),
+    RESP_ERROR_SERVER_RENAME_PAGE(70045, "axenapi.resp.server.error.rename.page"),
+    RESP_ERROR_SERVER_MOVE_PAGE(70046, "axenapi.resp.server.error.move.page"),
+    RESP_ERROR_SERVER_DELETE_PAGE(70047, "axenapi.resp.server.error.delete.page"),
+    RESP_ERROR_ADD_FILE(70048, "axenapi.resp.error.add.file"),
+    RESP_ERROR_DELETE_FILE(70049, "axenapi.resp.error.delete.file"),
+    RESP_ERROR_SAVE_EVENT_GRAPH(70050, "axenapi.resp.error.save.event.graph"),
+    RESP_ERROR_UPDATE_REPOSITORY(70051, "axenapi.resp.error.update.repository"),
+    RESP_ERROR_PUSH_DOC(70052, "axenapi.resp.error.push.doc"),
+    //////////////////////////////////////////--- BRANCH ---/////////////////////////////////////////
+
+    BRANCHES_ERROR_BAD_REQUEST(50003, "axenapi.resp.error.branches.bad_request"),
+    BRANCHES_ERROR_NOT_FOUND(50004, "axenapi.resp.error.branches.not_found"),
+    ERROR_BRANCH_INTERNAL(50002, "axenapi.resp.error.branches.internal"),
+    ERROR_BRANCH_UNAUTHORIZED(50005, "axenapi.resp.error.branches.unauthorized"),
+    BRANCH_ERROR_NOT_FOUND(50012, "axenapi.resp.error.branch.not_found"),
+    BRANCH_ERROR_ALREADY_EXISTS(50013, "axenapi.resp.error.branch.already_exists"),
+    REPOSITORY_NOT_FOUND(50014, "axenapi.resp.error.repository.not_found"),
+    REPOSITORY_NOT_CLONED(50015, "axenapi.resp.error.repository.not_cloned"),
+    REPOSITORY_NOT_ENABLED(50016, "axenapi.resp.error.repository.not_enabled"),
+    SUCCESS_EVENT_GRAPH_SAVED(50017, "axenapi.resp.success.event.graph.saved");
+
     private final int code;
     private final String messageKey;
 

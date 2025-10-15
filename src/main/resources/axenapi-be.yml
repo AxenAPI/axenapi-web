@@ -5,6 +5,8 @@ info:
 paths:
   /addServiceToGraph:
     post:
+      tags:
+        - EventGraph
       summary: Add services to an existing EventGraph from specification files
       description: >
         Accepts EventGraph and a list of specification files to add services.
@@ -61,47 +63,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BaseResponse'
-  /upload:
-    post:
-      summary: Upload files and get EventGraph
-      description: >
-        Accepts a list of files and returns an EventGraph object.
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                files:
-                  type: array
-                  items:
-                    type: string
-                    format: binary
-                  example: ["graph1.json", "graph2.json"]
-              required:
-                - files
-      responses:
-        '200':
-          description: Successful response with EventGraph
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EventGraphDTO'
-        '400':
-          description: Bad request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BaseResponse'
-        '500':
-          description: Internal server error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BaseResponse'
   /generateSpec:
     post:
+      tags:
+        - Documentation
       summary: Validate EventGraph and generate OpenAPI specification
       description: >
         Accepts an EventGraph object and validates whether it can generate an OpenAPI specification.
@@ -153,21 +118,24 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /generateCode:
     post:
-      summary: Generate service code from EventGraphDTO
+      tags:
+        - Documentation
+      summary: Генерация кода сервисов из EventGraphDTO
       description: >
-        Accepts an EventGraphDTO, generates OpenAPI specifications for each service node
-        Returns the generated link for download files as zip archive
+        Принимает EventGraphDTO, генерирует OpenAPI спецификации для каждого сервисного узла.
+        Возвращает ссылку для скачивания файлов в zip-архиве.
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EventGraphDTO'
+              $ref: '#/components/schemas/GenerateCodeRequest'
       responses:
         '200':
-          description: Download link zip files archive
+          description: Ссылка для скачивания zip-архива с сгенерированными файлами
           headers:
             Content-Disposition:
+              description: Имя скачиваемого файла
               schema:
                 type: string
           content:
@@ -176,19 +144,21 @@ paths:
                 type: string
                 format: binary
         '400':
-          description: Invalid EventGraphDTO structure
+          description: Некорректная структура EventGraphDTO
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/BaseResponse'
         '500':
-          description: Internal server error during code generation
+          description: Внутренняя ошибка сервиса при генерации кода
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/BaseResponse'
   /calculateAllPaths:
     post:
+      tags:
+        - EventGraph
       summary: Calculate all paths in the EventGraph
       description: >
         Accepts an EventGraph object and two node UUIDs (`from`, `to`). 
@@ -251,6 +221,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /getServiceSpecification:
     post:
+      tags:
+        - EventGraph
       summary: Get specification for a service node
       description: >
         Accepts a service node UUID and returns the OpenAPI specification as a string.
@@ -302,6 +274,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /updateServiceSpecification:
     post:
+      tags:
+        - EventGraph
       summary: Update a service node with new specification
       description: >
         Accepts a service node UUID and a new specification string.
@@ -349,6 +323,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /generateJsonExample:
     post:
+      tags:
+        - JSON
       summary: Generate a JSON example from a JSON schema
       description: >
         Accepts a JSON schema as a string and generates an example JSON based on the schema.
@@ -386,6 +362,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /generateJsonSchema:
     post:
+      tags:
+        - JSON
       summary: Generate a JSON schema from JSON input
       description: >
         Accepts a JSON input as a string and generates a JSON schema based on that input.
@@ -423,6 +401,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /generateMarkdown:
     post:
+      tags:
+        - Documentation
       summary: Generate Markdown documentation from EventGraphDTO
       description: >
         Accepts an EventGraphDTO object and an optional list of service UUIDs.
@@ -475,6 +455,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /generateDocx:
     post:
+      tags:
+        - Documentation
       summary: Generate DOCX documentation from EventGraphDTO
       description: >
         Accepts an EventGraphDTO object and an optional list of service UUIDs.
@@ -530,6 +512,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /generatePdf:
     post:
+      tags:
+        - Documentation
       summary: Generate PDF documentation from EventGraphDTO
       description: >
         Accepts an EventGraphDTO object and an optional list of service UUIDs.
@@ -588,6 +572,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /generateAllServicePdf:
     post:
+      tags:
+        - Documentation
       summary: Generate PDF documentation from EventGraphDTO
       description: >
         Accepts an EventGraphDTO object and generates a single consolidated PDF (or DOCX) document
@@ -641,6 +627,8 @@ paths:
                     example: "Failed to generate PDF documentation"
   /download/docx/{fileId}.docx:
     get:
+      tags:
+        - Download
       summary: Download DOCX specification by fileId
       parameters:
         - name: fileId
@@ -671,6 +659,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /download/pdf/{fileId}.pdf:
     get:
+      tags:
+        - Download
       summary: Download PDF specification by fileId
       parameters:
         - name: fileId
@@ -701,6 +691,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /download/markdown/{fileId}.md:
     get:
+      tags:
+        - Download
       summary: Download Markdown specification by fileId
       parameters:
         - name: fileId
@@ -731,6 +723,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /download/specs/{fileId}.json:
     get:
+      tags:
+        - Download
       summary: Download JSON specification by fileId
       parameters:
         - name: fileId
@@ -761,6 +755,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /download/specs/{fileId}.yaml:
     get:
+      tags:
+        - Download
       summary: Download YAML specification by fileId
       parameters:
         - name: fileId
@@ -791,6 +787,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /saveMarkdown:
     post:
+      tags:
+        - Git
       summary: Save Markdown text to a file
       description: >
         Accepts Markdown content and a relative file path, then saves the content to a .md file on the server.
@@ -847,6 +845,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /cloneDocumentation:
     post:
+      tags:
+        - Git
       summary: Clone documentation
       description: >
         Return path where documentation was cloned
@@ -871,6 +871,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /commitDocumentation:
     post:
+      tags:
+        - Git
       summary: commit documentation
       description: >
         commit documentation
@@ -891,6 +893,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /createMRDocumentation:
     post:
+      tags:
+        - Git
       summary: create MR documentation
       description: >
         Return merge request url
@@ -909,6 +913,8 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
   /addDocumentation:
     post:
+      tags:
+        - Git
       summary: git add documentation
       description: >
         git add documentation
@@ -935,13 +941,956 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BaseResponse'
+  /addDocumentationArray:
+    post:
+      tags:
+        - Git
+      summary: git add documentation array
+      description: >
+        git add documentation for an array of file paths
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+                description: Path to documentation file in repository
+                example: section1/readme_1.md
+      responses:
+        '200':
+          description: documentation was added
+        '500':
+          description: Internal server error add documentation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /documentationStatus:
+    get:
+      tags:
+        - Git
+      summary: get documentation status
+      description: >
+        get documentation status
+      responses:
+        '200':
+          description: status successfully received
+          content:
+            text/plain:
+              schema:
+                type: string
+        '500':
+          description: Internal server error get documentation status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
   /health:
     get:
+      tags:
+        - Health
       summary: Health check endpoint
       description: Simple endpoint to check if the service is up and running.
       responses:
         '200':
           description: Service is running
+  /git:
+    post:
+      tags:
+        - Git
+      summary: Create new git repository entity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GitRepoDto'
+      responses:
+        '200':
+          description: Success created git repository entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitRepoDto'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+    get:
+      tags:
+        - Git
+      summary: Get list of all git repository entities
+      responses:
+        '200':
+          description: List of all git repository entities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GitRepoDto'
+  /git/{id}:
+    get:
+      tags:
+        - Git
+      summary: Get git repository entity by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Git repository entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitRepoDto'
+        '404':
+          description: Not found git repository entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+    put:
+      tags:
+        - Git
+      summary: Update git repository entity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GitRepoDto'
+      responses:
+        '200':
+          description: Success updated git repository entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitRepoDto'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Not found git repository entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+    delete:
+      tags:
+        - Git
+      summary: Delete git repository by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success delete git repository entity
+        '404':
+          description: Not found git repository entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /git/{id}/enabled/{enabled}:
+    patch:
+      tags:
+        - Git
+      summary: Включение/отключение выбранного репозитория
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: enabled
+          in: path
+          required: true
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Выбранный репозиторий успешно включен/отключен
+        '404':
+          description: Репозиторий не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /availableHttpContentTypes:
+    get:
+      tags:
+        - Http
+      summary: Получить список поддерживаемых media types для HttpContentBody
+      description: Возвращает список media types, для которых реализованы собственные подтипы HttpContentBody. Сейчас поддерживается только application/json.
+      responses:
+        '200':
+          description: Список поддерживаемых media types
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HttpContentTypeItem'
+              example:
+                - application/json
+  /brokers:
+    get:
+      tags:
+        - Brokers
+      summary: Get a list of all brokers
+      operationId: getAllBrokers
+      responses:
+        '200':
+          description: List of brokers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Broker'
+    post:
+      tags:
+        - Brokers
+      summary: Add a new broker
+      operationId: addBroker
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Broker'
+      responses:
+        '201':
+          description: Broker successfully added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Broker'
+
+  /brokers/{id}:
+    get:
+      tags:
+        - Brokers
+      summary: Get a broker by ID
+      operationId: getBrokerById
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Unique identifier of the broker
+      responses:
+        '200':
+          description: Broker found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Broker'
+        '404':
+          description: Broker not found
+    delete:
+      tags:
+        - Brokers
+      summary: Delete a broker by ID
+      operationId: deleteBroker
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+          description: Unique identifier of the broker
+      responses:
+        '204':
+          description: Broker successfully deleted
+        '404':
+          description: Broker not found
+  /git/branches:
+    get:
+      tags:
+        - Git
+      summary: Получение веток репозитория
+      description: >
+        Возвращает список всех веток репозитория с информацией об их статусе относительно удалённого репозитория и базовой ветки (develop),
+        а также дату и время последнего коммита. Поле "current" указывает на текущую ветку в локальном репозитории.
+      responses:
+        '200':
+          description: Список веток
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BranchInfo'
+        '400':
+          description: Некорректный запрос. Возникает, если локальный репозиторий ещё не клонирован или запрос некорректен.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Локальный репозиторий ещё не клонирован"
+  /git/checkout/{name}:
+    get:
+      tags:
+        - Git
+      summary: Checkout existing branch
+      description:
+        Выполняет переход на существующую ветку `name`.  
+        Если ветка не существует, возвращает ошибку 404.
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+          description: Название ветки для переключения
+      responses:
+        "200":
+          description: Успешный переход на ветку
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Switched to branch feature1"
+        "404":
+          description: Ветка не найдена
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Branch feature1 does not exist"
+        "500":
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error while switching branch"
+  /git/checkout/{name}/create:
+    get:
+      tags:
+        - Git
+      summary: Create and checkout branch
+      description:
+        Создает новую ветку `name` и выполняет переход.  
+        Если ветка уже существует, возвращает ошибку 400.
+      parameters:
+        - in: path
+          name: name
+          required: true
+          schema:
+            type: string
+          description: Название создаваемой ветки
+      responses:
+        "200":
+          description: Ветка создана и активирована
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Created and switched to branch feature2"
+        "400":
+          description: Ветка уже существует
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Branch feature2 already exists"
+        "500":
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Internal server error while creating branch"
+  /documentation/pages:
+    post:
+      tags:
+        - Documentation
+      summary: Создание страницы документации
+      description: >
+        Создаёт новую страницу документации в указанном каталоге выбранного репозитория.
+        Поддерживаются типы страниц: Markdown (.md), PlantUML (.puml), OpenAPI/Swagger (.yaml).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDocumentPageRequest'
+      responses:
+        '201':
+          description: Страница создана
+          headers:
+            Location:
+              description: Относительный путь к созданному файлу
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentationPageInfo'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '409':
+          description: Страница уже существует
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при создании страницы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+    delete:
+      tags:
+        - Documentation
+      summary: Удаление страницы документации
+      description: >
+        Удаляет страницу документации по относительному пути в выбранном репозитории.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteDocumentPageRequest'
+      responses:
+        '200':
+          description: Страница удалена
+          headers:
+            X-Parent-Has-Children:
+              description: Признак того, что у родительского каталога остались дочерние страницы
+              schema:
+                type: boolean
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteDocumentPageResponse'
+        '404':
+          description: Страница не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при удалении страницы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /documentation/pages/move:
+    post:
+      tags:
+        - Documentation
+      summary: Перемещение страницы документации
+      description: >
+        Перемещает страницу документации в указанный каталог внутри выбранного репозитория.
+        Можно указать порядковый номер страницы в целевом каталоге.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveDocumentPageRequest'
+      responses:
+        '200':
+          description: Страница перемещена
+          headers:
+            Content-Location:
+              description: Новый относительный путь перенесённой страницы
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoveDocumentPageResponse'
+        '404':
+          description: Страница или целевой каталог не найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при перемещении страницы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /documentation/pages/rename:
+    post:
+      tags:
+        - Documentation
+      summary: Переименование страницы документации
+      description: >
+        Переименовывает страницу документации, сохраняя расширение исходного файла.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameDocumentPageRequest'
+      responses:
+        '200':
+          description: Страница переименована
+          headers:
+            Content-Location:
+              description: Относительный путь к файлу после переименования
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenameDocumentPageResponse'
+        '404':
+          description: Страница не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '409':
+          description: Конфликт имени — страница с таким именем уже существует в каталоге
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при переименовании страницы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /documentation/pages/link:
+    post:
+      tags:
+        - Documentation
+      summary: Добавление связи страницы с объектом
+      description: >
+        Добавляет связь страницы документации с указанным объектом (сервис, топик и т.д.).
+        Поддерживается поиск страницы по id или относительному пути. Вносит изменения в _index.json.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddPageLinkRequest'
+      responses:
+        '200':
+          description: Связь добавлена, возвращает обновлённый EventGraphDTO
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventGraphDTO'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Страница или объект не найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при добавлении связи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /documentation/pages/links/validate:
+    post:
+      tags:
+        - Documentation
+      summary: Проверка всех связей проекта
+      description: >
+        Проверяет корректность всех связей страниц и объектов в проекте.
+        Возвращает общее количество ссылок, количество сломанных и список проблемных элементов.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Результаты проверки связей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidateLinksResponse'
+        '401':
+          description: Не авторизован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при проверке связей
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /saveEventGraph:
+    post:
+      tags:
+        - EventGraph
+      summary: Save EventGraphDTO in memory
+      description: Accepts an EventGraphDTO object and stores it in memory.
+      operationId: saveEventGraph
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventGraphDTO'
+      responses:
+        '201':
+          description: EventGraphDTO successfully saved in memory
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '400':
+          description: Invalid EventGraphDTO input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /documentation/pages/file:
+    post:
+      tags:
+        - Documentation
+      summary: Добавление файла к странице документации
+      description: >
+        Сохраняет загруженный файл в каталог 'files' рядом со страницей документации.
+        Индексирует этот файл
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: "Файл для загрузки"
+                targetFileDirectory:
+                  type: string
+                  description: "Относительный путь к каталогу со страницей документации"
+                  example: "section1"
+              required:
+                - file
+                - targetFileDirectory
+      responses:
+        '201':
+          description: Файл успешно добавлен
+          headers:
+            Location:
+              description: Относительный путь к созданному файлу
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddFileDocumentPageResponse'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при добавлении файла
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+    delete:
+      tags:
+        - Documentation
+      summary: Удаление файла со страницы документации
+      description: >
+        Удаляет файл из страницы документации по относительному пути
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteFileDocumentPageRequest'
+      responses:
+        '200':
+          description: Файл успешно удален
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Файл не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при удалении файла
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /saveEventGraphToRepository:
+    post:
+      tags:
+        - EventGraph
+      summary: Сохранение графа в формате json в репозиторий документации
+      description: >
+        Сохраняет граф в формате json в каталог 'eventgraph' в репозиторий документации.
+        Индексирует этот файл
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventGraphDTO'
+      responses:
+        '200':
+          description: Граф успешно сохранен в репозиторий документации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaveEventGraphToRepoResponse'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при сохранении графа в репозиторий документации
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /documentation/tree/byPath:
+    post:
+      tags:
+        - Documentation
+      summary: Построение дерева документации по пути к странице
+      description: >
+        Принимает путь к странице документации и возвращает информацию о всех уровнях дерева
+        от корня до указанной страницы. Для каждого уровня возвращается информация о всех страницах
+        на этом уровне (имя, тег, связанные объекты, путь до страницы, наличие детей).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pagePath:
+                  type: string
+                  description: "Относительный путь к странице документации (заканчивается на имя_файла.md)"
+                  example: "API/Аутентификация/OAuth.md"
+              required:
+                - pagePath
+      responses:
+        '200':
+          description: Информация о дереве документации до указанной страницы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentationTreeResponse'
+        '400':
+          description: Некорректный путь к странице
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Страница не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при построении дерева
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /documentation/tree/level:
+    post:
+      tags:
+        - Documentation
+      summary: Получение информации об уровне документации
+      description: >
+        Принимает путь до уровня (каталога) документации и возвращает информацию о каждой странице
+        на этом уровне. Для каждой страницы возвращается вся информация из _index.json плюс
+        относительный путь до страницы (заканчивается на имя_файла.md).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                levelPath:
+                  type: string
+                  description: "Относительный путь к уровню (каталогу) документации. Пустая строка для корневого уровня."
+                  example: "API/Аутентификация"
+              required:
+                - levelPath
+      responses:
+        '200':
+          description: Информация о страницах на указанном уровне
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentationTreeLevel'
+        '400':
+          description: Некорректный путь к уровню
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Уровень не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при получении информации об уровне
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /git/update:
+    post:
+      tags:
+        - Git
+      summary: Обновление Git репозитория
+      description: >
+        Получение изменений из удаленного репозитория, применение изменений через rebase
+      responses:
+        '200':
+          description: Обновление репозитория выполнено успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при обновлении репозитория
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /addDocumentationDirectory:
+    post:
+      tags:
+        - Git
+      summary: Добавление каталога с файлами
+      description: >
+        Добавляет файлы из каталога в индекс и отправляет добавленные файлы в удаленный репозиторий
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema:
+              type: string
+              description: Относительный путь до каталога
+              example: directory/files
+      responses:
+        '200':
+          description: Каталог с файлами успешно добавлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при создании страницы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
 components:
   schemas:
     EventGraphDTO:
@@ -1040,11 +1989,13 @@ components:
             - RABBITMQ
             - UNDEFINED
         requestBody:
-          description: "Schema of request body"
+          description: "Schema of request body (deprecated - use httpRequestBody instead)"
           type: string
+          deprecated: true
         responseBody:
-          description: "Schema of response body"
+          description: "Schema of response body (deprecated - use httpResponses instead)"
           type: string
+          deprecated: true
         methodType:
           description: "http method type"
           enum:
@@ -1068,11 +2019,31 @@ components:
           items:
             type: string
           uniqueItems: true
+        # Новые поля для HTTP взаимодействия
+        httpParameters:
+          description: "Параметры HTTP запроса (path, headers, query)"
+          $ref: '#/components/schemas/HttpParametersDTO'
+        httpRequestBody:
+          description: "Детальное описание тела HTTP запроса с поддержкой различных media types"
+          $ref: '#/components/schemas/HttpRequestBodyDTO'
+        httpResponses:
+          description: "Описание HTTP ответов для различных статус кодов"
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpResponseDTO'
+        relatedPages:
+          description: "Список UUID связанных со страницами документации"
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
 
       required:
         - name
         - type
         - belongsToGraph
+
     EventDTO:
       type: object
       required:
@@ -1097,6 +2068,19 @@ components:
           type: string
         eventDescription:
           type: string
+        usageContext:
+          description: Контекст использования события - где оно применяется
+          type: array
+          items:
+            $ref: '#/components/schemas/EventUsageContextEnum'
+          uniqueItems: true
+        relatedPages:
+          description: "Список UUID связанных со страницами документации"
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
     LinkDTO:
       description: Link between two nodes in the EventGraph.
       type: object
@@ -1132,6 +2116,15 @@ components:
           type: string
         errorMessage:
           type: string
+        linkId:
+          type: string
+          format: uuid
+        nodeId:
+          type: string
+          format: uuid
+        eventId:
+          type: string
+          format: uuid
       required:
         - fileName
         - errorMessage
@@ -1167,3 +2160,787 @@ components:
           type: string
           example: "ERROR"
           description: Indicates failure due to client error
+
+    # Новые схемы для HTTP взаимодействия
+    HttpParametersDTO:
+      type: object
+      description: "Параметры HTTP запроса"
+      properties:
+        pathParameters:
+          description: "Параметры пути (path parameters)"
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpParameterDTO'
+        queryParameters:
+          description: "Параметры запроса (query parameters)"
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpParameterDTO'
+        headerParameters:
+          description: "Заголовки запроса (header parameters)"
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpParameterDTO'
+
+    HttpParameterDTO:
+      type: object
+      description: "Описание HTTP параметра"
+      properties:
+        name:
+          type: string
+          description: "Название параметра"
+          example: "userId"
+        description:
+          type: string
+          description: "Описание параметра"
+          example: "Уникальный идентификатор пользователя"
+        required:
+          type: boolean
+          description: "Обязательность параметра"
+          default: false
+        type:
+          $ref: '#/components/schemas/HttpParameterTypeEnum'
+          description: "Тип параметра"
+        schema:
+          type: string
+          description: "JSON схема параметра (дополнительные ограничения)"
+          example: '{"format": "uuid", "minLength": 36, "maxLength": 36}'
+        example:
+          type: string
+          description: "Пример значения параметра"
+          example: "123e4567-e89b-12d3-a456-426614174000"
+      required:
+        - name
+        - type
+
+    HttpRequestBodyDTO:
+      type: object
+      description: "Описание тела HTTP запроса"
+      properties:
+        description:
+          type: string
+          description: "Описание тела запроса"
+          example: "Данные для создания пользователя"
+        required:
+          type: boolean
+          description: "Обязательность тела запроса"
+          default: false
+        content:
+          description: "Содержимое для различных media types"
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpContentDTO'
+
+    HttpContentDTO:
+      type: object
+      description: "Содержимое для конкретного media type"
+      properties:
+        mediaType:
+          $ref: '#/components/schemas/HttpContentTypeEnum'
+          description: "Media type"
+        example:
+          type: string
+          description: "Пример данных для данного media type"
+          example: '{"name": "Иван Иванов", "email": "ivan@example.com"}'
+        examples:
+          description: "Множественные примеры данных"
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpExampleDTO'
+        body:
+          $ref: '#/components/schemas/HttpContentBody'
+          description: "Тело контента. Полиморфный объект с дискриминатором; сейчас поддерживается только application/json"
+        eventId:
+          type: string
+          format: uuid
+          description: "DEPRECATED: используйте body для application/json"
+          deprecated: true
+      required:
+        - mediaType
+
+    HttpContentBody:
+      oneOf:
+        - $ref: '#/components/schemas/HttpContentBodyEventReference'
+        - $ref: '#/components/schemas/HttpContentBodyMultipart'
+        - $ref: '#/components/schemas/HttpContentBodyDefault'
+      discriminator:
+        propertyName: type
+        mapping:
+          application/json: '#/components/schemas/HttpContentBodyEventReference'
+          multipart/form-data: '#/components/schemas/HttpContentBodyMultipart'
+          text/plain: '#/components/schemas/HttpContentBodyDefault'
+          text/html: '#/components/schemas/HttpContentBodyDefault'
+          application/EDI-X12: '#/components/schemas/HttpContentBodyDefault'
+          application/EDIFACT: '#/components/schemas/HttpContentBodyDefault'
+          application/atom+xml: '#/components/schemas/HttpContentBodyDefault'
+          application/font-woff: '#/components/schemas/HttpContentBodyDefault'
+          application/gzip: '#/components/schemas/HttpContentBodyDefault'
+          application/javascript: '#/components/schemas/HttpContentBodyDefault'
+          application/octet-stream: '#/components/schemas/HttpContentBodyDefault'
+          application/ogg: '#/components/schemas/HttpContentBodyDefault'
+          application/pdf: '#/components/schemas/HttpContentBodyDefault'
+          application/postscript: '#/components/schemas/HttpContentBodyDefault'
+          application/soap+xml: '#/components/schemas/HttpContentBodyDefault'
+          application/x-bittorrent: '#/components/schemas/HttpContentBodyDefault'
+          application/x-tex: '#/components/schemas/HttpContentBodyDefault'
+          application/xhtml+xml: '#/components/schemas/HttpContentBodyDefault'
+          application/xml-dtd: '#/components/schemas/HttpContentBodyDefault'
+          application/xop+xml: '#/components/schemas/HttpContentBodyDefault'
+          application/zip: '#/components/schemas/HttpContentBodyDefault'
+          application/x-www-form-urlencoded: '#/components/schemas/HttpContentBodyDefault'
+      description: "Абстрактный тип тела контента. Подтип выбирается по type"
+
+    HttpContentBodyEventReference:
+      type: object
+      description: "Тело для поддерживаемых типов"
+      properties:
+        type:
+          type: string
+          description: "Дискриминатор; соответствует mediaType"
+        eventId:
+          type: string
+          format: uuid
+          description: "ID EventDTO, связанного с JSON-схемой"
+      required:
+        - type
+        - eventId
+
+    HttpContentBodyMultipart:
+      allOf:
+        - $ref: '#/components/schemas/HttpContentBodyEventReference'
+      type: object
+      description: "Тело для типа multipart/form-data"
+      properties:
+        files:
+          description: "Список ожидаемых файлов в виде ключ -> значение. Ключ - название поля в multipart запросе. Ключ event зарезервирован, содержит ссылку на часть с объектом (Event)"
+          type: object
+          additionalProperties:
+            type: string
+            enum:
+              - single
+              - list
+      required:
+        - files
+        - type
+        - eventId
+          
+    HttpContentBodyDefault:
+      type: object
+      description: "Тело для прочих типов media type"
+      properties:
+        type:
+          type: string
+          description: "Дискриминатор; если тип не поддержан отдельной схемой, используйте 'default'"
+        description:
+          type: string
+          description: "Описание взаимодействия — фрагмент спецификации, начинающийся с 'content: mediatype:'"
+          minLength: 1
+          example: |
+            content:
+              application/pdf:
+                schema:
+                  type: string
+        format:
+          type: string
+          description: ""
+          enum: 
+            - json
+            - yaml
+      required:
+        - type
+        - description
+        - format
+
+    HttpExampleDTO:
+      type: object
+      description: "Пример данных"
+      properties:
+        name:
+          type: string
+          description: "Название примера"
+          example: "Пример создания пользователя"
+        summary:
+          type: string
+          description: "Краткое описание примера"
+          example: "Создание нового пользователя с базовыми данными"
+        description:
+          type: string
+          description: "Подробное описание примера"
+          example: "Этот пример показывает, как создать нового пользователя с минимальным набором данных"
+        value:
+          type: string
+          description: "Значение примера в виде строки"
+          example: '{"name": "Иван Иванов", "email": "ivan@example.com"}'
+
+    HttpResponseDTO:
+      type: object
+      description: "Описание HTTP ответа"
+      properties:
+        statusCode:
+          $ref: '#/components/schemas/HttpStatusCodeEnum'
+        description:
+          type: string
+          description: "Описание ответа"
+          example: "Успешное создание пользователя"
+        headers:
+          description: "Заголовки ответа"
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpParameterDTO'
+        content:
+          description: "Содержимое ответа для различных media types"
+          type: array
+          items:
+            $ref: '#/components/schemas/HttpContentDTO'
+      required:
+        - statusCode
+    # Enum'ы для HTTP взаимодействия
+    HttpParameterTypeEnum:
+      type: string
+      description: "Возможные типы HTTP параметров"
+      enum:
+        - integer
+        - number
+        - string
+        - boolean
+        - array
+        - object
+
+    HttpStatusCodeEnum:
+      type: string
+      description: "Возможные HTTP статус коды"
+      enum:
+        # 1xx: Informational (информационные)
+        - "100"  # Continue
+        - "101"  # Switching Protocols
+        - "102"  # Processing
+        - "103"  # Early Hints
+        # 2xx: Success (успешно)
+        - "200"  # OK
+        - "201"  # Created
+        - "202"  # Accepted
+        - "203"  # Non-Authoritative Information
+        - "204"  # No Content
+        - "205"  # Reset Content
+        - "206"  # Partial Content
+        - "207"  # Multi-Status
+        - "208"  # Already Reported
+        - "226"  # IM Used
+        # 3xx: Redirection (перенаправление)
+        - "300"  # Multiple Choices
+        - "301"  # Moved Permanently
+        - "302"  # Found
+        - "303"  # See Other
+        - "304"  # Not Modified
+        - "305"  # Use Proxy
+        - "306"  # зарезервировано
+        - "307"  # Temporary Redirect
+        - "308"  # Permanent Redirect
+        # 4xx: Client Error (ошибка клиента)
+        - "400"  # Bad Request
+        - "401"  # Unauthorized
+        - "402"  # Payment Required
+        - "403"  # Forbidden
+        - "404"  # Not Found
+        - "405"  # Method Not Allowed
+        - "406"  # Not Acceptable
+        - "407"  # Proxy Authentication Required
+        - "408"  # Request Timeout
+        - "409"  # Conflict
+        - "410"  # Gone
+        - "411"  # Length Required
+        - "412"  # Precondition Failed
+        - "413"  # Payload Too Large
+        - "414"  # URI Too Long
+        - "415"  # Unsupported Media Type
+        - "416"  # Range Not Satisfiable
+        - "417"  # Expectation Failed
+        - "418"  # I'm a teapot
+        - "419"  # Authentication Timeout
+        - "421"  # Misdirected Request
+        - "422"  # Unprocessable Entity
+        - "423"  # Locked
+        - "424"  # Failed Dependency
+        - "425"  # Too Early
+        - "426"  # Upgrade Required
+        - "428"  # Precondition Required
+        - "429"  # Too Many Requests
+        - "431"  # Request Header Fields Too Large
+        - "449"  # Retry With
+        - "451"  # Unavailable For Legal Reasons
+        - "499"  # Client Closed Request
+        # 5xx: Server Error (ошибка сервера)
+        - "500"  # Internal Server Error
+        - "501"  # Not Implemented
+        - "502"  # Bad Gateway
+        - "503"  # Service Unavailable
+        - "504"  # Gateway Timeout
+        - "505"  # HTTP Version Not Supported
+        - "506"  # Variant Also Negotiates
+        - "507"  # Insufficient Storage
+        - "508"  # Loop Detected
+        - "509"  # Bandwidth Limit Exceeded
+        - "510"  # Not Extended
+        - "511"  # Network Authentication Required
+        - "520"  # Unknown Error
+        - "521"  # Web Server Is Down
+        - "522"  # Connection Timed Out
+        - "523"  # Origin Is Unreachable
+        - "524"  # A Timeout Occurred
+        - "525"  # SSL Handshake Failed
+        - "526"  # Invalid SSL Certificate
+
+    HttpContentTypeEnum:
+      type: string
+      description: "Возможные типы содержимого (Content-Type)"
+      enum:
+        - application/json
+        - multipart/form-data
+        - text/plain
+        - text/html
+        - application/EDI-X12
+        - application/EDIFACT
+        - application/atom+xml
+        - application/font-woff
+        - application/gzip
+        - application/javascript
+        - application/octet-stream
+        - application/ogg
+        - application/pdf
+        - application/postscript
+        - application/soap+xml
+        - application/x-bittorrent
+        - application/x-tex
+        - application/xhtml+xml
+        - application/xml-dtd
+        - application/xop+xml
+        - application/zip
+        - application/x-www-form-urlencoded
+
+    HttpContentTypeItem:
+      type: object
+      description: "Информация по типу содержимого (Content-Type), для дальнейшего использования в системе"
+      properties:
+        type:
+          $ref: '#/components/schemas/HttpContentTypeEnum'
+        isSupport:
+          type: boolean
+          description: "Признак поддержки работы с данным типом в рамках системы"
+      required:
+        - type
+        - isSupport
+
+    EventUsageContextEnum:
+      type: string
+      description: "Контекст использования события - где оно применяется"
+      enum:
+        - HTTP
+        - ASYNC_MESSAGING
+
+    GitRepoDto:
+      type: object
+      properties:
+        id:
+          type: string
+        service:
+          type: string
+        url:
+          type: string
+        authType:
+          type: string
+          enum:
+            - TOKEN
+            - LOGIN
+        token:
+          type: string
+        login:
+          type: string
+        password:
+          type: string
+        status:
+          type: string
+        enabled:
+          type: boolean
+          x-field-extra-annotation: "@jakarta.validation.constraints.NotNull"
+          description: "Признак активного репозитория, доступного для работы"
+        type:
+          type: string
+          enum:
+            - CODE
+            - DOCUMENTATION
+      required:
+        - url
+        - authType
+        - status
+        - type
+        - enabled
+
+    Broker:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "123e4567-e89b-12d3-a456-426614174000"
+          description: Unique identifier of the broker
+        name:
+          type: string
+          example: "Kafka"
+          description: Name of the broker
+        type:
+          type: string
+          example: "KAFKA"
+          description: Type of the broker (e.g., KAFKA, MQTT)
+        url:
+          type: string
+          example: "http://broker1.example.com:9092"
+          description: Broker URL
+      required:
+        - name
+        - type
+        - url
+    BranchInfo:
+      type: object
+      description: Информация о ветке репозитория
+      properties:
+        name:
+          type: string
+          description: Название ветки
+          example: feature/foo
+        current:
+          type: boolean
+          description: Признак текущей ветки репозитория
+          example: true
+        remoteStatus:
+          type: string
+          enum: [ LOCAL, REMOTE, PUBLISHED ]
+          description: >
+            Статус ветки относительно удалённого репозитория:
+            - LOCAL — существует только локально
+            - REMOTE — существует только на удалённом репозитории
+            - PUBLISHED — ветка локальная и опубликована на удалённом репозитории
+          example: PUBLISHED
+        baseStatus:
+          type: string
+          enum: [ ACTUAL, OUTDATED, UNKNOWN ]
+          description: >
+            Статус ветки относительно базовой ветки (develop):
+            - ACTUAL — ветка синхронизирована с базовой
+            - OUTDATED — ветка отстаёт от базовой
+            - UNKNOWN — невозможно определить
+          example: OUTDATED
+        lastCommit:
+          type: string
+          description: Дата и время последнего коммита
+          example: "2025-09-09T10:45:21Z"
+    GenerateCodeRequest:
+      type: object
+      properties:
+        eventGraph:
+          $ref: '#/components/schemas/EventGraphDTO'
+          description: Граф событий для генерации кода
+        serviceIds:
+          type: array
+          description: Список ID сервисов, для которых нужно сгенерировать код. Если не указан, генерируются все сервисы
+          items:
+            type: string
+            format: uuid
+        brokerUrls:
+          type: object
+          description: URL-адреса брокеров, применяются ко всем сервисам. На каждый тип брокера один URL.
+          additionalProperties:
+            type: string
+            example: "http://localhost:9092"
+      required:
+        - eventGraph
+
+
+
+    DocumentPageKind:
+      type: string
+      description: "Тип создаваемой страницы"
+      enum:
+        - MARKDOWN
+        - PLANTUML
+        - OPENAPI
+
+    DocumentPageRef:
+      type: object
+      description: "Идентификатор страницы документации"
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: "Уникальный идентификатор страницы"
+        relativePath:
+          type: string
+          description: "Относительный путь до файла страницы, включая расширение"
+          example: "documentation/article/section1/qqq.md"
+      required:
+        - relativePath
+
+    CreateDocumentPageRequest:
+      type: object
+      properties:
+        targetDirectory:
+          type: string
+          description: "Относительный путь каталога, где создать страницу"
+          example: "documentation/article/section1"
+        pageName:
+          type: string
+          description: "Имя страницы без расширения; расширение определяется по полю kind"
+          example: "qqq"
+        kind:
+          $ref: '#/components/schemas/DocumentPageKind'
+      required:
+        - targetDirectory
+        - pageName
+
+    CreateDocumentPageResponse:
+      type: object
+      properties:
+        relativePath:
+          type: string
+          description: "Относительный путь к созданному файлу"
+          example: "documentation/article/section1/qqq.md"
+
+    DeleteDocumentPageRequest:
+      type: object
+      properties:
+        relativePath:
+          type: string
+          description: "Относительный путь удаляемой страницы (.md/.puml/.yaml)"
+          example: "documentation/article/section1/qqq.md"
+      required:
+        - relativePath
+
+    DeleteDocumentPageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Страница удалена"
+        parentHasChildren:
+          type: boolean
+          description: "true — если после удаления у родительского каталога остались дочерние страницы"
+          example: true
+      required:
+        - parentHasChildren
+
+    MoveDocumentPageRequest:
+      type: object
+      properties:
+        destinationDirectory:
+          type: string
+          description: "Относительный путь каталога, куда переносится страница"
+          example: "documentation/article/section2"
+        page:
+          $ref: '#/components/schemas/DocumentPageRef'
+        order:
+          type: integer
+          format: int32
+          description: "Порядковый номер страницы в новом месте"
+          example: 2
+      required:
+        - destinationDirectory
+        - page
+
+    MoveDocumentPageResponse:
+      type: object
+      properties:
+        relativePath:
+          type: string
+          description: "Новый относительный путь перенесённой страницы"
+          example: "documentation/article/section2/qqq.md"
+
+    RenameDocumentPageRequest:
+      type: object
+      properties:
+        page:
+          $ref: '#/components/schemas/DocumentPageRef'
+        newName:
+          type: string
+          description: "Новое имя без расширения"
+          example: "qqq-new"
+      required:
+        - page
+        - newName
+
+    RenameDocumentPageResponse:
+      type: object
+      properties:
+        relativePath:
+          type: string
+          description: "Относительный путь к файлу после переименования"
+          example: "documentation/article/section1/qqq-new.md"
+    AddPageLinkRequest:
+      type: object
+      required:
+        - objectId
+        - objectType
+        - eventGraph
+      properties:
+        objectId:
+          type: string
+          description: Идентификатор объекта для связи (например, service id)
+        objectType:
+          type: string
+          description: Тип объекта (service, topic и т.д.)
+        pageId:
+          type: string
+          description: Идентификатор страницы документации (если известен)
+        pagePath:
+          type: string
+          description: Относительный путь к странице (если id не указан)
+        eventGraph:
+          $ref: '#/components/schemas/EventGraphDTO'
+
+    ValidateLinksResponse:
+      type: object
+      properties:
+        totalLinks:
+          type: integer
+          description: Общее количество проверенных связей
+        brokenLinks:
+          type: integer
+          description: Количество сломанных связей
+        issues:
+          type: array
+          description: Список проблемных связей
+          items:
+            type: object
+            properties:
+              pageId:
+                type: string
+              objectId:
+                type: string
+              type:
+                type: string
+
+    AddFileDocumentPageResponse:
+      type: object
+      properties:
+        relativeFilePath:
+          type: string
+          description: "Относительный путь к загруженному файлу"
+
+    DeleteFileDocumentPageRequest:
+      type: object
+      properties:
+        relativeFilePath:
+          type: string
+          description: "Относительный путь файла для удаления"
+      required:
+        - relativeFilePath
+
+    SaveEventGraphToRepoResponse:
+      type: object
+      properties:
+        relativeFilePath:
+          type: string
+          description: "Относительный путь к сохраненному json файлу"
+    DocumentationTreeResponse:
+      type: object
+      description: "Ответ с информацией о дереве документации до указанной страницы"
+      properties:
+        levels:
+          type: array
+          description: "Массив уровней дерева от корня до указанной страницы"
+          items:
+            $ref: '#/components/schemas/DocumentationTreeLevel'
+      required:
+        - levels
+
+    DocumentationTreeLevel:
+      type: object
+      description: "Информ��ция об одном уровне дерева документации"
+      properties:
+        parentPageUUID:
+          type: string
+          format: uuid
+          description: "Уникальный идентификатор страницы от которой этот уровень"
+          example: "48f44905-8dfc-42dc-a214-f82d13ff7aaf"
+        levelPath:
+          type: string
+          description: "Относительный путь к уровню (каталогу)"
+          example: "API/Аутентификация"
+        pages:
+          type: array
+          description: "Список страниц на этом уровне"
+          items:
+            $ref: '#/components/schemas/DocumentationPageInfo'
+      required:
+        - levelPath
+        - pages
+
+    DocumentationPageInfo:
+      type: object
+      description: "Информация о странице документации"
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: "Уникальный идентификатор страницы из _index.json"
+          example: "48f44905-8dfc-42dc-a214-f82d13ff7aaf"
+        title:
+          type: string
+          description: "Название страницы"
+          example: "API"
+        tags:
+          type: array
+          description: "Теги страницы"
+          items:
+            type: string
+          example: ["api", "http", "rest"]
+        linked_objects:
+          type: array
+          description: "Связанные объекты"
+          items:
+            $ref: '#/components/schemas/LinkedObject'
+        pagePath:
+          type: string
+          description: "Относительный путь к странице (заканчивается на имя_файла.md)"
+          example: "API/API.md"
+        absolutePath:
+          type: string
+          description: "Абсолютный путь к странице в файловой системе"
+          example: "C:\\Users\\ivanov\\documentation\\articles\\API\\Заказы\\Заказы.md"
+        has_children:
+          type: boolean
+          description: "Есть ли у страницы дочерние страницы"
+          example: true
+        order:
+          type: integer
+          description: "Порядок сортировки страницы среди соседей (0 если страница на уровне одна)"
+          example: 1
+          minimum: 0
+      required:
+        - id
+        - title
+        - tags
+        - linked_objects
+        - pagePath
+        - absolutePath
+        - has_children
+        - order
+
+    LinkedObject:
+      type: object
+      description: "Связанный объект (из поля linked_objects в _index.json)"
+      properties:
+        type:
+          type: string
+          description: "Тип объекта (service, topic, event и т.д.)"
+          example: "SERVICE"
+          enum:
+            - SERVICE
+            - TOPIC
+            - HTTP
+        id:
+          type: string
+          format: uuid
+          description: "Идентификатор объекта"
+          example: "f1be6154-8da8-442f-a02f-3cd940ebe351"
+      required:
+        - type
+        - id

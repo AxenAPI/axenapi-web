@@ -8,7 +8,7 @@ import java.util.*;
 
 @Slf4j
 public class BrokerPathProcessor {
-    
+
     public static class BrokerPathInfo {
         private final String topic;
         private final String group;
@@ -38,12 +38,12 @@ public class BrokerPathProcessor {
         }
 
         String brokerTypeString = parts[1];
-        
+
         // Handle special case for undefined_broker
         if ("undefined_broker".equals(brokerTypeString)) {
             brokerTypeString = "UNDEFINED";
         }
-        
+
         final String finalBrokerTypeString = brokerTypeString;
         boolean isTopic = Arrays.stream(NodeDTO.BrokerTypeEnum.values())
                 .anyMatch(v -> v.getValue().equals(finalBrokerTypeString.toUpperCase()));

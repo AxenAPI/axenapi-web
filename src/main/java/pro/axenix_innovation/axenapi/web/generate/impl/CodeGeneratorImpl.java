@@ -1,7 +1,6 @@
 package pro.axenix_innovation.axenapi.web.generate.impl;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import pro.axenix_innovation.axenapi.web.generate.CodeGenerator;
 import pro.axenix_innovation.axenapi.web.model.ServiceInfo;
@@ -15,10 +14,10 @@ import java.util.List;
 
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_SERVICE_INFO_LIST_NULL;
 
+@Slf4j
 @Component
 public class CodeGeneratorImpl implements CodeGenerator {
 
-    private static final Logger log = LoggerFactory.getLogger(CodeGeneratorImpl.class);
 
     static public final String OPENAPI_GENERATOR_CLI_JAR_PATH = "openapi-generator-cli.jar";
     static public final String AXENAPI_GENERATOR_JAR_PATH = "axenapi-generator-2.0.0.jar";

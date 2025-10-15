@@ -1,5 +1,8 @@
 package pro.axenix_innovation.axenapi.web.util;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.Operation;
@@ -9,13 +12,14 @@ import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.CollectionUtils;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
-import pro.axenix_innovation.axenapi.web.model.EventDTO;
-import pro.axenix_innovation.axenapi.web.model.LinkDTO;
-import pro.axenix_innovation.axenapi.web.model.NodeDTO;
+import pro.axenix_innovation.axenapi.web.model.*;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiHelper;
 
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
@@ -29,8 +33,19 @@ import static pro.axenix_innovation.axenapi.web.model.NodeDTO.TypeEnum.TOPIC;
  */
 @Slf4j
 public class OpenAPIProcessor {
+    private static final Map<HttpContentTypeEnum, BiFunction<HttpContentTypeEnum, MediaType, HttpContentBody>> bodyFactoryByType = Map.of(
+        HttpContentTypeEnum.APPLICATION_JSON, OpenAPIProcessor::createEventRefBodyFunc,
+        HttpContentTypeEnum.MULTIPART_FORM_DATA, OpenAPIProcessor::prepareMultipartContentBody
+    );
+    private static final ObjectMapper jsonMapper = new ObjectMapper()
+        .setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    
+    private static HttpContentBody createEventRefBodyFunc(HttpContentTypeEnum type, MediaType mediaType) {
+        // eventId указывается в самом конце
+        return new HttpContentBodyEventReference(type.toString(), null);
+    }
 
-    public static UUID createServiceNode(EventGraphFacade eventGraph, String title, List<String> documentationFileLinks, UUID serviceNodeId) {
+    public static UUID createServiceNode(EventGraphFacade eventGraph, String title, String description, List<String> documentationFileLinks, UUID serviceNodeId) {
         UUID serviceNodeUUId = serviceNodeId == null ? UUID.randomUUID() : serviceNodeId;
 
         NodeDTO serviceNode = NodeDTO.builder()
@@ -38,6 +53,7 @@ public class OpenAPIProcessor {
                 .name(title)
                 .type(SERVICE)
                 .brokerType(null)
+                .nodeDescription(description)
                 .build();
 
         serviceNode.setBelongsToGraph(List.of(serviceNodeUUId));
@@ -118,6 +134,7 @@ public class OpenAPIProcessor {
                 eventGraph.addAllNodes(httpNodes);
                 for (Operation operation : getOperations(path)) {
                     EventDTO linkEvent = null;
+
                     if (operation.getRequestBody() != null && operation.getRequestBody().getContent() != null) {
                         MediaType requestMedia = operation.getRequestBody().getContent().get("application/json");
                         if (requestMedia != null && requestMedia.getSchema() != null) {
@@ -129,20 +146,30 @@ public class OpenAPIProcessor {
                             }
                         }
                     }
-                    if (linkEvent == null) {
-                        ApiResponse response = operation.getResponses() != null ? operation.getResponses().get("200") : null;
-                        if (response != null && response.getContent() != null) {
-                            MediaType media = response.getContent().get("application/json");
-                            if (media != null && media.getSchema() != null) {
-                                Schema<?> schema = media.getSchema();
-                                EventDTO event = resolveEventFromSchema(schema, components, createdEvents);
-                                if (event != null) {
-                                    eventGraph.addEvent(event);
-                                    linkEvent = event;
+
+                    if (operation.getResponses() != null) {
+                        for (Map.Entry<String, ApiResponse> responseEntry : operation.getResponses().entrySet()) {
+                            ApiResponse response = responseEntry.getValue();
+                            if (response.getContent() != null) {
+                                MediaType media = response.getContent().get("application/json");
+                                if (media != null && media.getSchema() != null) {
+                                    Schema<?> schema = media.getSchema();
+                                    EventDTO event = resolveEventFromSchema(schema, components, createdEvents);
+                                    if (event != null) {
+                                        eventGraph.addEvent(event);
+
+                                        if (event.getTags() == null) {
+                                            event.setTags(new HashSet<>());
+                                        }
+                                        if (pathTags != null && !pathTags.isEmpty()) {
+                                            event.getTags().addAll(pathTags);
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+
                     if (linkEvent != null) {
                         if (linkEvent.getTags() == null) {
                             linkEvent.setTags(new HashSet<>());
@@ -152,7 +179,6 @@ public class OpenAPIProcessor {
                             linkEvent.getTags().addAll(pathTags);
                         }
 
-                        linkEvent.getTags().add("HTTP");
 
                         for (NodeDTO nodeDTO : httpNodes) {
                             createHttpLink(nodeDTO, serviceNode, linkEvent, eventGraph);
@@ -185,11 +211,8 @@ public class OpenAPIProcessor {
         schemas.forEach((key, schema) -> {
             try {
                 log.debug("Processing schema: {}", key);
-                // Only process schemas that have extensions (x-incoming/x-outgoing) or are already referenced
-                if (hasRelevantExtensions(schema) || createdEvents.containsKey(key)) {
-                    processSchema(key, schema, eventGraph, serviceNodeUUId,
-                            brokers, consumerGroup, topicTags, allTags, createdEvents);
-                }
+                processSchema(key, schema, eventGraph, serviceNodeUUId,
+                        brokers, consumerGroup, topicTags, allTags, createdEvents);
             } catch (Exception e) {
                 log.error(MessageHelper.getStaticMessage(ERROR_PROCESSING_SCHEMA, key, e.getMessage()));
             }
@@ -206,7 +229,13 @@ public class OpenAPIProcessor {
             if (brokerInfo != null) {
                 List<String> docs = extractDocumentationLinks(path);
 
-                // Create event only if eventName is not null (not undefined_event)
+                UUID topicNodeIdOverride = null;
+                try {
+                    if (path.getExtensions() != null && path.getExtensions().get(pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiHelper.EXT_X_AXENAPI_UUID) instanceof String s) {
+                        topicNodeIdOverride = UUID.fromString(s);
+                    }
+                } catch (Exception ignored) {}
+
                 EventDTO linkEvent = null;
                 if (brokerInfo.getEventName() != null) {
                     linkEvent = eventGraph.getEvent(brokerInfo.getEventName());
@@ -223,7 +252,7 @@ public class OpenAPIProcessor {
                 }
 
                 processTopicLink(brokerInfo, eventGraph, serviceNodeUUId,
-                        brokers, consumerGroup, topicTags, docs, linkEvent);
+                        brokers, consumerGroup, topicTags, docs, linkEvent, topicNodeIdOverride);
             }
         });
     }
@@ -238,8 +267,7 @@ public class OpenAPIProcessor {
         if (brokerInfo.getBrokerType() == KAFKA && brokerInfo.getGroup() != null) {
             consumerGroup.put(brokerInfo.getTopic(), brokerInfo.getGroup());
         }
-        
-        // Only add to topicTags if eventName is not null
+
         if (brokerInfo.getEventName() != null) {
             topicTags.put(brokerInfo.getEventName(), brokerInfo.getTags());
             topicTags.put(brokerInfo.getTopic() + brokerInfo.getEventName(), new HashSet<>(brokerInfo.getTags()));
@@ -269,7 +297,8 @@ public class OpenAPIProcessor {
                 .fromId(fromNode.getId())
                 .toId(toNode.getId())
                 .tags(tags)
-                .eventId(event != null ? event.getId() : null)
+        //todo: разобраться в необходимости использования event в связи с http нодами
+                .eventId(null)
                 .group(null)
                 .build();
 
@@ -287,81 +316,94 @@ public class OpenAPIProcessor {
             }
             Schema<?> resolvedSchema = components.getSchemas().get(schemaName);
             if (resolvedSchema == null) return null;
+
+            UUID eventId = null;
+            try {
+                if (resolvedSchema.getExtensions() != null && resolvedSchema.getExtensions().get(pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiHelper.EXT_X_AXENAPI_UUID) instanceof String s) {
+                    eventId = UUID.fromString(s);
+                }
+            } catch (Exception ignored) {}
+
             EventDTO event = EventDTO.builder()
-                    .id(UUID.randomUUID())
+                    .id(eventId != null ? eventId : UUID.randomUUID())
                     .name(schemaName)
-                    .eventDescription(resolvedSchema.getDescription() != null ? resolvedSchema.getDescription() : schemaName)
+                    .eventDescription(resolvedSchema.getDescription() != null ? resolvedSchema.getDescription() : null)
                     .schema(Json.pretty(resolvedSchema))
                     .tags(new HashSet<>())
                     .build();
             createdEvents.put(schemaName, event);
+            log.debug("Created event '{}' from schema", schemaName);
             return event;
         }
         return null;
     }
 
-    private static List<NodeDTO> createHttpNodes(String key, PathItem path, Set<String> pathTags, NodeDTO serviceNode, Components components) {
-        String desc = path.getDescription();
-        Map<PathItem.HttpMethod, Operation> map = path.readOperationsMap();
-        List<NodeDTO> res = new ArrayList<>();
+    private static List<NodeDTO> createHttpNodes(String pathUrl, PathItem path, Set<String> pathTags, NodeDTO serviceNode, Components components) {
+        System.out.println("=== CREATE HTTP NODES for path: " + pathUrl + " ===");
+        List<NodeDTO> nodes = new ArrayList<>();
 
-        for (Map.Entry<PathItem.HttpMethod, Operation> entry : map.entrySet()) {
+        Map<PathItem.HttpMethod, Operation> operationsMap = path.readOperationsMap();
+        for (Map.Entry<PathItem.HttpMethod, Operation> entry : operationsMap.entrySet()) {
             PathItem.HttpMethod method = entry.getKey();
             Operation operation = entry.getValue();
 
-            String opDesc = operation.getDescription();
-
-            Set<String> tagsCopy = (pathTags == null) ? new HashSet<>() : new HashSet<>(pathTags);
-
-            String eventName = null;
-            String nodeName = null;
-
-            if (operation.getRequestBody() != null && operation.getRequestBody().getContent() != null) {
-                MediaType media = operation.getRequestBody().getContent().get("application/json");
-                if (media != null && media.getSchema() != null && media.getSchema().get$ref() != null) {
-                    eventName = media.getSchema().get$ref();
-                }
+            if (method == null) {
+                throw new IllegalStateException("HTTP method is missing for path " + pathUrl);
             }
 
-            if (eventName == null) {
-                ApiResponse response = operation.getResponses() != null ? operation.getResponses().get("200") : null;
-                if (response != null && response.getContent() != null) {
-                    MediaType media = response.getContent().get("application/json");
-                    if (media != null && media.getSchema() != null && media.getSchema().get$ref() != null) {
-                        eventName = media.getSchema().get$ref();
-                    }
-                }
-            }
+            Set<String> tags = (pathTags != null) ? new HashSet<>(pathTags) : new HashSet<>();
 
-            if (eventName != null) {
-                String simpleName = eventName.contains("/")
-                        ? eventName.substring(eventName.lastIndexOf("/") + 1)
-                        : eventName;
-
-                Schema<?> schema = components.getSchemas().get(simpleName);
-                if (schema != null && schema.getExtensions() != null) {
-                    Object httpName = schema.getExtensions().get("x-http-name");
-                    if (httpName instanceof String) {
-                        nodeName = (String) httpName;
-                    }
-                }
-            }
+            String finalName = getHttpNodeName(pathUrl, method, path, operation);
 
             NodeDTO node = NodeDTO.builder()
                     .id(UUID.randomUUID())
-                    .name(nodeName != null ? nodeName : key)
+                    .name(finalName)
                     .type(NodeDTO.TypeEnum.HTTP)
-                    .tags(tagsCopy)
+                    .tags(tags)
                     .belongsToGraph(List.of(serviceNode.getId()))
                     .methodType(NodeDTO.MethodTypeEnum.fromValue(method.name()))
-                    .nodeDescription(opDesc != null ? opDesc : desc)
-                    .nodeUrl(key)
+                    .nodeDescription(operation.getDescription() != null ? operation.getDescription() : path.getDescription())
+                    .nodeUrl(pathUrl)
                     .build();
 
-            res.add(node);
+            try {
+                String uuidStr = null;
+                if (operation.getExtensions() != null && operation.getExtensions().get(pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiHelper.EXT_X_AXENAPI_UUID) instanceof String s1) {
+                    uuidStr = s1;
+                } else if (path.getExtensions() != null && path.getExtensions().get(pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiHelper.EXT_X_AXENAPI_UUID) instanceof String s2) {
+                    uuidStr = s2;
+                }
+                if (uuidStr != null && !uuidStr.isBlank()) {
+                    node.setId(UUID.fromString(uuidStr));
+                }
+            } catch (Exception ignored) {}
+
+            populateHttpFields(node, operation, components);
+
+            log.debug("After populateHttpFields - node {} has httpParameters: {}", node.getName(), node.getHttpParameters() != null);
+            log.debug("After populateHttpFields - node {} has httpRequestBody: {}", node.getName(), node.getHttpRequestBody() != null);
+            log.debug("After populateHttpFields - node {} has httpResponses: {}", node.getName(), node.getHttpResponses() != null ? node.getHttpResponses().size() : "null");
+
+            nodes.add(node);
         }
 
-        return res;
+        return nodes;
+    }
+
+    private static String getHttpNodeName(String pathUrl, PathItem.HttpMethod method, PathItem path, Operation operation) {
+        if (operation.getExtensions() != null && operation.getExtensions().get("x-http-name") instanceof String) {
+            return (String) operation.getExtensions().get("x-http-name");
+        }
+        if (path.getExtensions() != null && path.getExtensions().get("x-http-name") instanceof String) {
+            return (String) path.getExtensions().get("x-http-name");
+        }
+        return method.name() + " " + pathUrl;
+    }
+
+
+    private static String getSchemaNameFromRef(String ref) {
+        if (ref == null || !ref.startsWith("#/components/schemas/")) return null;
+        return ref.substring("#/components/schemas/".length());
     }
 
     private static void processSchema(String schemaKey, Schema schema, EventGraphFacade eventGraph,
@@ -380,10 +422,18 @@ public class OpenAPIProcessor {
         Set<String> eventTags = topicTags.getOrDefault(schemaKey, new HashSet<>());
         allTags.addAll(eventTags);
 
+        UUID eventId = null;
+        try {
+            if (extensions != null && extensions.get(pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiHelper.EXT_X_AXENAPI_UUID) instanceof String s) {
+                eventId = UUID.fromString(s);
+            }
+        } catch (Exception ignored) {}
+
         EventDTO event = new EventDTO()
-                .id(UUID.randomUUID())
+                .id(eventId != null ? eventId : UUID.randomUUID())
                 .schema(schemaString)
                 .name(schemaKey)
+                .eventDescription(schema.getDescription() != null ? schema.getDescription() : null)
                 .tags(eventTags);
         eventGraph.addEvent(event);
         createdEvents.put(schemaKey, event);
@@ -468,61 +518,134 @@ public class OpenAPIProcessor {
                                              Map<String, Set<String>> topicTags,
                                              String eventKey, EventDTO event,
                                              List<String> documentationLinks) {
+
+        NodeDTO serviceNode = eventGraph.getNodeById(serviceNodeUUId);
+
+        boolean isHttpNode = eventGraph.getNodes().stream()
+                .anyMatch(n -> n.getType() == NodeDTO.TypeEnum.HTTP && topicSpec.equals(n.getName()));
+
+        if (isHttpNode) {
+            log.debug("Topic '{}' corresponds to an HTTP node. Skipping node and link creation.", topicSpec);
+            return;
+        }
+
         String[] split = topicSpec.split("/");
         String topic = topicSpec;
         NodeDTO.TypeEnum type = TOPIC;
-
         if (split.length == 2) {
             topic = split[1];
         }
 
-        NodeDTO.BrokerTypeEnum brokerType = brokers.get(topic);
-        if (brokerType == null) {
-            brokerType = UNDEFINED;
-        }
-
+        NodeDTO.BrokerTypeEnum brokerType = brokers.getOrDefault(topic, UNDEFINED);
         Set<String> curTopicEvTags = topicTags.getOrDefault(topic + eventKey, new HashSet<>());
-        log.info(MessageHelper.getStaticMessage("axenapi.info.tags.for.topic.event", topic, eventKey, curTopicEvTags));
 
-        NodeDTO incomingTopic = new NodeDTO().id(UUID.randomUUID())
-                .name(topic)
-                .type(type)
-                .addBelongsToGraphItem(serviceNodeUUId)
-                .tags(new HashSet<>(curTopicEvTags))
-                .brokerType(brokerType);
-
-        if (documentationLinks != null && !documentationLinks.isEmpty()) {
-            incomingTopic.setDocumentationFileLinks(new HashSet<>(documentationLinks));
-        }
-
-        if (!eventGraph.containsNode(topic, type, brokerType)) {
-            eventGraph.addNode(incomingTopic);
-        } else {
-            incomingTopic = eventGraph.getNode(topic, type, brokerType);
-            if (incomingTopic.getTags() == null) {
-                incomingTopic.setTags(new HashSet<>());
+        NodeDTO incomingTopic;
+        // Merge behavior: if broker is UNDEFINED but there is an existing TOPIC with null brokerType,
+        // upgrade that node to UNDEFINED instead of creating a duplicate
+        if (brokerType == UNDEFINED) {
+            final String topicNameForMerge = topic;
+            NodeDTO existingNullBroker = eventGraph.getNodes().stream()
+                    .filter(n -> n.getType() == TOPIC && topicNameForMerge.equals(n.getName()) && n.getBrokerType() == null)
+                    .findFirst()
+                    .orElse(null);
+            if (existingNullBroker != null) {
+                existingNullBroker.setBrokerType(UNDEFINED);
+                if (existingNullBroker.getBelongsToGraph() == null) {
+                    existingNullBroker.setBelongsToGraph(new ArrayList<>());
+                }
+                if (!existingNullBroker.getBelongsToGraph().contains(serviceNodeUUId)) {
+                    existingNullBroker.getBelongsToGraph().add(serviceNodeUUId);
+                }
+                if (existingNullBroker.getTags() == null) {
+                    existingNullBroker.setTags(new HashSet<>());
+                }
+                existingNullBroker.getTags().addAll(curTopicEvTags);
+                if (documentationLinks != null && !documentationLinks.isEmpty()) {
+                    if (existingNullBroker.getDocumentationFileLinks() == null) {
+                        existingNullBroker.setDocumentationFileLinks(new HashSet<>());
+                    }
+                    existingNullBroker.getDocumentationFileLinks().addAll(documentationLinks);
+                }
+                eventGraph.updateNode(existingNullBroker);
+                incomingTopic = existingNullBroker;
+            } else {
+                NodeDTO newTopic = new NodeDTO()
+                        .id(UUID.randomUUID())
+                        .name(topic)
+                        .type(type)
+                        .addBelongsToGraphItem(serviceNodeUUId)
+                        .tags(new HashSet<>(curTopicEvTags))
+                        .brokerType(brokerType);
+                if (documentationLinks != null && !documentationLinks.isEmpty()) {
+                    newTopic.setDocumentationFileLinks(new HashSet<>(documentationLinks));
+                }
+                if (!eventGraph.containsNode(topic, type, brokerType)) {
+                    eventGraph.addNode(newTopic);
+                }
+                incomingTopic = eventGraph.getNode(topic, type, brokerType);
+                if (incomingTopic == null) {
+                    incomingTopic = newTopic;
+                }
             }
-            incomingTopic.getTags().addAll(curTopicEvTags);
+        } else {
+            NodeDTO newTopic = new NodeDTO()
+                    .id(UUID.randomUUID())
+                    .name(topic)
+                    .type(type)
+                    .addBelongsToGraphItem(serviceNodeUUId)
+                    .tags(new HashSet<>(curTopicEvTags))
+                    .brokerType(brokerType);
 
             if (documentationLinks != null && !documentationLinks.isEmpty()) {
-                if (incomingTopic.getDocumentationFileLinks() == null) {
-                    incomingTopic.setDocumentationFileLinks(new HashSet<>());
+                newTopic.setDocumentationFileLinks(new HashSet<>(documentationLinks));
+            }
+
+            if (!eventGraph.containsNode(topic, type, brokerType)) {
+                eventGraph.addNode(newTopic);
+                incomingTopic = newTopic;
+            } else {
+                NodeDTO existing = eventGraph.getNode(topic, type, brokerType);
+                existing.getTags().addAll(curTopicEvTags);
+                if (documentationLinks != null && !documentationLinks.isEmpty()) {
+                    if (existing.getDocumentationFileLinks() == null) {
+                        existing.setDocumentationFileLinks(new HashSet<>());
+                    }
+                    existing.getDocumentationFileLinks().addAll(documentationLinks);
                 }
-                incomingTopic.getDocumentationFileLinks().addAll(documentationLinks);
+                incomingTopic = existing;
             }
         }
 
         String group = consumerGroup.get(topic);
-
-        LinkDTO incomingLink = new LinkDTO()
+        LinkDTO incomingLink = LinkDTO.builder()
                 .id(UUID.randomUUID())
                 .fromId(incomingTopic.getId())
-                .toId(serviceNodeUUId)
+                .toId(serviceNode.getId())
                 .group(group)
                 .eventId(event.getId())
-                .tags(new HashSet<>(curTopicEvTags));
-
+                .tags(new HashSet<>(curTopicEvTags))
+                .build();
         eventGraph.addLink(incomingLink);
+    }
+
+    private static String canonicalizeTopicSpec(String topicSpec) {
+        if (topicSpec == null || topicSpec.isBlank()) {
+            return topicSpec;
+        }
+        String[] split = topicSpec.split("/", 2);
+        if (split.length == 2) {
+            String brokerStr = split[0].trim();
+            String topic = split[1];
+            NodeDTO.BrokerTypeEnum brokerType;
+            try {
+                brokerType = NodeDTO.BrokerTypeEnum.valueOf(brokerStr.toUpperCase());
+            } catch (IllegalArgumentException ex) {
+                brokerType = UNDEFINED;
+            }
+            return brokerType.name() + "/" + topic;
+        } else {
+            return UNDEFINED.name() + "/" + split[0];
+        }
     }
 
     private static void processOutgoingExtensions(Map<String, Object> extensions, String schemaKey,
@@ -568,14 +691,14 @@ public class OpenAPIProcessor {
         });
     }
 
-
     private static void processTopicLink(BrokerPathProcessor.BrokerPathInfo brokerInfo,
                                          EventGraphFacade eventGraph, UUID serviceNodeUUId,
                                          Map<String, NodeDTO.BrokerTypeEnum> brokers,
                                          Map<String, String> consumerGroup,
                                          Map<String, Set<String>> topicTags,
                                          List<String> documentationLinks,
-                                         EventDTO linkEvent) {
+                                         EventDTO linkEvent,
+                                         UUID topicNodeIdOverride) {
         brokers.put(brokerInfo.getTopic(), brokerInfo.getBrokerType());
 
         if (brokerInfo.getBrokerType() == KAFKA && brokerInfo.getGroup() != null) {
@@ -584,7 +707,6 @@ public class OpenAPIProcessor {
 
         NodeDTO serviceNode = eventGraph.getNodeById(serviceNodeUUId);
 
-        // Check if link already exists - only if we have an event
         boolean hasLink = false;
         if (linkEvent != null) {
             hasLink = eventGraph.getLinks().stream().anyMatch(link -> {
@@ -599,7 +721,7 @@ public class OpenAPIProcessor {
 
         if (!hasLink) {
             createTopicLink(brokerInfo, serviceNodeUUId,
-                    topicTags, consumerGroup, linkEvent, serviceNode, eventGraph, documentationLinks);
+                    topicTags, consumerGroup, linkEvent, serviceNode, eventGraph, documentationLinks, topicNodeIdOverride);
         }
     }
 
@@ -609,27 +731,48 @@ public class OpenAPIProcessor {
                                         Map<String, String> consumerGroup,
                                         EventDTO linkEvent, NodeDTO serviceNode,
                                         EventGraphFacade eventGraph,
-                                        List<String> documentationLinks) {
+                                        List<String> documentationLinks,
+                                        UUID topicNodeIdOverride) {
         NodeDTO nodeTopic = eventGraph.getNode(brokerInfo.getTopic(), TOPIC, brokerInfo.getBrokerType());
         if (nodeTopic == null) {
-            Set<String> tags = Collections.emptySet();
-            if (linkEvent != null) {
-                tags = topicTags.getOrDefault(brokerInfo.getTopic() + linkEvent.getName(), Collections.emptySet());
+            if (brokerInfo.getBrokerType() == UNDEFINED) {
+                NodeDTO existingNullBroker = eventGraph.getNodes().stream()
+                        .filter(n -> n.getType() == TOPIC && brokerInfo.getTopic().equals(n.getName()) && n.getBrokerType() == null)
+                        .findFirst()
+                        .orElse(null);
+                if (existingNullBroker != null) {
+                    existingNullBroker.setBrokerType(UNDEFINED);
+                    if (existingNullBroker.getBelongsToGraph() == null) {
+                        existingNullBroker.setBelongsToGraph(new ArrayList<>());
+                    }
+                    if (!existingNullBroker.getBelongsToGraph().contains(serviceNodeUUId)) {
+                        existingNullBroker.getBelongsToGraph().add(serviceNodeUUId);
+                    }
+                    eventGraph.updateNode(existingNullBroker);
+                    nodeTopic = existingNullBroker;
+                }
             }
-            nodeTopic = NodeDTO.builder()
-                    .id(UUID.randomUUID())
-                    .type(TOPIC)
-                    .brokerType(brokerInfo.getBrokerType())
-                    .name(brokerInfo.getTopic())
-                    .belongsToGraph(List.of(serviceNodeUUId))
-                    .tags(tags)
-                    .build();
+            if (nodeTopic == null) {
+                Set<String> tags = Collections.emptySet();
+                if (linkEvent != null) {
+                    tags = topicTags.getOrDefault(brokerInfo.getTopic() + linkEvent.getName(), Collections.emptySet());
+                }
+                UUID nodeId = (topicNodeIdOverride != null) ? topicNodeIdOverride : UUID.randomUUID();
+                nodeTopic = NodeDTO.builder()
+                        .id(nodeId)
+                        .type(TOPIC)
+                        .brokerType(brokerInfo.getBrokerType())
+                        .name(brokerInfo.getTopic())
+                        .belongsToGraph(List.of(serviceNodeUUId))
+                        .tags(tags)
+                        .build();
 
-            if (documentationLinks != null && !documentationLinks.isEmpty()) {
-                nodeTopic.setDocumentationFileLinks(new HashSet<>(documentationLinks));
+                if (documentationLinks != null && !documentationLinks.isEmpty()) {
+                    nodeTopic.setDocumentationFileLinks(new HashSet<>(documentationLinks));
+                }
+
+                eventGraph.addNode(nodeTopic);
             }
-
-            eventGraph.addNode(nodeTopic);
         }
 
         String group = consumerGroup.get(brokerInfo.getTopic());
@@ -657,37 +800,52 @@ public class OpenAPIProcessor {
         return null;
     }
 
-    private static boolean hasRelevantExtensions(Schema schema) {
-        if (schema.getExtensions() == null) {
-            return false;
-        }
-        return schema.getExtensions().containsKey("x-incoming") ||
-                schema.getExtensions().containsKey("x-outgoing");
-    }
+    private static void computeOutgoing(String topicSpec, NodeDTO serviceNode, EventGraphFacade eventGraph, EventDTO event, List<String> tags) {
+        String[] split = topicSpec.split("/", 2);
+        String topic;
+        NodeDTO.BrokerTypeEnum brokerType = UNDEFINED;
 
-    private static void computeOutgoing(String topic, NodeDTO serviceNode, EventGraphFacade eventGraph, EventDTO event, List<String> tags) {
-        String[] split = topic.split("/");
-        NodeDTO.BrokerTypeEnum brokerType = null;
-        NodeDTO.TypeEnum type;
         if (split.length == 2) {
+            String brokerStr = split[0].trim();
             topic = split[1];
             try {
-                brokerType = NodeDTO.BrokerTypeEnum.valueOf(split[0].toUpperCase());
+                brokerType = NodeDTO.BrokerTypeEnum.valueOf(brokerStr.toUpperCase());
             } catch (IllegalArgumentException e) {
                 brokerType = UNDEFINED;
             }
+        } else {
+            topic = split[0];
         }
-        if (brokerType == null) {
-            brokerType = NodeDTO.BrokerTypeEnum.UNDEFINED;
-        }
-        type = NodeDTO.TypeEnum.TOPIC;
+
+        String canonicalTopicName = brokerType.name() + "/" + topic;
 
         Set<String> tagSet = tags.stream()
                 .filter(Objects::nonNull)
                 .map(Object::toString)
                 .collect(Collectors.toSet());
 
+        NodeDTO.TypeEnum type = NodeDTO.TypeEnum.TOPIC;
+
         NodeDTO outgoingTopic = eventGraph.getNode(topic, type, brokerType);
+        if (outgoingTopic == null && brokerType == UNDEFINED) {
+            final String topicNameForMerge2 = topic;
+            NodeDTO existingNullBroker = eventGraph.getNodes().stream()
+                    .filter(n -> n.getType() == type && topicNameForMerge2.equals(n.getName()) && n.getBrokerType() == null)
+                    .findFirst()
+                    .orElse(null);
+            if (existingNullBroker != null) {
+                existingNullBroker.setBrokerType(UNDEFINED);
+                if (existingNullBroker.getBelongsToGraph() == null) {
+                    existingNullBroker.setBelongsToGraph(new ArrayList<>());
+                }
+                if (!existingNullBroker.getBelongsToGraph().contains(serviceNode.getId())) {
+                    existingNullBroker.getBelongsToGraph().add(serviceNode.getId());
+                }
+                existingNullBroker.getTags().addAll(tagSet);
+                eventGraph.updateNode(existingNullBroker);
+                outgoingTopic = existingNullBroker;
+            }
+        }
         if (outgoingTopic == null) {
             outgoingTopic = new NodeDTO()
                     .id(UUID.randomUUID())
@@ -708,17 +866,504 @@ public class OpenAPIProcessor {
         serviceNode.getTags().addAll(tagSet);
         eventGraph.updateNode(serviceNode);
 
-        LinkDTO outgoungLink = new LinkDTO()
+        LinkDTO outgoingLink = new LinkDTO()
                 .id(UUID.randomUUID())
                 .fromId(serviceNode.getId())
                 .toId(outgoingTopic.getId())
                 .group(null)
                 .eventId(event != null ? event.getId() : null)
                 .tags(new HashSet<>(tagSet));
-        eventGraph.addLink(outgoungLink);
+        eventGraph.addLink(outgoingLink);
 
         if (event != null) {
             event.getTags().addAll(tagSet);
         }
+
+        log.debug("Computed outgoing link via '{}': service '{}' -> topic '{}' [{}], tags={}",
+                canonicalTopicName, serviceNode.getName(), outgoingTopic.getName(), brokerType, tagSet);
+
     }
+
+    /**
+     * Заполняет новые поля HTTP нод для детального описания HTTP взаимодействия
+     */
+    private static void populateHttpFields(NodeDTO node, Operation operation, Components components) {
+        try {
+            System.out.println("=== POPULATE HTTP FIELDS START for node: " + node.getName() + " ===");
+            log.info("Populating HTTP fields for node: {}", node.getName());
+
+            HttpParametersDTO httpParams = createHttpParameters(operation);
+            System.out.println("=== Created HTTP parameters: " + httpParams + " ===");
+            log.info("Created HTTP parameters for node {}: {}", node.getName(), httpParams);
+            node.setHttpParameters(httpParams);
+            System.out.println("=== Set HTTP parameters on node ===");
+
+            HttpRequestBodyDTO httpRequestBody = createHttpRequestBody(operation, components);
+            log.debug("Created HTTP request body for node {}: {}", node.getName(), httpRequestBody);
+            node.setHttpRequestBody(httpRequestBody);
+
+            List<HttpResponseDTO> httpResponses = createHttpResponses(operation, components);
+            log.debug("Created HTTP responses for node {}: {}", node.getName(), httpResponses);
+            node.setHttpResponses(httpResponses);
+
+            populateLegacyFields(node, operation, components);
+
+            log.debug("Successfully populated HTTP fields for node: {}", node.getName());
+
+        } catch (Exception e) {
+            log.warn("Failed to populate HTTP fields for node {}: {}", node.getName(), e.getMessage(), e);
+        }
+    }
+
+    private static HttpParametersDTO createHttpParameters(Operation operation) {
+        HttpParametersDTO httpParams =
+            new HttpParametersDTO();
+
+        List<HttpParameterDTO> pathParams = new ArrayList<>();
+        List<HttpParameterDTO> queryParams = new ArrayList<>();
+        List<HttpParameterDTO> headerParams = new ArrayList<>();
+
+        if (operation.getParameters() != null && !operation.getParameters().isEmpty()) {
+            for (io.swagger.v3.oas.models.parameters.Parameter param : operation.getParameters()) {
+                HttpParameterDTO httpParam =
+                    new HttpParameterDTO();
+
+                httpParam.setName(param.getName());
+                httpParam.setDescription(param.getDescription());
+                httpParam.setRequired(param.getRequired() != null ? param.getRequired() : false);
+
+                if (param.getSchema() != null) {
+                    String type = param.getSchema().getType();
+                    if (type != null) {
+                        try {
+                            httpParam.setType(HttpParameterTypeEnum.fromValue(type));
+                        } catch (Exception e) {
+                            httpParam.setType(HttpParameterTypeEnum.STRING);
+                        }
+                    } else {
+                        httpParam.setType(HttpParameterTypeEnum.STRING);
+                    }
+
+                    httpParam.setSchema(Json.pretty(param.getSchema()));
+                } else {
+                    httpParam.setType(HttpParameterTypeEnum.STRING);
+                }
+
+                if (param.getExample() != null) {
+                    httpParam.setExample(param.getExample().toString());
+                }
+
+                switch (param.getIn()) {
+                    case "path":
+                        pathParams.add(httpParam);
+                        break;
+                    case "query":
+                        queryParams.add(httpParam);
+                        break;
+                    case "header":
+                        headerParams.add(httpParam);
+                        break;
+                }
+            }
+        }
+
+        httpParams.setPathParameters(pathParams);
+        httpParams.setQueryParameters(queryParams);
+        httpParams.setHeaderParameters(headerParams);
+
+        return httpParams;
+    }
+
+    private static HttpRequestBodyDTO createHttpRequestBody(Operation operation, Components components) {
+        if (operation.getRequestBody() == null) {
+            return null;
+        }
+
+        HttpRequestBodyDTO requestBody =
+            new HttpRequestBodyDTO();
+
+        requestBody.setDescription(operation.getRequestBody().getDescription());
+        requestBody.setRequired(operation.getRequestBody().getRequired() != null ? operation.getRequestBody().getRequired() : false);
+
+        List<HttpContentDTO> contentList = new ArrayList<>();
+
+        if (operation.getRequestBody().getContent() != null) {
+            for (Map.Entry<String, MediaType> entry : operation.getRequestBody().getContent().entrySet()) {
+                HttpContentDTO content =
+                    new HttpContentDTO();
+
+                try {
+                    content.setMediaType(HttpContentTypeEnum.fromValue(entry.getKey()));
+                } catch (Exception e) {
+                    continue;
+                }
+
+                MediaType mediaType = entry.getValue();
+
+                if (mediaType.getExample() != null) {
+                    content.setExample(Json.pretty(mediaType.getExample()));
+                }
+
+                content.setExamples(new ArrayList<>());
+
+                fillBodyContent(content, mediaType);
+
+                contentList.add(content);
+            }
+        }
+
+        requestBody.setContent(contentList);
+        return requestBody;
+    }
+
+    private static List<HttpResponseDTO> createHttpResponses(Operation operation, Components components) {
+        if (operation.getResponses() == null || operation.getResponses().isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        List<HttpResponseDTO> responses = new ArrayList<>();
+
+        for (Map.Entry<String, ApiResponse> entry : operation.getResponses().entrySet()) {
+            HttpResponseDTO response =
+                new HttpResponseDTO();
+
+            try {
+                response.setStatusCode(HttpStatusCodeEnum.fromValue(entry.getKey()));
+            } catch (Exception e) {
+                continue;
+            }
+
+            response.setDescription(entry.getValue().getDescription());
+            response.setHeaders(new ArrayList<>());
+
+            List<HttpContentDTO> contentList = new ArrayList<>();
+
+            if (entry.getValue().getContent() != null) {
+                for (Map.Entry<String, MediaType> contentEntry : entry.getValue().getContent().entrySet()) {
+                    HttpContentDTO content =
+                        new HttpContentDTO();
+
+                    try {
+                        content.setMediaType(HttpContentTypeEnum.fromValue(contentEntry.getKey()));
+                    } catch (Exception e) {
+                        continue;
+                    }
+
+                    MediaType mediaType = contentEntry.getValue();
+
+                    if (mediaType.getExample() != null) {
+                        content.setExample(Json.pretty(mediaType.getExample()));
+                    }
+
+                    content.setExamples(new ArrayList<>());
+
+                    fillBodyContent(content, mediaType);
+
+                    contentList.add(content);
+                }
+            }
+
+            response.setContent(contentList);
+            responses.add(response);
+        }
+
+        return responses;
+    }
+
+    private static void fillBodyContent(HttpContentDTO content, MediaType mediaType) {
+        var factory = bodyFactoryByType.getOrDefault(
+            content.getMediaType(),
+            OpenAPIProcessor::prepareDefaultContentBody
+        );
+        
+        content.setBody(factory.apply(content.getMediaType(), mediaType));
+    }
+    
+    private static final String STRING_TYPE = "string";
+    private static final String ARRAY_TYPE = "array";
+    private static final String BINARY_FORMAT = "binary";
+    
+    private static HttpContentBody prepareMultipartContentBody(HttpContentTypeEnum type, MediaType mediaType) {
+        var content = new HttpContentBodyMultipart();
+        content.setType(type.toString());
+
+        if (!CollectionUtils.isEmpty(mediaType.getSchema().getProperties())) {
+            Map<String, Schema> props = mediaType.getSchema().getProperties();
+            
+            var filesMap = props.entrySet()
+                .stream()
+                .filter(e -> !OpenApiHelper.EVENT_FIELD_NAME.equals(e.getKey()))
+                .filter(e -> e.getValue() != null)
+                .map(e -> {
+                    HttpContentBodyMultipart.InnerEnum res = null;
+
+                    if (ARRAY_TYPE.equals(e.getValue().getType())) {
+                        res = HttpContentBodyMultipart.InnerEnum.LIST;
+
+                        if (!STRING_TYPE.equals(e.getValue().getItems().getType())) {
+                            throw new IllegalArgumentException("Передан не поддерживаемый тип свойства для элементов списка %s: %s, ожидается (string)".formatted(e.getKey(), e.getValue().getType()));
+                        }
+
+                        if (!BINARY_FORMAT.equals(e.getValue().getItems().getFormat())) {
+                            throw new IllegalArgumentException("Передан не поддерживаемый формат свойства для элементов списка %s: %s, ожидается (binary)".formatted(e.getKey(), e.getValue().getType()));
+                        }
+                    } else if (STRING_TYPE.equals(e.getValue().getType())) {
+                        if (!BINARY_FORMAT.equals(e.getValue().getFormat())) {
+                            throw new IllegalArgumentException("Передан не поддерживаемый формат свойства %s: %s, ожидается (binary)".formatted(e.getKey(), e.getValue().getFormat()));
+                        }
+
+                        res = HttpContentBodyMultipart.InnerEnum.SINGLE;
+                    }
+                    
+                    if (res == null) {
+                        throw new IllegalArgumentException("Передан не поддерживаемый тип свойства %s: %s, ожидается (string|array)".formatted(e.getKey(), e.getValue().getType()));
+                    }
+                    
+                    return Map.entry(e.getKey(), res);
+                })
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+            content.setFiles(filesMap);
+        }
+
+        return content;
+    }
+    
+    private static HttpContentBody prepareDefaultContentBody(HttpContentTypeEnum type, MediaType mediaType) {
+        try {
+            var map = Map.of(
+                "content", Map.of(
+                    type.toString(),
+                    mediaType
+                )
+            );
+            var contentStr = jsonMapper.writeValueAsString(map);
+            return new HttpContentBodyDefault(
+                type.toString(),
+                contentStr,
+                // todo: получать инфомрацию о формате из вызывающей подсистемы
+                HttpContentBodyDefault.FormatEnum.JSON
+            );
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static void populateLegacyFields(NodeDTO node, Operation operation, Components components) {
+
+        if (operation.getRequestBody() != null && operation.getRequestBody().getContent() != null) {
+            for (MediaType mediaType : operation.getRequestBody().getContent().values()) {
+                if (mediaType.getSchema() != null) {
+                    node.setRequestBody(Json.pretty(mediaType.getSchema()));
+                    break;
+                }
+            }
+        }
+
+        if (operation.getResponses() != null && !operation.getResponses().isEmpty()) {
+            Map<String, Object> allResponses = new HashMap<>();
+
+            for (Map.Entry<String, ApiResponse> entry : operation.getResponses().entrySet()) {
+                Map<String, Object> responseData = new HashMap<>();
+                responseData.put("description", entry.getValue().getDescription());
+
+                if (entry.getValue().getContent() != null) {
+                    Map<String, Object> content = new HashMap<>();
+                    for (Map.Entry<String, MediaType> contentEntry : entry.getValue().getContent().entrySet()) {
+                        Map<String, Object> mediaData = new HashMap<>();
+                        if (contentEntry.getValue().getSchema() != null) {
+                            try {
+                                mediaData.put("schema", Json.mapper().readValue(Json.pretty(contentEntry.getValue().getSchema()), Object.class));
+                            } catch (Exception e) {
+                                mediaData.put("schema", Json.pretty(contentEntry.getValue().getSchema()));
+                            }
+                        }
+                        if (contentEntry.getValue().getExample() != null) {
+                            mediaData.put("example", contentEntry.getValue().getExample());
+                        }
+                        content.put(contentEntry.getKey(), mediaData);
+                    }
+                    responseData.put("content", content);
+                }
+
+                allResponses.put(entry.getKey(), responseData);
+            }
+
+            try {
+                node.setResponseBody(Json.pretty(allResponses));
+            } catch (Exception e) {
+                log.warn("Failed to serialize response body for node {}: {}", node.getName(), e.getMessage());
+            }
+        }
+    }
+
+    private static String extractSchemaRefNameFromJson(String schemaJson) {
+        if (schemaJson == null) return null;
+        try {
+            java.util.regex.Pattern p = java.util.regex.Pattern.compile("#/components/schemas/([A-Za-z0-9_.\\-]+)");
+            java.util.regex.Matcher m = p.matcher(schemaJson);
+            if (m.find()) {
+                return m.group(1);
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private static Set<String> extractAllSchemaRefNamesFromJson(String json) {
+        Set<String> names = new HashSet<>();
+        if (json == null) return names;
+        try {
+            java.util.regex.Pattern p = java.util.regex.Pattern.compile("#/components/schemas/([A-Za-z0-9_.\\-]+)");
+            java.util.regex.Matcher m = p.matcher(json);
+            while (m.find()) {
+                names.add(m.group(1));
+            }
+        } catch (Exception ignored) {}
+        return names;
+    }
+
+    /**
+     * Пост-обработка для установки usageContext событий на основе их использования в графе
+     */
+    public static void postProcessUsageContext(EventGraphFacade eventGraph) {
+        log.info("Starting post-processing to set usageContext for events");
+
+        Set<UUID> httpEventIds = new HashSet<>();
+        Set<UUID> asyncEventIds = new HashSet<>();
+
+        for (LinkDTO link : eventGraph.getLinks()) {
+            if (link.getEventId() == null) {
+                continue;
+            }
+
+            NodeDTO fromNode = eventGraph.getNodeById(link.getFromId());
+            NodeDTO toNode = eventGraph.getNodeById(link.getToId());
+
+            if (fromNode == null || toNode == null) {
+                continue;
+            }
+
+            boolean isHttpContext = (fromNode.getType() == NodeDTO.TypeEnum.HTTP) ||
+                    (toNode.getType() == NodeDTO.TypeEnum.HTTP);
+
+            boolean isAsyncContext = (fromNode.getType() == NodeDTO.TypeEnum.TOPIC) ||
+                    (toNode.getType() == NodeDTO.TypeEnum.TOPIC);
+
+            if (isHttpContext) {
+                httpEventIds.add(link.getEventId());
+                log.debug("Event {} marked as HTTP context via link", link.getEventId());
+            }
+
+            if (isAsyncContext) {
+                asyncEventIds.add(link.getEventId());
+                log.debug("Event {} marked as ASYNC context via link", link.getEventId());
+            }
+        }
+
+        Map<String, UUID> eventNameToId = new HashMap<>();
+        for (EventDTO e : eventGraph.eventGraph().getEvents()) {
+            eventNameToId.put(e.getName(), e.getId());
+        }
+        for (NodeDTO node : eventGraph.getNodes()) {
+            if (node.getType() == NodeDTO.TypeEnum.HTTP) {
+                if (node.getHttpRequestBody() != null && node.getHttpRequestBody().getContent() != null && node.getRequestBody() != null) {
+                    try {
+                        var req = node.getHttpRequestBody();
+                        java.util.regex.Pattern p = java.util.regex.Pattern.compile("#/components/schemas/([A-Za-z0-9_.\\-]+)");
+                        java.util.regex.Matcher m = p.matcher(node.getRequestBody());
+                        String ref = m.find() ? m.group(1) : null;
+                        if (ref != null) {
+                            UUID id = eventNameToId.get(ref);
+                            if (id != null) {
+                                httpEventIds.add(id);
+                                for (HttpContentDTO c : node.getHttpRequestBody().getContent()) {
+                                    if (c.getBody() != null) {
+                                        if (c.getBody() instanceof HttpContentBodyEventReference body) {
+                                            body.setEventId(id);
+                                        } else if (c.getBody() instanceof HttpContentBodyMultipart body) {
+                                            body.setEventId(id);
+                                        }
+                                    }
+                                    // todo: deprecated
+                                    c.setEventId(id);
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                }
+                if (node.getHttpResponses() != null && node.getResponseBody() != null) {
+                    try {
+                        ObjectMapper mapper = Json.mapper();
+                        Map<String, Object> allResponses = mapper.readValue(node.getResponseBody(), Map.class);
+                        for (HttpResponseDTO r : node.getHttpResponses()) {
+                            Object respObj = allResponses.get(r.getStatusCode().getValue());
+                            if (!(respObj instanceof Map)) continue;
+                            Map respMap = (Map) respObj;
+                            Object contentObj = respMap.get("content");
+                            if (!(contentObj instanceof Map)) continue;
+                            Map contentMap = (Map) contentObj;
+                            Object appJsonObj = contentMap.get("application/json");
+                            if (!(appJsonObj instanceof Map)) continue;
+                            Map appJsonMap = (Map) appJsonObj;
+                            Object schemaObj = appJsonMap.get("schema");
+                            if (schemaObj == null) continue;
+                            String schemaJson = Json.pretty(schemaObj);
+                            String ref = extractSchemaRefNameFromJson(schemaJson);
+                            if (ref != null) {
+                                UUID id = eventNameToId.get(ref);
+                                if (id != null) {
+                                    httpEventIds.add(id);
+                                    if (r.getContent() != null) {
+                                        for (HttpContentDTO c : r.getContent()) {
+                                            if (c.getBody() != null) {
+                                                if (c.getBody() instanceof HttpContentBodyEventReference body) {
+                                                    body.setEventId(id);
+                                                } else if (c.getBody() instanceof HttpContentBodyMultipart body) {
+                                                    body.setEventId(id);
+                                                }
+                                            }
+                                            // todo: deprecated
+                                            c.setEventId(id);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                }
+                if (node.getRequestBody() != null) {
+                    for (String ref : extractAllSchemaRefNamesFromJson(node.getRequestBody())) {
+                        UUID id = eventNameToId.get(ref);
+                        if (id != null) httpEventIds.add(id);
+                    }
+                }
+                if (node.getResponseBody() != null) {
+                    for (String ref : extractAllSchemaRefNamesFromJson(node.getResponseBody())) {
+                        UUID id = eventNameToId.get(ref);
+                        if (id != null) httpEventIds.add(id);
+                    }
+                }
+            }
+        }
+
+        for (EventDTO event : eventGraph.eventGraph().getEvents()) {
+            Set<EventUsageContextEnum> usageContext = new HashSet<>();
+
+            if (httpEventIds.contains(event.getId())) {
+                usageContext.add(EventUsageContextEnum.HTTP);
+                log.debug("Event '{}' marked as HTTP context via link", event.getName());
+            }
+
+            if (asyncEventIds.contains(event.getId())) {
+                usageContext.add(EventUsageContextEnum.ASYNC_MESSAGING);
+                log.debug("Event '{}' marked as ASYNC context via link", event.getName());
+            }
+
+            event.setUsageContext(usageContext);
+            log.debug("Set usageContext for event '{}': {}", event.getName(), usageContext);
+        }
+
+        log.info("Completed post-processing usageContext for {} events", eventGraph.eventGraph().getEvents().size());
+    }
+
 }

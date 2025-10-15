@@ -5,8 +5,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.exception.AxenApiException;
 
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Хелпер для сообщений интернационализации со статическими и не статическими методами
@@ -64,5 +66,19 @@ public class MessageHelper {
 
     public static String getStaticMessage(String messageKey, Object... args) {
         return staticMessageSource.getMessage(messageKey, args, Locale.ENGLISH);
+    }
+    public String getMessage(AxenApiException e) {
+        if (e == null) return "";
+
+        Map<String, String> args = e.getArgs() != null ? e.getArgs() : Map.of();
+        Object[] argsArray = args != null && !args.isEmpty() ? args.values().toArray() : new Object[0];
+
+        String template = messageSource.getMessage(
+                e.getAppCodeMessageKey().getMessageKey(),
+                argsArray,
+                Locale.ENGLISH
+        );
+
+        return String.format("Code: [%s], message: %s", e.getAppCodeMessageKey().getCode(), template);
     }
 }

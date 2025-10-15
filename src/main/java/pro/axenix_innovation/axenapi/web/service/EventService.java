@@ -1,7 +1,6 @@
 package pro.axenix_innovation.axenapi.web.service;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
@@ -13,9 +12,8 @@ import java.util.stream.Collectors;
 
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_FOUND_UNUSED_EVENTS;
 
+@Slf4j
 public class EventService {
-
-    private static final Logger log = LoggerFactory.getLogger(EventService.class);
 
     static public List<EventDTO> findUnusedEvents(EventGraphDTO graph) {
         Set<UUID> usedEventIds = graph.getLinks().stream()

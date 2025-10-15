@@ -4,8 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -20,11 +19,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @Service
 @Primary
 public class SpecificationDbHandler implements SpecificationHandler {
-
-    private static final Logger logger = LoggerFactory.getLogger(SpecificationDbHandler.class);
 
     private final SpecificationRepository specificationRepository;
     private final ObjectMapper yamlMapper;
@@ -37,7 +35,7 @@ public class SpecificationDbHandler implements SpecificationHandler {
     @Override
     public Map<String, String> handle(Map<String, OpenAPI> openAPIMap, String format) {
         if (openAPIMap == null || openAPIMap.isEmpty()) {
-            logger.warn("Received empty or null OpenAPI map");
+            log.warn("Received empty or null OpenAPI map");
             return Map.of("error", "No OpenAPI specifications provided");
         }
 
@@ -61,12 +59,12 @@ public class SpecificationDbHandler implements SpecificationHandler {
 
             } catch (Exception e) {
                 String errorMessage = "Failed to process graph '" + graphName + "': " + e.getMessage();
-                logger.error(errorMessage, e);
+                log.error(errorMessage, e);
                 result.put(graphName, errorMessage);
             }
         });
 
-        logger.debug("Result of spec handling: {}", result);
+        log.debug("Result of spec handling: {}", result);
         return result;
     }
 

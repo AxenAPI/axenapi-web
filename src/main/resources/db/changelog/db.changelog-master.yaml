@@ -5,3 +5,21 @@ databaseChangeLog:
   - include:
       file: changes/01-init-change-set.sql
       relativeToChangelogFile: true
+  - changeSet:
+      id: 2
+      author: yuliya.kopylova
+  - include:
+      file: changes/02-add-fields_to-gitrepo.sql
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 3
+      author: mikhail.a.smirnov
+  - include:
+      file: changes/03-add-enabled-field_to-gitrepo.sql
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 4
+      author: yuliya.kopylova
+  - include:
+      file: changes/04-create-specs-tables.sql
+      relativeToChangelogFile: true

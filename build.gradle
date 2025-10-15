@@ -1,23 +1,32 @@
-import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
-
 plugins {
     id 'org.springframework.boot' version '3.4.2'
     id 'io.spring.dependency-management' version '1.1.7'
     id "org.openapi.generator" version "7.12.0"
     id 'java'
-    id 'info.solidsoft.pitest' version '1.15.0'
+    id 'info.solidsoft.pitest' version '1.19.0-rc.1'
+    id("com.x3t.gradle.plugins.openapi.openapi_diff") version "1.1.0"
 }
-import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
+
+sourceCompatibility = 21
+targetCompatibility = 21
 
 apply plugin: 'maven-publish'
 
 group = 'pro.axenix-innovation.axenapi.web'
-version = '1.0-SNAPSHOT'
+
+def isProd = project.hasProperty('prod')
 
 configurations {
     compileOnly {
         extendsFrom annotationProcessor
     }
+    proguard
+}
+
+configurations.all {
+    exclude group: 'org.apache.tomcat.embed', module: 'tomcat-embed-core'
+    exclude group: 'org.apache.tomcat.embed', module: 'tomcat-embed-el'
+    exclude group: 'org.apache.tomcat.embed', module: 'tomcat-embed-websocket'
 }
 
 repositories {
@@ -34,20 +43,22 @@ dependencies {
 
     implementation 'com.github.mifmif:generex:1.0.2'
 
-
-    implementation 'com.vladsch.flexmark:flexmark-all:0.64.8'
+    implementation 'com.vladsch.flexmark:flexmark:0.64.8'
+    implementation 'com.vladsch.flexmark:flexmark-ext-anchorlink:0.64.8'
+    implementation 'com.vladsch.flexmark:flexmark-ext-attributes:0.64.8'
+    implementation 'com.vladsch.flexmark:flexmark-ext-tables:0.64.8'
+    implementation 'com.vladsch.flexmark:flexmark-ext-toc:0.64.8'
     implementation 'org.xhtmlrenderer:flying-saucer-pdf-openpdf:9.1.22'
 
-
     implementation 'org.docx4j:docx4j-core:11.4.6'
-    implementation 'org.docx4j:docx4j-ImportXHTML:11.4.6'
+    implementation('org.docx4j:docx4j-ImportXHTML:11.4.6')
     // https://mvnrepository.com/artifact/org.openapitools/openapi-generator
     implementation("org.openapitools:openapi-generator:7.14.0") {
-        exclude(group: 'javax.validation')
-        exclude(group: 'com.github.java-json-tools')
-        exclude(group: 'io.swagger')
-        exclude(group: 'com.fasterxml.jackson.core')
-        exclude(group: 'io.swagger.core.v3')
+        exclude group: 'javax.validation'
+        exclude group: 'com.github.java-json-tools'
+        exclude group: 'io.swagger'
+        exclude group: 'com.fasterxml.jackson.core'
+        exclude group: 'io.swagger.core.v3'
     }
 
     implementation 'org.docx4j:docx4j-JAXB-ReferenceImpl:11.4.6'
@@ -57,17 +68,25 @@ dependencies {
     implementation 'net.datafaker:datafaker:2.0.2'
     implementation 'com.fasterxml.jackson.module:jackson-module-jsonSchema:2.15.0'
 
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation('org.springframework.boot:spring-boot-starter-web') {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
+    }
+    implementation('org.springframework.boot:spring-boot-starter-jetty') {
+        exclude group: 'org.apache.tomcat', module: 'tomcat-embed-el'
+    }
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.ai:spring-ai-starter-mcp-server-webmvc:1.0.0'
+
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     runtimeOnly 'com.h2database:h2'
+    implementation 'org.codehaus.janino:janino:3.1.8'
 
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.8.5'
+    if (!isProd) {
+        implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.5'
+    }
     implementation 'org.openapitools:jackson-databind-nullable:0.2.6'
-
-    // Spring boot websocket
-    implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
     // https://mvnrepository.com/artifact/org.mockito/mockito-core
     testImplementation("org.mockito:mockito-core:5.15.2")
@@ -75,25 +94,36 @@ dependencies {
 
     // https://mvnrepository.com/artifact/io.swagger.parser.v3/swagger-parser
     implementation("io.swagger.parser.v3:swagger-parser:2.1.25") {
-        exclude(group: 'javax.validation')
-        exclude(group: 'com.github.java-json-tools')
-        exclude(group: 'io.swagger')
-        exclude(group: 'com.fasterxml.jackson.core')
-        exclude(group: 'io.swagger.core.v3')
+        exclude group: 'javax.validation'
+        exclude group: 'com.github.java-json-tools'
+        exclude group: 'io.swagger'
+        exclude group: 'com.fasterxml.jackson.core'
+        exclude group: 'io.swagger.core.v3'
     }
 
     // Mockito for unit tests
     testImplementation 'org.mockito:mockito-core:4.5.0'  // Mockito core library for unit testing
     testImplementation 'org.mockito:mockito-junit-jupiter:4.5.0'  // Mockito integration with JUnit 5
 
+    testImplementation "org.assertj:assertj-core:3.12.0"
+    
     // Spring Boot test dependency for testing purposes
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'org.junit.platform:junit-platform-console:1.9.3'
 
     // Integration with gitLab
     implementation 'org.gitlab4j:gitlab4j-api:6.0.0'
     implementation 'org.eclipse.jgit:org.eclipse.jgit:6.10.0.202406032230-r'
+
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+    proguard 'com.guardsquare:proguard-base:7.6.0'
+
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
 }
+
 
 openApiGenerate {
     generatorName = "spring"
@@ -101,6 +131,7 @@ openApiGenerate {
     outputDir = "${buildDir}/generated"
     apiPackage = "pro.axenix_innovation.axenapi.web.api"
     modelPackage = "pro.axenix_innovation.axenapi.web.model"
+    templateDir = "$rootDir/src/main/resources/templates"
     configOptions = [
             useSpringBoot3: "true",
             interfaceOnly: "true",
@@ -114,26 +145,19 @@ openApiGenerate {
 sourceSets {
     main {
         java {
-            srcDirs = ["src/main/java", "build/generated/src/main/java"]
+            srcDirs = ["src/main/java", "build/generated/src/main/java",]
+        }
+        resources {
+            srcDirs = ["src/main/resources", "build/referenceSpec"]
         }
     }
 }
-
 tasks.named("compileJava").configure {
     dependsOn tasks.named("openApiGenerate")
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs += "--enable-preview"
-}
-
-tasks.withType(JavaExec).configureEach {
-    jvmArgs += "--enable-preview"
-}
-
 // Configure test task to use JUnit Platform (JUnit 5)
 test {
-    jvmArgs '--enable-preview'
     useJUnitPlatform()
 }
 
@@ -163,7 +187,12 @@ publishing {
                 username System.getenv("NEXUS_USERNAME") ?: "default_username"
                 password System.getenv("NEXUS_PASSWORD") ?: "default_password"
             }
-            url "https://nexus-common.ru-central1.internal:8443/repository/maven-snapshots/"
+            
+            def baseUrl = "https://nexus-common.ru-central1.internal:8443/repository"
+            def snapshotsRepoUrl = "${baseUrl}/maven-snapshots/"
+            def releasesRepoUrl = "${baseUrl}/maven-releases/"
+
+            url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
             allowInsecureProtocol = true
         }
     }
@@ -171,20 +200,20 @@ publishing {
 
 pitest {
     junit5PluginVersion = '1.2.2'
-    pitestVersion = '1.18.2'
+    pitestVersion = '1.19.6' //not needed when a default PIT version should be used
     targetClasses = ['pro.axenix_innovation.axenapi.*']
     targetTests = ['pro.axenix_innovation.axenapi.*']
     timestampedReports = false
     threads = 8
     outputFormats = ['XML', 'HTML']
     useClasspathFile = true
-    excludedClasses = ['pro.axenix_innovation.axenapi.web.model.*', 'pro.axenix_innovation.axenapi.web.service.EventGraphService#logGraphState']
-    avoidCallsTo = ['pro.axenix_innovation.axenapi.web.service.EventGraphService#logGraphState'
-                    , 'org.slf4j.Logger#error'
-                    , 'org.slf4j.Logger#info'
-                    , 'org.slf4j.Logger#warn'
-                    , 'org.slf4j.Logger#debug'
-                    , 'org.slf4j.Logger#trace'
+    excludedClasses = ['pro.axenix_innovation.axenapi.web.model.*']
+    avoidCallsTo = ['pro.axenix_innovation.axenapi.web.service.EventGraphService#logGraphState',
+                    'pro.axenix_innovation.axenapi.web.util.OpenAPIGenerator#logGraphInfo'
+                    , 'org.slf4j'
+                    , 'java.util.logging'
+                    , 'org.apache.log4j'
+                    , 'org.apache.commons.logging'
     ]
 }
 
@@ -203,3 +232,180 @@ tasks.withType(PublishToMavenRepository).configureEach {
         logger.lifecycle("SSL trust store properties cleared")
     }
 }
+
+tasks.register('createMinimalJre') {
+    group = 'distribution'
+    description = 'Создаёт минимальную JRE через jlink на основе зависимостей JAR'
+
+    def isWindows = System.properties['os.name'].toLowerCase().contains('windows')
+
+    def javaHomeEnv = System.getenv('JAVA_HOME')
+    def javaHome = javaHomeEnv ?: (isWindows ? 'C:/Program Files/Java/jdk-21' : '/usr/lib/jvm/java-21-openjdk')
+
+    def jarFile = file("$buildDir/libs/axenapi-web-${version}.jar")
+    def tempDir = file("$buildDir/tmp/boot-jar")
+    def outputDir = file("$buildDir/jre")
+
+    doLast {
+        if (!jarFile.exists()) {
+            throw new GradleException("JAR файл не найден: $jarFile")
+        }
+
+        delete tempDir
+        delete outputDir
+        tempDir.mkdirs()
+
+        copy {
+            from zipTree(jarFile)
+            into tempDir
+        }
+
+        def libDir = file("$tempDir/BOOT-INF/lib")
+        def forbiddenPatterns = ['xerces', 'xml-apis']
+
+        def forbiddenJars = libDir.listFiles()?.findAll { jar ->
+            forbiddenPatterns.any { pattern -> jar.name.toLowerCase().contains(pattern) }
+        } ?: []
+
+        if (forbiddenJars) {
+            println "[WARN] Найдены запрещённые JAR, они будут удалены: ${forbiddenJars*.name}"
+            forbiddenJars.each { it.delete() }
+        }
+
+        def depsFile = file("$buildDir/jre-modules.txt")
+
+        def jdepsCmd = isWindows ? "${javaHome}/bin/jdeps.exe" : "${javaHome}/bin/jdeps"
+        def jlinkCmd = isWindows ? "${javaHome}/bin/jlink.exe" : "${javaHome}/bin/jlink"
+
+        def classpathSeparator = isWindows ? ';' : ':'
+        def classpath = "${tempDir}/BOOT-INF/lib/*"
+
+        exec {
+            commandLine(
+                    jdepsCmd,
+                    '--ignore-missing-deps',
+                    '--multi-release', '21',
+                    '--print-module-deps',
+                    '--class-path', classpath,
+                    "$tempDir/BOOT-INF/classes"
+            )
+            standardOutput = new FileOutputStream(depsFile)
+        }
+
+        def modules = depsFile.text.trim()
+        println "[INFO] Найдены модули: $modules"
+
+        exec {
+            commandLine(
+                    jlinkCmd,
+                    '--module-path', "${javaHome}/jmods",
+                    '--add-modules', modules,
+                    '--output', outputDir.absolutePath,
+                    '--compress=2',
+                    '--strip-debug',
+                    '--no-man-pages',
+                    '--no-header-files'
+            )
+        }
+
+        println "[INFO] Минимальная JRE собрана в: ${outputDir}"
+    }
+}
+
+tasks.register('testOnMinimalJre', JavaExec) {
+    group = 'verification'
+    description = 'Запускает тесты с помощью минимальной JRE и JUnit ConsoleLauncher'
+
+    dependsOn 'createMinimalJre', 'testClasses'
+
+    def isWindows = System.properties['os.name'].toLowerCase().contains('windows')
+    def javaExec = isWindows ? "${buildDir}/jre/bin/java.exe" : "${buildDir}/jre/bin/java"
+
+    executable = javaExec
+    jvmArgs = ['--enable-preview']
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.test.output.classesDirs
+    mainClass.set('org.junit.platform.console.ConsoleLauncher')
+    args = ['--scan-classpath']
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('testOnMinimalJre')
+}
+def findLatestReleaseBranch() {
+    def stdout = new ByteArrayOutputStream()
+    exec {
+        commandLine "git", "ls-remote", "--heads", "origin"
+        standardOutput = stdout
+    }
+
+    def branches = stdout.toString().readLines()
+            .collect { it.split()[1].replace("refs/heads/", "") }
+            .findAll { it.startsWith("release-") }
+
+    if (branches.isEmpty()) {
+        throw new GradleException("Не найдено ни одной ветки release-* на origin")
+    }
+
+    def releaseVersion = version.replace("-SNAPSHOT", "")
+    def releasePrefix = releaseVersion.split("\\.")[0..1].join(".")
+    def candidates = branches.findAll { it.startsWith("release-${releasePrefix}") }
+
+    if (candidates.isEmpty()) {
+        throw new GradleException("Не найдено ни одной ветки с префиксом release-${releasePrefix} среди: ${branches}")
+    }
+
+    def latest = candidates.max { a, b ->
+        def verA = (a - "release-").replaceAll(/[^0-9.]/, "").split("\\.").collect { it.toInteger() }
+        def verB = (b - "release-").replaceAll(/[^0-9.]/, "").split("\\.").collect { it.toInteger() }
+        for (i in 0..<Math.max(verA.size(), verB.size())) {
+            def cmp = (i < verA.size() ? verA[i] : 0) <=> (i < verB.size() ? verB[i] : 0)
+            if (cmp != 0) return cmp
+        }
+        return 0
+    }
+
+    logger.lifecycle("Найдена релизная ветка: ${latest}")
+    return latest
+}
+
+tasks.register("prepareReferenceSpec") {
+    doLast {
+        def latestBranch = findLatestReleaseBranch()
+
+        def outputDir = layout.buildDirectory.dir("referenceSpec").get().asFile
+        outputDir.mkdirs()
+        def refFile = new File(outputDir, "reference-axenapi-be.yml")
+
+        exec {
+            commandLine "git", "show", "origin/${latestBranch}:src/main/resources/axenapi-be.yml"
+            standardOutput = refFile.newOutputStream()
+        }
+
+        if (!refFile.exists() || refFile.length() == 0) {
+            throw new GradleException("Эталонная спецификация не найдена или пуста: ${refFile.absolutePath}")
+        }
+
+        logger.lifecycle("Эталонная спецификация подготовлена из ветки '${latestBranch}': ${refFile.absolutePath}")
+    }
+}
+
+def openapiDiffTask = tasks.register("openapiDiff", com.x3t.gradle.plugins.openapi.OpenapiDiffPluginTask) {
+    def refFile = layout.buildDirectory.file("referenceSpec/reference-axenapi-be.yml").get().asFile
+    def currentFile = file("src/main/resources/axenapi-be.yml")
+
+    originalFile.set(refFile.absolutePath)
+    newFile.set(currentFile.absolutePath)
+    failOnChange.set(false)
+    failOnIncompatible.set(true)
+    markdownReport.set(true)
+}
+
+openapiDiffTask.configure {
+    dependsOn("prepareReferenceSpec")
+}
+
+tasks.register("triggerOpenApiDiff") {
+    dependsOn("openapiDiff")
+}
+
+System.out.printf("Версия %s:%s", group, version)

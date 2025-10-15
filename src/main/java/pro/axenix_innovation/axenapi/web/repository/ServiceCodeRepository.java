@@ -1,17 +1,30 @@
 package pro.axenix_innovation.axenapi.web.repository;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
 import pro.axenix_innovation.axenapi.web.entity.ServiceCode;
 
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.UUID;
 
-public interface ServiceCodeRepository extends JpaRepository<ServiceCode, String> {
+@Repository
+@RequiredArgsConstructor
+public class ServiceCodeRepository {
+    private final JdbcTemplate jdbcTemplate;
 
-    @Modifying
-    @Query("DELETE FROM ServiceCode s WHERE s.createdAt < :time")
-    void deleteAllCreatedBefore(@Param("time") Instant time);
+    public ServiceCode save(ServiceCode entity) {
+        String newId = UUID.randomUUID().toString();
+        jdbcTemplate.update(
+                "insert into service_code(id, service_code_file) values (?,?)",
+                newId, entity.getServiceCodeFile()
+        );
+        entity.setId(newId);
+        return entity;
+    }
 
+    public void deleteAllCreatedBefore(Instant time) {
+        jdbcTemplate.update("delete from service_code where created_at < ?", Timestamp.from(time));
+    }
 }

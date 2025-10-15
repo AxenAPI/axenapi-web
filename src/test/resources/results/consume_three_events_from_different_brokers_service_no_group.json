@@ -1,72 +1,94 @@
 {
-  "name": "consume_three_events_from_different_brokers_service",
-  "tags": [],
-  "nodes": [
-    {
-      "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "belongsToGraph": ["a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "consume_three_events_from_different_brokers_service",
-      "type": "SERVICE",
-      "brokerType": null
-    },
-    {
-      "id": "b2c3d4e5-f678-9012-3456-7890abcdef01",
-      "belongsToGraph": ["a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicKafka",
-      "type": "TOPIC",
-      "brokerType": "KAFKA"
-    },
-    {
-      "id": "c3d4e5f6-7890-1234-5678-90abcdef0123",
-      "belongsToGraph": ["a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicRabbitMQ",
-      "type": "TOPIC",
-      "brokerType": "RABBITMQ"
-    },
-    {
-      "id": "d4e5f678-9012-3456-7890-abcdef012345",
-      "belongsToGraph": ["a1b2c3d4-e5f6-7890-1234-567890abcdef"],
-      "name": "topicJMS",
-      "type": "TOPIC",
-      "brokerType": "JMS"
-    }
-  ],
-  "links": [
-    {
-      "id": "64abd7c4-893f-456a-b1b5-2bcda4527b77",
-      "toId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "fromId": "b2c3d4e5-f678-9012-3456-7890abcdef01",
-      "eventId": "e5f67890-1234-5678-90ab-cdef01234567"
-    },
-    {
-      "id": "51c6ad9e-9144-4def-99c4-5fbd8029bc14",
-      "toId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "fromId": "c3d4e5f6-7890-1234-5678-90abcdef0123",
-      "eventId": "f6789012-3456-7890-abcd-ef0123456789"
-    },
-    {
-      "id": "1f1ef7df-b0f2-430e-9f18-963bfd163083",
-      "toId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-      "fromId": "d4e5f678-9012-3456-7890-abcdef012345",
-      "eventId": "78901234-5678-90ab-cdef-0123456789ab"
-    }
-  ],
-  "events": [
-    {
-      "id": "e5f67890-1234-5678-90ab-cdef01234567",
-      "name": "EventKafka",
-      "schema": "{\n        \"type\": \"object\",\n        \"x-incoming\": {\n          \"topics\": [\n            \"topicKafka\"\n          ]\n        }\n      }"
-    },
-    {
-      "id": "f6789012-3456-7890-abcd-ef0123456789",
-      "name": "EventRabbitMQ",
-      "schema": "{\n        \"type\": \"object\",\n        \"x-incoming\": {\n          \"topics\": [\n            \"topicRabbitMQ\"\n            ]\n        }\n      }"
-    },
-    {
-      "id": "78901234-5678-90ab-cdef-0123456789ab",
-      "name": "EventJMS",
-      "schema": "{\n        \"type\": \"object\",\n        \"x-incoming\": {\n          \"topics\": [\n            \"topicJMS\"\n            ]\n        }\n      }"
-    }
-  ],
-  "errors": []
+    "name":  "consume_three_events_from_different_brokers_service",
+    "tags":  [
+
+             ],
+    "nodes":  [
+                  {
+                      "id":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "nodeDescription":  "AxenAPI Specification for a service that consume an event from a single Kafka topic",
+                      "belongsToGraph":  [
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "consume_three_events_from_different_brokers_service",
+                      "type":  "SERVICE",
+                      "brokerType":  null
+                  },
+                  {
+                      "id":  "b2c3d4e5-f678-9012-3456-7890abcdef01",
+                      "belongsToGraph":  [
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicKafka",
+                      "type":  "TOPIC",
+                      "brokerType":  "KAFKA"
+                  },
+                  {
+                      "id":  "c3d4e5f6-7890-1234-5678-90abcdef0123",
+                      "belongsToGraph":  [
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicRabbitMQ",
+                      "type":  "TOPIC",
+                      "brokerType":  "RABBITMQ"
+                  },
+                  {
+                      "id":  "d4e5f678-9012-3456-7890-abcdef012345",
+                      "belongsToGraph":  [
+                                             "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+                                         ],
+                      "name":  "topicJMS",
+                      "type":  "TOPIC",
+                      "brokerType":  "JMS"
+                  }
+              ],
+    "links":  [
+                  {
+                      "id":  "64abd7c4-893f-456a-b1b5-2bcda4527b77",
+                      "toId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "fromId":  "b2c3d4e5-f678-9012-3456-7890abcdef01",
+                      "eventId":  "e5f67890-1234-5678-90ab-cdef01234567"
+                  },
+                  {
+                      "id":  "51c6ad9e-9144-4def-99c4-5fbd8029bc14",
+                      "toId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "fromId":  "c3d4e5f6-7890-1234-5678-90abcdef0123",
+                      "eventId":  "f6789012-3456-7890-abcd-ef0123456789"
+                  },
+                  {
+                      "id":  "1f1ef7df-b0f2-430e-9f18-963bfd163083",
+                      "toId":  "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+                      "fromId":  "d4e5f678-9012-3456-7890-abcdef012345",
+                      "eventId":  "78901234-5678-90ab-cdef-0123456789ab"
+                  }
+              ],
+    "events":  [
+                   {
+                       "id":  "e5f67890-1234-5678-90ab-cdef01234567",
+                       "name":  "EventKafka",
+                       "schema":  "{\n        \"type\": \"object\",\n        \"x-incoming\": {\n          \"topics\": [\n            \"topicKafka\"\n          ]\n        }\n      }",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   },
+                   {
+                       "id":  "f6789012-3456-7890-abcd-ef0123456789",
+                       "name":  "EventRabbitMQ",
+                       "schema":  "{\n        \"type\": \"object\",\n        \"x-incoming\": {\n          \"topics\": [\n            \"topicRabbitMQ\"\n            ]\n        }\n      }",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   },
+                   {
+                       "id":  "78901234-5678-90ab-cdef-0123456789ab",
+                       "name":  "EventJMS",
+                       "schema":  "{\n        \"type\": \"object\",\n        \"x-incoming\": {\n          \"topics\": [\n            \"topicJMS\"\n            ]\n        }\n      }",
+                       "usageContext":  [
+                                            "ASYNC_MESSAGING"
+                                        ]
+                   }
+               ],
+    "errors":  [
+
+               ]
 }

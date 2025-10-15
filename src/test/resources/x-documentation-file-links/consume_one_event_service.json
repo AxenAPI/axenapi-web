@@ -1,33 +1,34 @@
 {
-  "openapi": "3.0.1",
-  "info": {
-    "title": "consume_one_event_service",
-    "description": "AxenAPI Specification for consume_one_event_service",
-    "version": "1.0.0"
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "consume_one_event_service",
+    "description" : "AxenAPI Specification for consume_one_event_service",
+    "version" : "1.0.0"
   },
-  "paths": {
-    "/kafka/group1/topic1/Event1": {
-
-      "post": {
-        "responses": {
-          "200": {
-            "description": "Event sent successfully"
+  "paths" : {
+    "/kafka/group1/topic1/Event1" : {
+      "post" : {
+        "responses" : {
+          "200" : {
+            "description" : "Event sent successfully"
           }
         }
       },
-      "x-documentation-file-links": ["topic1-doc.md"]
+      "x-axenapi-uuid" : "460df9b6-3844-4dd3-ac9e-ac54f2dc6519",
+      "x-documentation-file-links" : [ "topic1-doc.md" ]
     }
   },
-  "components": {
-    "schemas": {
-      "Event1": {
-        "type": "object",
-        "x-incoming": {
-          "topics": ["topic1"]
+  "components" : {
+    "schemas" : {
+      "Event1" : {
+        "type" : "object",
+        "x-incoming" : {
+          "topics" : [ "topic1" ]
         },
-        "x-documentation-file-links": ["topic1-doc.md"]
+        "x-documentation-file-links" : [ "topic1-doc.md" ],
+        "x-axenapi-uuid" : "c19d4075-8986-432f-812a-2dd9d453773c"
       }
     }
   },
-  "x-documentation-file-links": ["overview.pdf", "service-doc.md"]
+  "x-documentation-file-links" : [ "overview.pdf", "service-doc.md" ]
 }

@@ -2,9 +2,8 @@ package pro.axenix_innovation.axenapi.web.graph;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
@@ -16,9 +15,8 @@ import java.util.*;
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.FAIL_FIND_NODES_FOR_LINK;
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.FAIL_FIND_NODES_FOR_LINK_G2;
 
-
+@Slf4j
 public record EventGraphFacade(EventGraphDTO eventGraph) {
-    private static final Logger log = LoggerFactory.getLogger(EventGraphFacade.class);
 
 
     public void setName(String title) {
@@ -112,6 +110,11 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                     .documentationFileLinks(node.getDocumentationFileLinks() != null
                             ? new HashSet<>(node.getDocumentationFileLinks())
                             : null)
+                    .httpParameters(node.getHttpParameters())
+                    .httpRequestBody(node.getHttpRequestBody())
+                    .httpResponses(node.getHttpResponses() != null
+                            ? new ArrayList<>(node.getHttpResponses())
+                            : null)
                     .build());
         });
 
@@ -128,23 +131,72 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                 log.debug("Found existing node: {}", existingNode.getName());
                 existingNode.getBelongsToGraph().addAll(n.getBelongsToGraph());
                 existingNode.getTags().addAll(n.getTags());
+
+                // Merge HTTP fields if they exist in the new node but not in existing
+                if (existingNode.getHttpParameters() == null && n.getHttpParameters() != null) {
+                    existingNode.setHttpParameters(n.getHttpParameters());
+                }
+                if (existingNode.getHttpRequestBody() == null && n.getHttpRequestBody() != null) {
+                    existingNode.setHttpRequestBody(n.getHttpRequestBody());
+                }
+                if ((existingNode.getHttpResponses() == null || existingNode.getHttpResponses().isEmpty())
+                        && n.getHttpResponses() != null && !n.getHttpResponses().isEmpty()) {
+                    existingNode.setHttpResponses(new ArrayList<>(n.getHttpResponses()));
+                }
             } else {
-                log.debug("No existing node found, adding new node: {}", n.getName());
-                merged.addNodesItem(NodeDTO.builder()
-                        .id(n.getId())
-                        .name(n.getName())
-                        .brokerType(n.getBrokerType())
-                        .type(n.getType())
-                        .belongsToGraph(new ArrayList<>(n.getBelongsToGraph()))
-                        .tags(new HashSet<>(n.getTags()))
-                        .methodType(n.getMethodType())
-                        .requestBody(n.getRequestBody())
-                        .nodeUrl(n.getNodeUrl())
-                        .nodeDescription(n.getNodeDescription())
-                        .documentationFileLinks(n.getDocumentationFileLinks() != null
-                                ? new HashSet<>(n.getDocumentationFileLinks())
-                                : null)
-                        .build());
+                // Special merge rule: if incoming node has brokerType UNDEFINED and there is
+                // an existing node with the same name/type and null brokerType, upgrade it.
+                NodeDTO nullBrokerNode = null;
+                if (n.getBrokerType() == NodeDTO.BrokerTypeEnum.UNDEFINED) {
+                    nullBrokerNode = merged.getNodes().stream()
+                            .filter(node -> node.getType() == n.getType()
+                                    && node.getName().equals(n.getName())
+                                    && node.getBrokerType() == null)
+                            .findFirst()
+                            .orElse(null);
+                }
+                if (nullBrokerNode != null) {
+                    log.debug("Upgrading existing null-broker topic '{}' to UNDEFINED", nullBrokerNode.getName());
+                    nullBrokerNode.setBrokerType(NodeDTO.BrokerTypeEnum.UNDEFINED);
+                    nullBrokerNode.getBelongsToGraph().addAll(n.getBelongsToGraph());
+                    if (nullBrokerNode.getTags() == null) {
+                        nullBrokerNode.setTags(new HashSet<>());
+                    }
+                    nullBrokerNode.getTags().addAll(n.getTags());
+                    // Merge HTTP fields if needed
+                    if (nullBrokerNode.getHttpParameters() == null && n.getHttpParameters() != null) {
+                        nullBrokerNode.setHttpParameters(n.getHttpParameters());
+                    }
+                    if (nullBrokerNode.getHttpRequestBody() == null && n.getHttpRequestBody() != null) {
+                        nullBrokerNode.setHttpRequestBody(n.getHttpRequestBody());
+                    }
+                    if ((nullBrokerNode.getHttpResponses() == null || nullBrokerNode.getHttpResponses().isEmpty())
+                            && n.getHttpResponses() != null && !n.getHttpResponses().isEmpty()) {
+                        nullBrokerNode.setHttpResponses(new ArrayList<>(n.getHttpResponses()));
+                    }
+                } else {
+                    log.debug("No existing node found, adding new node: {}", n.getName());
+                    merged.addNodesItem(NodeDTO.builder()
+                            .id(n.getId())
+                            .name(n.getName())
+                            .brokerType(n.getBrokerType())
+                            .type(n.getType())
+                            .belongsToGraph(new ArrayList<>(n.getBelongsToGraph()))
+                            .tags(new HashSet<>(n.getTags()))
+                            .methodType(n.getMethodType())
+                            .requestBody(n.getRequestBody())
+                            .nodeUrl(n.getNodeUrl())
+                            .nodeDescription(n.getNodeDescription())
+                            .documentationFileLinks(n.getDocumentationFileLinks() != null
+                                    ? new HashSet<>(n.getDocumentationFileLinks())
+                                    : null)
+                            .httpParameters(n.getHttpParameters())
+                            .httpRequestBody(n.getHttpRequestBody())
+                            .httpResponses(n.getHttpResponses() != null
+                                    ? new ArrayList<>(n.getHttpResponses())
+                                    : null)
+                            .build());
+                }
             }
         });
 
@@ -157,12 +209,27 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
             if (eventDTOMerged != null) {
                 log.debug("Event with name {} already exists in merged graph.", event.getName());
                 eventDTOMerged.getTags().addAll(event.getTags());
+                // Обновляем описание, если оно отсутствует в существующем событии
+                if (eventDTOMerged.getEventDescription() == null && event.getEventDescription() != null) {
+                    eventDTOMerged.setEventDescription(event.getEventDescription());
+                }
+                // Обновляем тип события, если он отсутствует
+                if (eventDTOMerged.getEventType() == null && event.getEventType() != null) {
+                    eventDTOMerged.setEventType(event.getEventType());
+                }
+                // Обновляем контекст использования
+                if (eventDTOMerged.getUsageContext() == null && event.getUsageContext() != null) {
+                    eventDTOMerged.setUsageContext(new HashSet<>(event.getUsageContext()));
+                }
                 log.debug("Merged event tags: {}", eventDTOMerged.getTags());
             } else {
                 merged.addEventsItem(EventDTO.builder()
                         .id(event.getId())
                         .name(event.getName())
                         .schema(event.getSchema())
+                        .eventDescription(event.getEventDescription())
+                        .eventType(event.getEventType())
+                        .usageContext(event.getUsageContext() != null ? new HashSet<>(event.getUsageContext()) : null)
                         .tags(new HashSet<>(event.getTags()))
                         .build());
             }
@@ -174,12 +241,27 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
             if (eventDTOMerged != null) {
                 log.debug("Event with name {} already exists in merged graph.", event.getName());
                 eventDTOMerged.getTags().addAll(event.getTags());
+                // Обновляем описание, если оно отсутствует в существующем событии
+                if (eventDTOMerged.getEventDescription() == null && event.getEventDescription() != null) {
+                    eventDTOMerged.setEventDescription(event.getEventDescription());
+                }
+                // Обновляем тип события, если он отсутствует
+                if (eventDTOMerged.getEventType() == null && event.getEventType() != null) {
+                    eventDTOMerged.setEventType(event.getEventType());
+                }
+                // Обновляем контекст использования
+                if (eventDTOMerged.getUsageContext() == null && event.getUsageContext() != null) {
+                    eventDTOMerged.setUsageContext(new HashSet<>(event.getUsageContext()));
+                }
                 log.debug("Merged event tags: {}", eventDTOMerged.getTags());
             } else {
                 merged.addEventsItem(EventDTO.builder()
                         .id(event.getId())
                         .name(event.getName())
                         .schema(event.getSchema())
+                        .eventDescription(event.getEventDescription())
+                        .eventType(event.getEventType())
+                        .usageContext(event.getUsageContext() != null ? new HashSet<>(event.getUsageContext()) : null)
                         .tags(new HashSet<>(event.getTags()))
                         .build());
             }
@@ -214,7 +296,7 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
             // Get nodes from g2
             NodeDTO fromG2 = g2.getNodes().stream().filter(node -> node.getId().equals(l.getFromId())).findFirst().orElse(null);
             NodeDTO toG2 = g2.getNodes().stream().filter(node -> node.getId().equals(l.getToId())).findFirst().orElse(null);
-            
+
             // Handle case where eventId might be null (for undefined_event)
             EventDTO eventG2 = null;
             if (l.getEventId() != null) {
@@ -225,7 +307,7 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                 // Find merged nodes based on name, type, and brokerType
                 NodeDTO mergedFrom = mergedFacade.getNode(fromG2.getName(), fromG2.getType(), fromG2.getBrokerType());
                 NodeDTO mergedTo = mergedFacade.getNode(toG2.getName(), toG2.getType(), toG2.getBrokerType());
-                
+
                 // Handle event merging - can be null for undefined_event
                 EventDTO eventMerged = null;
                 if (eventG2 != null) {
@@ -315,5 +397,9 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                 return;
             }
         }
+    }
+
+    public EventDTO[] getEvents() {
+        return eventGraph.getEvents().toArray(new EventDTO[0]);
     }
 }

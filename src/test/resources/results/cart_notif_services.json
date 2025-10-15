@@ -1,118 +1,160 @@
 {
-  "name": "371529b4-7c88-4d2c-9504-d65ba97e6659&Notification-Service&Cart-Service",
+  "name": "Cart-Service",
   "nodes": [
     {
       "id": "e6ded6bc-5093-4d73-b652-ad920a3ab303",
-      "nodeDescription": null,
-      "nodeUrl": null,
-      "belongsToGraph": [
-        "e6ded6bc-5093-4d73-b652-ad920a3ab303"
-      ],
+      "belongsToGraph": ["e6ded6bc-5093-4d73-b652-ad920a3ab303"],
       "name": "Notification-Service",
-      "type": "SERVICE",
-      "brokerType": null,
-      "requestBody": null,
-      "responseBody": null,
-      "methodType": null,
-      "tags": [],
-      "documentationFileLinks": []
+      "type": "SERVICE"
     },
     {
       "id": "fef63cf6-bd0a-41c9-b6fc-2e4a9ee463cc",
-      "nodeDescription": null,
-      "nodeUrl": null,
-      "belongsToGraph": [
-        "e6ded6bc-5093-4d73-b652-ad920a3ab303",
-        "d79e2626-45de-4eab-924e-ba91c89fedd2"
-      ],
+      "belongsToGraph": ["e6ded6bc-5093-4d73-b652-ad920a3ab303", "d79e2626-45de-4eab-924e-ba91c89fedd2"],
       "name": "Cart-Topic",
       "type": "TOPIC",
-      "brokerType": "KAFKA",
-      "requestBody": null,
-      "responseBody": null,
-      "methodType": null,
-      "tags": [],
-      "documentationFileLinks": []
+      "brokerType": "KAFKA"
     },
     {
       "id": "0042b810-060d-47b0-a81e-12c831c982ba",
-      "nodeDescription": null,
-      "nodeUrl": null,
-      "belongsToGraph": [
-        "e6ded6bc-5093-4d73-b652-ad920a3ab303"
-      ],
+      "belongsToGraph": ["e6ded6bc-5093-4d73-b652-ad920a3ab303"],
       "name": "Notification-Topic",
       "type": "TOPIC",
-      "brokerType": "KAFKA",
-      "requestBody": null,
-      "responseBody": null,
-      "methodType": null,
-      "tags": [],
-      "documentationFileLinks": []
+      "brokerType": "KAFKA"
     },
     {
       "id": "d79e2626-45de-4eab-924e-ba91c89fedd2",
-      "nodeDescription": null,
-      "nodeUrl": null,
-      "belongsToGraph": [
-        "d79e2626-45de-4eab-924e-ba91c89fedd2"
-      ],
+      "nodeDescription": "AxenAPI Specification for Cart-Service",
+      "belongsToGraph": ["d79e2626-45de-4eab-924e-ba91c89fedd2"],
       "name": "Cart-Service",
       "type": "SERVICE",
-      "brokerType": null,
-      "requestBody": null,
-      "responseBody": null,
-      "methodType": null,
-      "tags": [
-        "HTTP"
-      ],
-      "documentationFileLinks": []
+      "tags": ["HTTP"]
     },
     {
-      "id": "93144439-c49b-456b-933d-10bb444ec5ca",
-      "nodeDescription": null,
+      "id": "afe628d6-6fe8-46bb-89ba-67fcde8c5d9a",
       "nodeUrl": "/api/cart",
-      "belongsToGraph": [
-        "d79e2626-45de-4eab-924e-ba91c89fedd2"
-      ],
-      "name": "/api/cart",
+      "belongsToGraph": ["d79e2626-45de-4eab-924e-ba91c89fedd2"],
+      "name": "GET /api/cart",
       "type": "HTTP",
-      "brokerType": null,
-      "requestBody": null,
-      "responseBody": null,
       "methodType": "GET",
-      "tags": [
-        "HTTP"
-      ],
-      "documentationFileLinks": []
+      "tags": ["HTTP"],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "eventId",
+            "description": "ID of the event to retrieve",
+            "required": true,
+            "type": "string",
+            "schema": "{\n  \"type\" : \"string\"\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Event retrieved successfully",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "f20228d8-c1be-4dfd-9a0b-411fb0a93be2"
+              },
+              "eventId": "f20228d8-c1be-4dfd-9a0b-411fb0a93be2"
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Event not found",
+          "headers": [],
+          "content": []
+        }
+      ]
+    },
+    {
+      "id": "2cffcef1-fa24-4066-966f-c996d3b19f7b",
+      "nodeUrl": "/api/cart",
+      "belongsToGraph": ["d79e2626-45de-4eab-924e-ba91c89fedd2"],
+      "name": "PATCH /api/cart",
+      "type": "HTTP",
+      "methodType": "PATCH",
+      "tags": ["HTTP"],
+      "documentationFileLinks": [],
+      "httpParameters": {
+        "pathParameters": [
+          {
+            "name": "eventId",
+            "description": "ID of the event to retrieve",
+            "required": true,
+            "type": "string",
+            "schema": "{\n  \"type\" : \"string\"\n}",
+            "example": null
+          }
+        ],
+        "queryParameters": [],
+        "headerParameters": []
+      },
+      "httpResponses": [
+        {
+          "statusCode": "200",
+          "description": "Event retrieved successfully",
+          "headers": [],
+          "content": [
+            {
+              "mediaType": "application/json",
+              "example": null,
+              "examples": [],
+              "body": {
+                "type": "application/json",
+                "eventId": "f20228d8-c1be-4dfd-9a0b-411fb0a93be2"
+              },
+              "eventId": "f20228d8-c1be-4dfd-9a0b-411fb0a93be2"
+            }
+          ]
+        },
+        {
+          "statusCode": "404",
+          "description": "Event not found",
+          "headers": [],
+          "content": []
+        }
+      ]
     }
   ],
   "events": [
     {
       "id": "e1484314-1624-4272-971c-12fd2cd28d69",
-      "schema": "{\n  \"type\" : \"object\",\n  \"properties\" : {\n    \"productId\" : {\n      \"type\" : \"string\"\n    },\n    \"quantity\" : {\n      \"type\" : \"integer\"\n    }\n  },\n  \"x-incoming\" : {\n    \"topics\" : [ \"Cart-Topic\" ]\n  }\n}",
+      "schema": "{ \"type\": \"object\", \"properties\": { \"productId\": { \"type\": \"string\" }, \"quantity\": { \"type\": \"integer\" } }, \"x-incoming\": { \"topics\": [\"Cart-Topic\"] } }",
       "name": "CartItemAdded",
       "tags": [],
       "eventType": null,
-      "eventDescription": null
+      "eventDescription": null,
+      "usageContext": ["ASYNC_MESSAGING"]
     },
     {
       "id": "dbc7e313-bdf4-45b0-8ec2-dc7320d1cf3a",
-      "schema": "{\n  \"type\" : \"object\",\n  \"properties\" : {\n    \"userId\" : {\n      \"type\" : \"string\"\n    },\n    \"message\" : {\n      \"type\" : \"string\"\n    }\n  },\n  \"x-outgoing\" : {\n    \"topics\" : [ \"KAFKA/Notification-Topic\" ]\n  }\n}",
+      "schema": "{ \"type\": \"object\", \"properties\": { \"userId\": { \"type\": \"string\" }, \"message\": { \"type\": \"string\" } }, \"x-outgoing\": { \"topics\": [\"Notification-Topic\"] } }",
       "name": "NotificationSent",
       "tags": [],
       "eventType": null,
-      "eventDescription": null
+      "eventDescription": null,
+      "usageContext": ["ASYNC_MESSAGING"]
     },
     {
-      "id": "8c1baeae-41f9-4af6-8e3a-47dcfd8590c1",
-      "schema": "{\"type\":\"object\",\"properties\":{\"userId\":{\"type\":\"string\"}},\"x-http-name\":\"/api/cart\"}",
+      "id": "f20228d8-c1be-4dfd-9a0b-411fb0a93be2",
+      "schema": "{\r\n  \"type\" : \"object\",\r\n  \"properties\" : {\r\n    \"userId\" : {\r\n      \"type\" : \"string\"\r\n    }\r\n  }\r\n}",
       "name": "CartRequested",
-      "tags": [
-        "HTTP"
-      ],
+      "tags": ["HTTP"],
       "eventType": null,
-      "eventDescription": null
+      "eventDescription": null,
+      "usageContext": ["HTTP"]
     }
   ],
   "links": [
@@ -133,17 +175,23 @@
       "tags": []
     },
     {
-      "id": "d19b9b99-f644-47ce-836d-8b4e73cd8b9f",
-      "fromId": "93144439-c49b-456b-933d-10bb444ec5ca",
+      "id": "8a53d2da-288c-4dee-8b1b-c8297d2de415",
+      "fromId": "afe628d6-6fe8-46bb-89ba-67fcde8c5d9a",
       "toId": "d79e2626-45de-4eab-924e-ba91c89fedd2",
       "group": null,
-      "eventId": "8c1baeae-41f9-4af6-8e3a-47dcfd8590c1",
-      "tags": [
-        "HTTP"
-      ]
+      "eventId": null,
+      "tags": []
     },
     {
-      "id": "8dca855f-3ee2-4af8-9e7a-dc5dac7e9f1c",
+      "id": "da6fa554-587a-451a-83f1-6b35d2fbf9ae",
+      "fromId": "2cffcef1-fa24-4066-966f-c996d3b19f7b",
+      "toId": "d79e2626-45de-4eab-924e-ba91c89fedd2",
+      "group": null,
+      "eventId": null,
+      "tags": []
+    },
+    {
+      "id": "d458a050-ba17-43b5-8958-450b8e433e5f",
       "fromId": "d79e2626-45de-4eab-924e-ba91c89fedd2",
       "toId": "fef63cf6-bd0a-41c9-b6fc-2e4a9ee463cc",
       "group": null,
@@ -152,7 +200,5 @@
     }
   ],
   "errors": [],
-  "tags": [
-    "HTTP"
-  ]
+  "tags": ["HTTP"]
 }

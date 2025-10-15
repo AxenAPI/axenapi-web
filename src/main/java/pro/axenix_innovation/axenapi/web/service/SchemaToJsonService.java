@@ -4,19 +4,21 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.*;
 import com.mifmif.common.regex.Generex;
+import lombok.extern.slf4j.Slf4j;
 import net.datafaker.Faker;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import pro.axenix_innovation.axenapi.web.exception.BadRequestException;
 
 import java.util.*;
 
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ERROR_PROCESSING_JSON_SCHEMA;
+
+@Slf4j
 @Service
 public class SchemaToJsonService {
 
     private static final ObjectMapper objectMapper = new ObjectMapper();
     private static final Faker faker = new Faker();
-    private static final Logger logger = LoggerFactory.getLogger(SchemaToJsonService.class);
     private static final Random random = new Random();
 
     private static final List<String> NODE_TYPES = Arrays.asList("SERVICE", "TOPIC", "HTTP");
@@ -25,26 +27,30 @@ public class SchemaToJsonService {
     private static final List<String> EVENT_TYPES = Arrays.asList("INCOMING", "OUTGOING", "INTERNAL");
 
     public static String generateJsonFromSchema(JsonNode schemaNode) {
-        if (schemaNode == null) {
-            throw new IllegalArgumentException("Схема не может быть null");
+        try {
+            if (schemaNode == null) {
+                throw new IllegalArgumentException("Схема не может быть null");
+            }
+            if (!schemaNode.has("properties")) {
+                log.warn("Схема не содержит 'properties'. Генерация дефолтного объекта.");
+                return generateGenericObject(schemaNode, null).toString();
+            }
+
+            JsonNode propertiesNode = schemaNode.get("properties");
+
+            boolean isGraph = propertiesNode.has("nodes") && propertiesNode.has("links") && propertiesNode.has("events");
+
+            if (isGraph) {
+
+                return generateGraphJson(schemaNode, propertiesNode, null);
+            } else {
+                log.info("Не графовая схема. Генерация дефолтного объекта.");
+                return generateGenericObject(schemaNode, null).toString();
+            }
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException(RESP_ERROR_PROCESSING_JSON_SCHEMA);
         }
 
-        if (!schemaNode.has("properties")) {
-            logger.warn("Схема не содержит 'properties'. Генерация дефолтного объекта.");
-            return generateGenericObject(schemaNode, null).toString();
-        }
-
-        JsonNode propertiesNode = schemaNode.get("properties");
-
-        boolean isGraph = propertiesNode.has("nodes") && propertiesNode.has("links") && propertiesNode.has("events");
-
-        if (isGraph) {
-
-            return generateGraphJson(schemaNode, propertiesNode, null);
-        } else {
-            logger.info("Не графовая схема. Генерация дефолтного объекта.");
-            return generateGenericObject(schemaNode, null).toString();
-        }
     }
 
     private static String generateGraphJson(JsonNode schemaNode, JsonNode propertiesNode, String contentType) {
@@ -72,7 +78,7 @@ public class SchemaToJsonService {
                 case "nodes": {
                     JsonNode itemsNode = fieldSchema != null ? fieldSchema.get("items") : null;
                     if (itemsNode == null || !itemsNode.has("properties")) {
-                        logger.warn("Schema for 'nodes' is invalid or missing 'items'. Skipping node generation.");
+                        log.warn("Schema for 'nodes' is invalid or missing 'items'. Skipping node generation.");
                         jsonNode.set("nodes", nodesArray);
                         break;
                     }
@@ -90,7 +96,7 @@ public class SchemaToJsonService {
                 case "events": {
                     JsonNode itemsNode = fieldSchema != null ? fieldSchema.get("items") : null;
                     if (itemsNode == null || !itemsNode.has("properties")) {
-                        logger.warn("Schema for 'events' is invalid or missing 'items'. Skipping event generation.");
+                        log.warn("Schema for 'events' is invalid or missing 'items'. Skipping event generation.");
                         jsonNode.set("events", eventsArray);
                         break;
                     }
@@ -108,7 +114,7 @@ public class SchemaToJsonService {
                 case "links": {
                     JsonNode itemsNode = fieldSchema != null ? fieldSchema.get("items") : null;
                     if (itemsNode == null || !itemsNode.has("properties")) {
-                        logger.warn("Schema for 'links' is invalid or missing 'items'. Skipping link generation.");
+                        log.warn("Schema for 'links' is invalid or missing 'items'. Skipping link generation.");
                         jsonNode.set("links", linksArray);
                         break;
                     }
@@ -130,14 +136,14 @@ public class SchemaToJsonService {
                             jsonNode.set(fieldName, fieldValue);
                         }
                     } else {
-                        logger.warn("Field schema for '{}' is null. Skipping.", fieldName);
+                        log.warn("Field schema for '{}' is null. Skipping.", fieldName);
                     }
                     break;
             }
         }
 
         String generatedJson = jsonNode.toString();
-        logger.info("Generated Graph JSON: {}", generatedJson);
+        log.info("Generated Graph JSON: {}", generatedJson);
         return generatedJson;
     }
 
@@ -280,7 +286,7 @@ public class SchemaToJsonService {
             tags.add(faker.lorem().word());
             return tags;
         } catch (Exception e) {
-            logger.warn("Failed to generate tags", e);
+            log.warn("Failed to generate tags", e);
             return null;
         }
     }

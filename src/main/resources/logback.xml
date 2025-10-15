@@ -1,24 +1,47 @@
 <configuration>
+    <variable name="LOGS_FORMAT" value="%d{yyyy-MM-dd HH:mm:ss} - %-5level %logger{36} - %msg%n"/>
+    <variable name="AXENAPI_LOGS_LEVEL" value="${AXENAPI_LOGS_LEVEL:-info}"/>
+    <variable name="AXENAPI_LOGS_FILE_MAX_HISTORY" value="${AXENAPI_LOGS_FILE_MAX_HISTORY:-15}"/>
+    <variable name="AXENAPI_LOGS_FILE_MAX_SIZE" value="${AXENAPI_LOGS_FILE_MAX_SIZE:-10MB}"/>
+    <variable name="AXENAPI_LOGS_FILE_ENABLED" value="${AXENAPI_LOGS_FILE_ENABLED:-true}"/>
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss} - %-5level %logger{36} - %msg%n</pattern>
+            <pattern>${LOGS_FORMAT}</pattern>
         </encoder>
     </appender>
 
-    <appender name="FILE" class="ch.qos.logback.core.FileAppender">
-        <file>logs/application.log</file>
-        <encoder>
-            <pattern>%d{yyyy-MM-dd HH:mm:ss} - %-5level %logger{36} - %msg%n</pattern>
-        </encoder>
-    </appender>
+    <if condition='"true".equals(property("AXENAPI_LOGS_FILE_ENABLED"))' >
+        <then>
+            <!-- Запись в файл с ротацией -->
+            <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>logs/app.log</file>
+                <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                    <!-- Имя архива с ротацией по дате и размеру -->
+                    <fileNamePattern>logs/app.%d{yyyy-MM-dd}.%i</fileNamePattern>
+                    <!-- Максимальный размер файла перед ротацией -->
+                    <maxFileSize>${AXENAPI_LOGS_FILE_MAX_SIZE}</maxFileSize>
+                    <!-- Хранение архивов до 30 дней -->
+                    <maxHistory>${AXENAPI_LOGS_FILE_MAX_HISTORY}</maxHistory>
+                </rollingPolicy>
+                <encoder>
+                    <pattern>${LOGS_FORMAT}</pattern>
+                </encoder>
+            </appender>
+        </then>
+    </if>
 
     <!-- Changed root level from "off" to "debug" to capture all debug logs -->
-    <root level="debug">
+    <root level="${AXENAPI_LOGS_LEVEL}">
         <!-- If you want logs in console too, keep this line -->
         <appender-ref ref="CONSOLE"/>
-        <!-- This ensures all logs are written to the file -->
-        <appender-ref ref="FILE"/>
+
+        <if condition='"true".equals(property("AXENAPI_LOGS_FILE_ENABLED"))' >
+            <then>
+                <!-- This ensures all logs are written to the file -->
+                <appender-ref ref="FILE"/>
+            </then>
+        </if>
     </root>
 
 </configuration>

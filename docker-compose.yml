@@ -7,7 +7,7 @@ services:
       dockerfile: Dockerfile
     container_name: java-application
     ports:
-      - "8080:8080"
+      - "8080:50001"
     restart: unless-stopped
     environment:
       - SPRING_PROFILES_ACTIVE=dev

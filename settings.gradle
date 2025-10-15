@@ -9,5 +9,21 @@ pluginManagement {
     }
 }
 
+buildscript {
+    repositories {
+        maven {
+            name "git verse"
+            url "https://mvn-mirror.gitverse.ru"
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'io.alcide:gradle-semantic-build-versioning:4.2.2'
+    }
+}
+
+apply plugin: 'io.alcide.gradle-semantic-build-versioning'
+
 rootProject.name = 'axenapi-web'
 
