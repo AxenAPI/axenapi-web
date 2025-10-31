@@ -8,7 +8,10 @@ import org.springframework.context.MessageSource;
 import pro.axenix_innovation.axenapi.web.exception.eventGraph.OpenAPISpecParseException;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.*;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -22,15 +25,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class SolidOpenAPITranslatorTest {
 
+    private MessageHelper messageHelper;
+
     @BeforeEach
     void setUp() {
-        MessageSource messageSource = Mockito.mock(MessageSource.class);
-        Mockito.when(messageSource.getMessage(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenReturn("stub message");
-        MessageHelper.setStaticMessageSource(messageSource);
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(anyString(), any())).thenReturn("stub message");
+        when(messageHelper.getMessage(any(AppCodeMessageKey.class), any())).thenReturn("stub message");
     }
 
     @Test
@@ -48,7 +56,7 @@ paths:
         '200':
           description: OK
 """;
-        EventGraphFacade graph = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade graph = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(graph);
         assertEquals(2, graph.getNodes().size());
         assertEquals(1, graph.getLinks().size());
@@ -64,7 +72,7 @@ paths:
         );
 
         // when
-        var graphFacade = SolidOpenAPITranslator.parseOPenAPI(jsonSpec);
+        var graphFacade = SolidOpenAPITranslator.parseOPenAPI(jsonSpec, messageHelper);
 
         var requestId = Arrays.stream(graphFacade.getEvents())
                 .filter(e -> e.getName().equals("Request"))

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Schema;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
@@ -16,15 +17,16 @@ import java.util.*;
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_NO_OPEN_API_SPEC_FOUND_SKIP_INC;
 
 @Slf4j
+@Component
 public class TopicToServiceLinkProcessor {
 
     @SuppressWarnings("unchecked")
-    public void process(Map<String, OpenAPI> openApiMap, LinkDTO link, NodeDTO toNode, NodeDTO fromNode, EventDTO event)
+    public void process(Map<String, OpenAPI> openApiMap, LinkDTO link, NodeDTO toNode, NodeDTO fromNode, EventDTO event, MessageHelper messageHelper)
             throws JsonProcessingException {
 
         OpenAPI openAPI = openApiMap.get(toNode.getName());
         if (openAPI == null) {
-            log.warn(MessageHelper.getStaticMessage(WARN_NO_OPEN_API_SPEC_FOUND_SKIP_INC, toNode.getName()));
+            log.warn(messageHelper.getMessage(WARN_NO_OPEN_API_SPEC_FOUND_SKIP_INC, toNode.getName()));
             return;
         }
         OpenApiHelper.ensureComponents(openAPI);
@@ -39,7 +41,7 @@ public class TopicToServiceLinkProcessor {
                 .orElse("undefined");
 
         String path = generatePath(broker, fromNode, event, link);
-        log.info(MessageHelper.getStaticMessage("axenapi.info.add.post.path.service", path, toNode.getName()));
+        log.info(messageHelper.getMessage("axenapi.info.add.post.path.service", path, toNode.getName()));
 
         Set<String> tags = new LinkedHashSet<>();
         if (!link.getTags().isEmpty()) tags.addAll(link.getTags());

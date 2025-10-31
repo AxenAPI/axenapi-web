@@ -163,13 +163,13 @@ public class CodeServiceImpl implements CodeService {
     }
 
 
-    private static void prepareCodeDirectory(String directoryPath) {
+    private void prepareCodeDirectory(String directoryPath) {
         Path path = Path.of(directoryPath);
 
         try {
             if (!Files.exists(path)) {
                 Files.createDirectories(path);
-                log.info(MessageHelper.getStaticMessage("axenapi.info.dir.created.success", directoryPath));
+                log.info(messageHelper.getMessage("axenapi.info.dir.created.success", directoryPath));
             }
 
             try (Stream<Path> walk = Files.walk(path)) {
@@ -180,18 +180,18 @@ public class CodeServiceImpl implements CodeService {
                                 Files.deleteIfExists(p);
                                 log.debug("Deleted file or directory: {}", p);
                             } catch (IOException e) {
-                                log.warn(MessageHelper.getStaticMessage(WARN_COUL_NOT_DELETE_FILE, p), e);
+                                log.warn(messageHelper.getMessage(WARN_COUL_NOT_DELETE_FILE, p), e);
                             }
                         });
             }
         } catch (IOException e) {
-            log.error(MessageHelper.getStaticMessage(FAIL_TO_PREPARE_DIR, directoryPath), e);
+            log.error(messageHelper.getMessage(FAIL_TO_PREPARE_DIR, directoryPath), e);
             throw new RuntimeException("Failed to prepare export directory", e);
         }
     }
 
 
-    private static void cleanExportDir(String directoryPath) {
+    private void cleanExportDir(String directoryPath) {
         Path path = Paths.get(directoryPath);
         if (Files.exists(path)) {
             try (Stream<Path> walk = Files.walk(path)) {
@@ -200,7 +200,7 @@ public class CodeServiceImpl implements CodeService {
                             try {
                                 Files.delete(p);
                             } catch (IOException e) {
-                                log.info(MessageHelper.getStaticMessage(ERROR_DELETING_PATH, p, e.getMessage()));
+                                log.info(messageHelper.getMessage(ERROR_DELETING_PATH, p, e.getMessage()));
                             }
                         });
             } catch (IOException e) {

@@ -3,7 +3,6 @@ package pro.axenix_innovation.axenapi.web.api;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.assertj.core.api.AssertionsForClassTypes;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -15,7 +14,7 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.MessageSource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
-import org.springframework.http.*;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -30,31 +29,36 @@ import pro.axenix_innovation.axenapi.web.exception.PageConflictException;
 import pro.axenix_innovation.axenapi.web.exception.PageNotFoundException;
 import pro.axenix_innovation.axenapi.web.model.*;
 import pro.axenix_innovation.axenapi.web.repository.SpecificationRepository;
-import pro.axenix_innovation.axenapi.web.service.AllServicePdf;
-import pro.axenix_innovation.axenapi.web.service.DocumentationService;
+import pro.axenix_innovation.axenapi.web.service.LocalDocumentationProvider;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 import pro.axenix_innovation.axenapi.web.service.docs.AllServicePdfGenerationService;
-import pro.axenix_innovation.axenapi.web.service.docs.MarkdownSpecService;
 import pro.axenix_innovation.axenapi.web.validate.EventGraphDTOValidator;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
 import java.sql.Clob;
 import java.util.*;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
-import static com.jayway.jsonpath.internal.path.PathCompiler.fail;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
 
 @Slf4j
@@ -81,17 +85,17 @@ public class AxenAPIControllerDocumentationTest {
     private SpecificationRepository specificationRepository;
 
     @MockitoBean
-    private DocumentationService documentationService;
+    private LocalDocumentationProvider localDocumentationProvider;
 
-    private static final Path MD_FILE = Path.of("build/generated/MD/test-doc.md");
-    private static final Path PDF_FILE = Path.of("build/generated/MD/pdf/test-doc.pdf");
-    private static final Path DOCX_FILE = Path.of("build/generated/MD/docx/test-doc.docx");
+    private static final Path MD_FILE = Path.of("build/test-results/MD/test-doc.md");
+    private static final Path PDF_FILE = Path.of("build/test-results/MD/pdf/test-doc.pdf");
+    private static final Path DOCX_FILE = Path.of("build/test-results/MD/docx/test-doc.docx");
 
     @Test
     public void testGetServiceSpecificationWithUndefinedBroker() throws Exception {
         // Create EventGraphDTO with UNDEFINED broker type
         EventGraphDTO eventGraph = createEventGraphWithUndefinedBroker();
-        
+
         // Find the service node ID
         UUID serviceNodeId = findServiceNodeId(eventGraph, "Undefined Broker Service");
         assertNotNull(serviceNodeId, "Could not find service node in the event graph");
@@ -114,26 +118,26 @@ public class AxenAPIControllerDocumentationTest {
         // Parse the response
         String responseContent = result.getResponse().getContentAsString();
         JsonNode responseJson = objectMapper.readTree(responseContent);
-        
+
         // Extract the specification string
         String specification = responseJson.get("specification").asText();
         assertNotNull(specification, "Specification should not be null");
         assertFalse(specification.isEmpty(), "Specification should not be empty");
-        
+
         // Parse the specification as JSON to verify it contains the expected path
         JsonNode specJson = objectMapper.readTree(specification);
-        
+
         // Verify the specification contains the undefined_broker path
         JsonNode paths = specJson.get("paths");
         assertNotNull(paths, "Paths should be present in specification");
-        
+
         JsonNode undefinedBrokerPath = paths.get("/undefined_broker/topic1/Event1");
         assertNotNull(undefinedBrokerPath, "Should contain path /undefined_broker/topic1/Event1");
-        
+
         // Verify it has a POST method
         JsonNode postMethod = undefinedBrokerPath.get("post");
         assertNotNull(postMethod, "Path should have POST method");
-        
+
         System.out.println("Generated specification contains the expected undefined_broker path");
     }
 
@@ -198,56 +202,56 @@ public class AxenAPIControllerDocumentationTest {
         // Parse the response
         String responseContent = result.getResponse().getContentAsString();
         System.out.println("Response: " + responseContent);
-        
+
         JsonNode responseJson = objectMapper.readTree(responseContent);
-        
+
         // Extract the specification string
         String specification = responseJson.get("specification").asText();
         assertNotNull(specification, "Specification should not be null");
         assertFalse(specification.isEmpty(), "Specification should not be empty");
-        
+
         System.out.println("Generated specification: " + specification);
-        
+
         // Parse the specification as JSON to verify its structure
         JsonNode specJson = objectMapper.readTree(specification);
-        
+
         // Verify basic OpenAPI structure
         assertNotNull(specJson.get("openapi"), "Should have openapi version");
         assertNotNull(specJson.get("info"), "Should have info section");
         assertEquals("Service_0", specJson.get("info").get("title").asText(), "Service name should match");
-        
+
         // Verify paths section exists
         JsonNode paths = specJson.get("paths");
         assertNotNull(paths, "Paths should be present in specification");
-        
+
         // Since brokerType is null, it should be treated as undefined and generate /undefined_broker path
         JsonNode undefinedBrokerPath = paths.get("/undefined_broker/Topic_0/e");
         assertNotNull(undefinedBrokerPath, "Should contain path /undefined_broker/Topic_0/e for null brokerType");
-        
+
         // Verify it has a POST method
         JsonNode postMethod = undefinedBrokerPath.get("post");
         assertNotNull(postMethod, "Path should have POST method");
-        
+
         // Verify components section with schemas
         JsonNode components = specJson.get("components");
         assertNotNull(components, "Should have components section");
-        
+
         JsonNode schemas = components.get("schemas");
         assertNotNull(schemas, "Should have schemas section");
-        
+
         // Should have schema for event "e"
         JsonNode eventSchema = schemas.get("e");
         assertNotNull(eventSchema, "Should have schema for event 'e'");
-        
+
         // Verify the schema has x-incoming extension
         JsonNode xIncoming = eventSchema.get("x-incoming");
         assertNotNull(xIncoming, "Event schema should have x-incoming extension");
-        
+
         JsonNode topics = xIncoming.get("topics");
         assertNotNull(topics, "x-incoming should have topics array");
         assertTrue(topics.isArray(), "topics should be an array");
         assertEquals("Topic_0", topics.get(0).asText(), "Should reference Topic_0");
-        
+
         System.out.println("Test completed successfully - null brokerType treated as undefined and generated /undefined_broker path");
     }
 
@@ -287,7 +291,7 @@ public class AxenAPIControllerDocumentationTest {
     private EventGraphDTO createEventGraphWithUndefinedBroker() {
         EventGraphDTO eventGraph = new EventGraphDTO();
         eventGraph.setName("Test Graph with Undefined Broker");
-        
+
         // Create service node
         UUID serviceNodeId = UUID.randomUUID();
         NodeDTO serviceNode = new NodeDTO();
@@ -295,7 +299,7 @@ public class AxenAPIControllerDocumentationTest {
         serviceNode.setName("Undefined Broker Service");
         serviceNode.setType(NodeDTO.TypeEnum.SERVICE);
         serviceNode.setBelongsToGraph(List.of(serviceNodeId));
-        
+
         // Create topic node with UNDEFINED broker type
         UUID topicNodeId = UUID.randomUUID();
         NodeDTO topicNode = new NodeDTO();
@@ -304,14 +308,14 @@ public class AxenAPIControllerDocumentationTest {
         topicNode.setType(NodeDTO.TypeEnum.TOPIC);
         topicNode.setBrokerType(NodeDTO.BrokerTypeEnum.UNDEFINED);
         topicNode.setBelongsToGraph(List.of(serviceNodeId));
-        
+
         // Create event
         UUID eventId = UUID.randomUUID();
         EventDTO event = new EventDTO();
         event.setId(eventId);
         event.setName("Event1");
         event.setSchema("{\"type\": \"object\", \"properties\": {\"message\": {\"type\": \"string\"}}}");
-        
+
         // Create link from topic to service (incoming message)
         UUID linkId = UUID.randomUUID();
         LinkDTO link = new LinkDTO();
@@ -319,698 +323,23 @@ public class AxenAPIControllerDocumentationTest {
         link.setFromId(topicNodeId);
         link.setToId(serviceNodeId);
         link.setEventId(eventId);
-        
+
         // Set up the graph
         List<NodeDTO> nodes = new ArrayList<>();
         nodes.add(serviceNode);
         nodes.add(topicNode);
         eventGraph.setNodes(nodes);
-        
+
         List<EventDTO> events = new ArrayList<>();
         events.add(event);
         eventGraph.setEvents(events);
-        
+
         List<LinkDTO> links = new ArrayList<>();
         links.add(link);
         eventGraph.setLinks(links);
-        
+
         return eventGraph;
     }
-
-    //////////////////////////////////////////--- GenerateAllServicePdf ---/////////////////////////////////////////
-
-
-    @Test
-    void testGeneratePdfForMultipleServices() throws Exception {
-        UUID service1Id = UUID.randomUUID();
-        UUID service2Id = UUID.randomUUID();
-        UUID topic1Id = UUID.randomUUID();
-        UUID topic2Id = UUID.randomUUID();
-        UUID event1Id = UUID.randomUUID();
-        UUID event2Id = UUID.randomUUID();
-
-        NodeDTO service1 = new NodeDTO()
-                .id(service1Id).name("ServiceNode1").type(NodeDTO.TypeEnum.SERVICE)
-                .belongsToGraph(List.of(service1Id));
-
-        NodeDTO service2 = new NodeDTO()
-                .id(service2Id).name("ServiceNode2").type(NodeDTO.TypeEnum.SERVICE)
-                .belongsToGraph(List.of(service2Id));
-
-        NodeDTO topic1 = new NodeDTO()
-                .id(topic1Id).name("TopicNode1").type(NodeDTO.TypeEnum.TOPIC)
-                .belongsToGraph(List.of(service1Id));
-
-        NodeDTO topic2 = new NodeDTO()
-                .id(topic2Id).name("TopicNode2").type(NodeDTO.TypeEnum.TOPIC)
-                .belongsToGraph(List.of(service2Id));
-
-        EventDTO event1 = new EventDTO().id(event1Id).name("Event1").schema("{ \"type\": \"string\" }");
-        EventDTO event2 = new EventDTO().id(event2Id).name("Event2").schema("{ \"type\": \"string\" }");
-
-        LinkDTO link1 = new LinkDTO().fromId(service1Id).toId(topic1Id).eventId(event1Id);
-        LinkDTO link2 = new LinkDTO().fromId(service2Id).toId(topic2Id).eventId(event2Id);
-
-        EventGraphDTO graph = new EventGraphDTO()
-                .name("TestGraph")
-                .nodes(List.of(service1, service2, topic1, topic2))
-                .events(List.of(event1, event2))
-                .links(List.of(link1, link2));
-
-        String graphJson = objectMapper.writeValueAsString(graph);
-
-        byte[] fakePdf = "FAKE_PDF_CONTENT".repeat(1000).getBytes(StandardCharsets.UTF_8);
-        AllServicePdf dummy = new AllServicePdf(Map.of("ServiceNode1.md", "# ServiceNode1", "ServiceNode2.md", "# ServiceNode2"), fakePdf);
-        when(allServicePdfGenerationService.generateAllServicesPDF(any())).thenReturn(dummy);
-
-        var result = mockMvc.perform(post("/generateAllServicePdf")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(graphJson))
-                .andExpect(status().isOk())
-                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("attachment")))
-                .andExpect(content().contentType(MediaType.APPLICATION_OCTET_STREAM))
-                .andReturn();
-
-        byte[] pdfBytes = result.getResponse().getContentAsByteArray();
-        assertThat(pdfBytes).isNotEmpty();
-        assertThat(pdfBytes.length).isGreaterThan(5000);
-
-        File outFile = new File("build/generated/AllServicePDF/test-output.pdf");
-        outFile.getParentFile().mkdirs();
-        try (FileOutputStream fos = new FileOutputStream(outFile)) {
-            fos.write(pdfBytes);
-        }
-        log.info("Saved test pdf to: {}", outFile.getAbsolutePath());
-    }
-
-    @Test
-    void testGeneratePdfForMultipleServicesFileWithMock() throws Exception {
-        File jsonFile = new File("src/test/resources/results/service_no_common_consume_topics_common_events_common_outgoing_topics_with_tags.json");
-        EventGraphDTO graph = objectMapper.readValue(jsonFile, EventGraphDTO.class);
-
-        byte[] fakePdf = "FAKE_PDF_CONTENT".repeat(1000).getBytes(StandardCharsets.UTF_8);
-        Map<String, String> fakeMdFiles = Map.of(
-                "ServiceNode1.md", "# ServiceNode1 Markdown Content",
-                "ServiceNode2.md", "# ServiceNode2 Markdown Content"
-        );
-        AllServicePdf fakeAllServicePdf = new AllServicePdf(fakeMdFiles, fakePdf);
-
-        when(allServicePdfGenerationService.generateAllServicesPDF(any(EventGraphDTO.class)))
-                .thenReturn(fakeAllServicePdf);
-
-        String graphJson = objectMapper.writeValueAsString(graph);
-
-        var result = mockMvc.perform(post("/generateAllServicePdf")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(graphJson))
-                .andExpect(status().isOk())
-                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("attachment")))
-                .andExpect(content().contentType(MediaType.APPLICATION_OCTET_STREAM))
-                .andReturn();
-
-        byte[] pdfBytes = result.getResponse().getContentAsByteArray();
-
-        assertThat(pdfBytes).isNotEmpty();
-        assertThat(new String(pdfBytes, StandardCharsets.UTF_8)).startsWith("FAKE_PDF_CONTENT");
-
-        File outFile = new File("build/generated/AllServicePDF/test-output-mock.pdf");
-        outFile.getParentFile().mkdirs();
-        try (FileOutputStream fos = new FileOutputStream(outFile)) {
-            fos.write(pdfBytes);
-        }
-        log.info("Сохранён моковый PDF в {}", outFile.getAbsolutePath());
-    }
-
-    @Test
-    void shouldGeneratePdfSuccessfullyWithMultipleHttpNodes() throws Exception {
-        UUID serviceId = UUID.randomUUID();
-        UUID http1Id = UUID.randomUUID();
-        UUID http2Id = UUID.randomUUID();
-        UUID topicId = UUID.randomUUID();
-        UUID eventId = UUID.randomUUID();
-
-        NodeDTO service = new NodeDTO()
-                .id(serviceId)
-                .name("MyService")
-                .type(NodeDTO.TypeEnum.SERVICE)
-                .belongsToGraph(List.of(serviceId));
-
-        NodeDTO http1 = new NodeDTO()
-                .id(http1Id)
-                .name("Http1")
-                .type(NodeDTO.TypeEnum.HTTP)
-                .belongsToGraph(List.of(serviceId));
-
-        NodeDTO http2 = new NodeDTO()
-                .id(http2Id)
-                .name("Http2")
-                .type(NodeDTO.TypeEnum.HTTP)
-                .belongsToGraph(List.of(serviceId));
-
-        NodeDTO topic = new NodeDTO()
-                .id(topicId)
-                .name("MyTopic")
-                .type(NodeDTO.TypeEnum.TOPIC)
-                .belongsToGraph(List.of(serviceId));
-
-        EventDTO event = new EventDTO()
-                .id(eventId)
-                .name("MyEvent")
-                .schema("{ \"type\": \"string\" }");
-
-        LinkDTO linkToHttp1 = new LinkDTO()
-                .fromId(serviceId)
-                .toId(http1Id)
-                .tags(Set.of("calls"));
-
-        LinkDTO linkToHttp2 = new LinkDTO()
-                .fromId(serviceId)
-                .toId(http2Id)
-                .tags(Set.of("invokes"));
-
-        LinkDTO linkToTopic = new LinkDTO()
-                .fromId(serviceId)
-                .toId(topicId)
-                .eventId(eventId);
-
-        EventGraphDTO graph = new EventGraphDTO()
-                .name("GraphWithMultipleHttp")
-                .nodes(List.of(service, http1, http2, topic))
-                .events(List.of(event))
-                .links(List.of(linkToHttp1, linkToHttp2, linkToTopic));
-
-        byte[] fakePdf = "PDF".getBytes();
-
-        AllServicePdf fakeDocs = new AllServicePdf(
-                Map.of(
-                        "MyService_main.md", "# MyService\n\n[Спецификация](MyService_spec.md)",
-                        "MyService_spec.md", "# Спецификация сервиса MyService\n```yaml\nopenapi: 3.0.0\ninfo:\n  title: MyService API\n```"
-                ),
-                fakePdf
-        );
-
-        when(allServicePdfGenerationService.generateAllServicesPDF(any(EventGraphDTO.class)))
-                .thenReturn(fakeDocs);
-
-        mockMvc.perform(post("/generateAllServicePdf")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(graph)))
-                .andExpect(status().isOk())
-                .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, org.hamcrest.Matchers.containsString("attachment; filename=")))
-                .andExpect(content().contentType(MediaType.APPLICATION_OCTET_STREAM))
-                .andExpect(content().bytes(fakePdf));
-    }
-
-    //////////////////////////////////////////--- GenerateJsonSchema ---/////////////////////////////////////////
-
-  @Test
-    public void testGenerateMarkdownFromFileUuid() throws Exception {
-        var resource = new ClassPathResource("results/service_no_common_consume_topics_common_events_common_outgoing_topics.json");
-        String json = Files.readString(resource.getFile().toPath());
-        EventGraphDTO graph = objectMapper.readValue(json, EventGraphDTO.class);
-
-        UUID serviceUUID = UUID.fromString("12345678-90ab-cdef-1234-567890abcdef");
-        graph = MarkdownSpecService.filterByServiceUUIDs(graph, Set.of(serviceUUID));
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<EventGraphDTO> requestEntity = new HttpEntity<>(graph, headers);
-
-        ResponseEntity<GenerateMarkdownPost200Response> responseEntity = restTemplate.exchange(
-                "/generateMarkdown",
-                HttpMethod.POST,
-                requestEntity,
-                GenerateMarkdownPost200Response.class
-        );
-
-        AssertionsForClassTypes.assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        GenerateMarkdownPost200Response response = responseEntity.getBody();
-        AssertionsForClassTypes.assertThat(response).isNotNull();
-        AssertionsForClassTypes.assertThat(response.getStatus()).isEqualTo("OK");
-
-        Map<String, String> links = response.getDownloadLinks();
-        AssertionsForClassTypes.assertThat(links).isNotNull();
-        AssertionsForClassTypes.assertThat(links.size()).isGreaterThan(0);
-        AssertionsForClassTypes.assertThat(links.values().stream().anyMatch(link -> link.endsWith(".md"))).isTrue();
-
-        String fullMarkdownUrl = links.values().stream()
-                .filter(link -> link.endsWith(".md"))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No markdown link found"));
-
-        String fileId = null;
-        int idx = fullMarkdownUrl.lastIndexOf("/download/markdown/");
-        if (idx != -1) {
-            String after = fullMarkdownUrl.substring(idx + "/download/markdown/".length());
-            fileId = after.replace(".md", "");
-        }
-
-        if (fileId == null) {
-            throw new RuntimeException("Cannot extract fileId from markdown URL: " + fullMarkdownUrl);
-        }
-
-        String downloadUrl = "/download/markdown/" + fileId + ".md";
-
-        ResponseEntity<String> markdownResponse = restTemplate.getForEntity(downloadUrl, String.class);
-        AssertionsForClassTypes.assertThat(markdownResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        String markdownContent = markdownResponse.getBody();
-        AssertionsForClassTypes.assertThat(markdownContent).isNotNull();
-
-        Path targetPath = Paths.get("build/generated/MD/test-doc.md");
-        Files.createDirectories(targetPath.getParent());
-        Files.writeString(targetPath, markdownContent, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-    }
-
-    @Test
-    public void testGenerateMarkdownFromFile() throws Exception {
-        var resource = new ClassPathResource("results/service_no_common_consume_topics_common_events_common_outgoing_topics_2.json");
-        String json = Files.readString(resource.getFile().toPath());
-        EventGraphDTO graph = objectMapper.readValue(json, EventGraphDTO.class);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<EventGraphDTO> requestEntity = new HttpEntity<>(graph, headers);
-
-        ResponseEntity<GenerateMarkdownPost200Response> responseEntity = restTemplate.exchange(
-                "/generateMarkdown",
-                HttpMethod.POST,
-                requestEntity,
-                GenerateMarkdownPost200Response.class
-        );
-
-        AssertionsForClassTypes.assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        GenerateMarkdownPost200Response response = responseEntity.getBody();
-        AssertionsForClassTypes.assertThat(response).isNotNull();
-        AssertionsForClassTypes.assertThat(response.getStatus()).isEqualTo("OK");
-
-        Map<String, String> links = response.getDownloadLinks();
-        AssertionsForClassTypes.assertThat(links).isNotNull();
-        AssertionsForClassTypes.assertThat(links.size()).isGreaterThan(0);
-
-        log.info("Полученные downloadLinks:");
-        for (Map.Entry<String, String> entry : links.entrySet()) {
-            log.info("Файл: {}, Ссылка: {}", entry.getKey(), entry.getValue());
-        }
-
-        AssertionsForClassTypes.assertThat(links.values().stream().anyMatch(link -> link.endsWith(".md"))).isTrue();
-
-        Path targetDir = Paths.get("build/generated/MD");
-        Files.createDirectories(targetDir);
-
-        for (Map.Entry<String, String> entry : links.entrySet()) {
-            String fileName = entry.getKey();
-            String fullUrl = entry.getValue();
-
-            int idx = fullUrl.lastIndexOf("/download/markdown/");
-            if (idx == -1) {
-                throw new RuntimeException("Cannot extract fileId from markdown URL: " + fullUrl);
-            }
-
-            String after = fullUrl.substring(idx + "/download/markdown/".length());
-            String fileId = after.replace(".md", "");
-
-            String downloadUrl = "/download/markdown/" + fileId + ".md";
-
-            log.info("Попытка загрузить файл по ссылке: {} (fileId={})", downloadUrl, fileId);
-
-            ResponseEntity<String> markdownResponse = restTemplate.getForEntity(downloadUrl, String.class);
-
-            log.info("HTTP-статус для {}: {}", downloadUrl, markdownResponse.getStatusCode());
-
-            if (!markdownResponse.getStatusCode().is2xxSuccessful()) {
-                log.error("Не удалось получить файл. Ответ сервера: {}", markdownResponse.getStatusCode());
-                fail("Не удалось скачать файл: " + downloadUrl);
-            }
-
-            String markdownContent = markdownResponse.getBody();
-            AssertionsForClassTypes.assertThat(markdownContent).isNotNull();
-
-//            Path targetPath = targetDir.resolve(fileName);
-//            Files.writeString(targetPath, markdownContent, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-        }
-    }
-
-    @Test
-    public void testGenerateDocxFromFileui() throws Exception {
-        var resource = new ClassPathResource("uigraph.json");
-        String json = Files.readString(resource.getFile().toPath());
-        EventGraphDTO graph = objectMapper.readValue(json, EventGraphDTO.class);
-
-        String serviceId1 = "38f03412-45ee-49bd-aa99-72650f887f18";
-        String serviceId2 = "bd9a9202-aae4-4667-aa48-39d847937366";
-
-        String url = "/generateDocx?serviceIds=" + serviceId1 + "&serviceIds=" + serviceId2;
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<EventGraphDTO> requestEntity = new HttpEntity<>(graph, headers);
-
-        ResponseEntity<GenerateDocxPost200Response> responseEntity = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                requestEntity,
-                GenerateDocxPost200Response.class
-        );
-
-        AssertionsForClassTypes.assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        GenerateDocxPost200Response response = responseEntity.getBody();
-        AssertionsForClassTypes.assertThat(response).isNotNull();
-        AssertionsForClassTypes.assertThat(response.getStatus()).isEqualTo("OK");
-
-        Map<String, String> links = response.getDownloadLinks();
-        AssertionsForClassTypes.assertThat(links).isNotNull();
-        AssertionsForClassTypes.assertThat(links.size()).isGreaterThan(0);
-        AssertionsForClassTypes.assertThat(links.values().stream().anyMatch(link -> link.endsWith(".docx"))).isTrue();
-
-        String fullDocxUrl = links.values().stream()
-                .filter(link -> link.endsWith(".docx"))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No DOCX link found"));
-
-        String fileId = null;
-        int idx = fullDocxUrl.lastIndexOf("/download/docx/");
-        if (idx != -1) {
-            String after = fullDocxUrl.substring(idx + "/download/docx/".length());
-            fileId = after.replace(".docx", "");
-        }
-
-        if (fileId == null) {
-            throw new RuntimeException("Cannot extract fileId from DOCX URL: " + fullDocxUrl);
-        }
-
-        String downloadUrl = "/download/docx/" + fileId + ".docx";
-
-        ResponseEntity<byte[]> docxResponse = restTemplate.exchange(
-                downloadUrl,
-                HttpMethod.GET,
-                null,
-                byte[].class
-        );
-
-        AssertionsForClassTypes.assertThat(docxResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        byte[] docxContent = docxResponse.getBody();
-        AssertionsForClassTypes.assertThat(docxContent).isNotNull();
-        AssertionsForClassTypes.assertThat(docxContent.length).isGreaterThan(0);
-
-        Path targetPath = Paths.get("build/generated/DOCX/test-doc.docx");
-        Files.createDirectories(targetPath.getParent());
-        Files.write(targetPath, docxContent, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-
-        System.out.println("DOCX file saved at: " + targetPath.toAbsolutePath());
-    }
-
-    @Test
-    public void testGenerateDocxFromFile() throws Exception {
-        var resource = new ClassPathResource("results/service_no_common_consume_topics_common_events_common_outgoing_topics_2.json");
-        String json = Files.readString(resource.getFile().toPath());
-        EventGraphDTO graph = objectMapper.readValue(json, EventGraphDTO.class);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<EventGraphDTO> requestEntity = new HttpEntity<>(graph, headers);
-
-        ResponseEntity<GenerateDocxPost200Response> responseEntity = restTemplate.exchange(
-                "/generateDocx",
-                HttpMethod.POST,
-                requestEntity,
-                GenerateDocxPost200Response.class
-        );
-
-        AssertionsForClassTypes.assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        GenerateDocxPost200Response response = responseEntity.getBody();
-        AssertionsForClassTypes.assertThat(response).isNotNull();
-        AssertionsForClassTypes.assertThat(response.getStatus()).isEqualTo("OK");
-
-        Map<String, String> links = response.getDownloadLinks();
-        AssertionsForClassTypes.assertThat(links).isNotNull();
-        AssertionsForClassTypes.assertThat(links.size()).isGreaterThan(0);
-        AssertionsForClassTypes.assertThat(links.values().stream().anyMatch(link -> link.endsWith(".docx"))).isTrue();
-
-        String fullDocxUrl = links.values().stream()
-                .filter(link -> link.endsWith(".docx"))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No DOCX link found"));
-
-        String fileId = null;
-        int idx = fullDocxUrl.lastIndexOf("/download/docx/");
-        if (idx != -1) {
-            String after = fullDocxUrl.substring(idx + "/download/docx/".length());
-            fileId = after.replace(".docx", "");
-        }
-
-        if (fileId == null) {
-            throw new RuntimeException("Cannot extract fileId from DOCX URL: " + fullDocxUrl);
-        }
-
-        String downloadUrl = "/download/docx/" + fileId + ".docx";
-
-        ResponseEntity<byte[]> docxResponse = restTemplate.exchange(
-                downloadUrl,
-                HttpMethod.GET,
-                null,
-                byte[].class
-        );
-
-        AssertionsForClassTypes.assertThat(docxResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        byte[] docxContent = docxResponse.getBody();
-        AssertionsForClassTypes.assertThat(docxContent).isNotNull();
-        AssertionsForClassTypes.assertThat(docxContent.length).isGreaterThan(0);
-
-        Path targetPath = Paths.get("build/generated/DOCX/test-doc.docx");
-        Files.createDirectories(targetPath.getParent());
-        Files.write(targetPath, docxContent, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-    }
-
-    @Test
-    public void testGenerateDocxFromFileUuid() throws Exception {
-        var resource = new ClassPathResource("results/service_no_common_consume_topics_common_events_common_outgoing_topics.json");
-        String json = Files.readString(resource.getFile().toPath());
-        EventGraphDTO graph = objectMapper.readValue(json, EventGraphDTO.class);
-
-        UUID serviceUUID = UUID.fromString("12345678-90ab-cdef-1234-567890abcdef");
-        graph = MarkdownSpecService.filterByServiceUUIDs(graph, Set.of(serviceUUID));
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<EventGraphDTO> requestEntity = new HttpEntity<>(graph, headers);
-
-        ResponseEntity<GenerateDocxPost200Response> responseEntity = restTemplate.exchange(
-                "/generateDocx",
-                HttpMethod.POST,
-                requestEntity,
-                GenerateDocxPost200Response.class
-        );
-
-        AssertionsForClassTypes.assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        GenerateDocxPost200Response response = responseEntity.getBody();
-        AssertionsForClassTypes.assertThat(response).isNotNull();
-        AssertionsForClassTypes.assertThat(response.getStatus()).isEqualTo("OK");
-
-        Map<String, String> links = response.getDownloadLinks();
-        AssertionsForClassTypes.assertThat(links).isNotNull();
-        AssertionsForClassTypes.assertThat(links.size()).isGreaterThan(0);
-        AssertionsForClassTypes.assertThat(links.values().stream().anyMatch(link -> link.endsWith(".docx"))).isTrue();
-
-        String fullDocxUrl = links.values().stream()
-                .filter(link -> link.endsWith(".docx"))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No DOCX link found"));
-
-        String fileId = null;
-        int idx = fullDocxUrl.lastIndexOf("/download/docx/");
-        if (idx != -1) {
-            String after = fullDocxUrl.substring(idx + "/download/docx/".length());
-            fileId = after.replace(".docx", "");
-        }
-
-        if (fileId == null) {
-            throw new RuntimeException("Cannot extract fileId from DOCX URL: " + fullDocxUrl);
-        }
-
-        String downloadUrl = "/download/docx/" + fileId + ".docx";
-
-        ResponseEntity<byte[]> docxResponse = restTemplate.exchange(
-                downloadUrl,
-                HttpMethod.GET,
-                null,
-                byte[].class
-        );
-
-        AssertionsForClassTypes.assertThat(docxResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        byte[] docxContent = docxResponse.getBody();
-        AssertionsForClassTypes.assertThat(docxContent).isNotNull();
-        AssertionsForClassTypes.assertThat(docxContent.length).isGreaterThan(0);
-
-        Path targetPath = Paths.get("build/generated/DOCX/test-doc.docx");
-        Files.createDirectories(targetPath.getParent());
-        Files.write(targetPath, docxContent, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-    }
-
-    @Test
-    public void testGeneratePdfFromFile() throws Exception {
-        var resource = new ClassPathResource("results/service_no_common_consume_topics_common_events_common_outgoing_topics.json");
-        String json = Files.readString(resource.getFile().toPath());
-        EventGraphDTO graph = objectMapper.readValue(json, EventGraphDTO.class);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<EventGraphDTO> requestEntity = new HttpEntity<>(graph, headers);
-
-        ResponseEntity<GeneratePdfPost200Response> responseEntity = restTemplate.exchange(
-                "/generatePdf",
-                HttpMethod.POST,
-                requestEntity,
-                GeneratePdfPost200Response.class
-        );
-
-        AssertionsForClassTypes.assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        GeneratePdfPost200Response response = responseEntity.getBody();
-        AssertionsForClassTypes.assertThat(response).isNotNull();
-        AssertionsForClassTypes.assertThat(response.getStatus()).isEqualTo("OK");
-
-        Map<String, String> links = response.getDownloadLinks();
-        AssertionsForClassTypes.assertThat(links).isNotNull();
-        AssertionsForClassTypes.assertThat(links.size()).isGreaterThan(0);
-        AssertionsForClassTypes.assertThat(links.values().stream().anyMatch(link -> link.endsWith(".pdf"))).isTrue();
-
-        String fullPdfUrl = links.values().stream()
-                .filter(link -> link.endsWith(".pdf"))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No PDF link found"));
-
-        String fileId = null;
-        int idx = fullPdfUrl.lastIndexOf("/download/pdf/");
-        if (idx != -1) {
-            String after = fullPdfUrl.substring(idx + "/download/pdf/".length());
-            fileId = after.replace(".pdf", "");
-        }
-
-        if (fileId == null) {
-            throw new RuntimeException("Cannot extract fileId from PDF URL: " + fullPdfUrl);
-        }
-
-        String downloadUrl = "/download/pdf/" + fileId + ".pdf";
-
-        ResponseEntity<byte[]> pdfResponse = restTemplate.exchange(
-                downloadUrl,
-                HttpMethod.GET,
-                null,
-                byte[].class
-        );
-
-        AssertionsForClassTypes.assertThat(pdfResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        byte[] pdfContent = pdfResponse.getBody();
-        AssertionsForClassTypes.assertThat(pdfContent).isNotNull();
-        AssertionsForClassTypes.assertThat(pdfContent.length).isGreaterThan(0);
-
-        Path targetPath = Paths.get("build/generated/PDF/test-pdf.pdf");
-        Files.createDirectories(targetPath.getParent());
-        Files.write(targetPath, pdfContent, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-    }
-
-    @Test
-    public void testGeneratePdfFromFileUuid() throws Exception {
-        var resource = new ClassPathResource("results/service_no_common_consume_topics_common_events_common_outgoing_topics.json");
-        String json = Files.readString(resource.getFile().toPath());
-        EventGraphDTO graph = objectMapper.readValue(json, EventGraphDTO.class);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<EventGraphDTO> requestEntity = new HttpEntity<>(graph, headers);
-
-        String serviceId = "12345678-90ab-cdef-1234-567890abcdef";
-        String url = "/generatePdf?serviceIds=" + serviceId;
-
-        ResponseEntity<GeneratePdfPost200Response> responseEntity = restTemplate.exchange(
-                url,
-                HttpMethod.POST,
-                requestEntity,
-                GeneratePdfPost200Response.class
-        );
-
-        AssertionsForClassTypes.assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
-
-        GeneratePdfPost200Response response = responseEntity.getBody();
-        AssertionsForClassTypes.assertThat(response).isNotNull();
-        AssertionsForClassTypes.assertThat(response.getStatus()).isEqualTo("OK");
-
-        Map<String, String> links = response.getDownloadLinks();
-        AssertionsForClassTypes.assertThat(links).isNotNull();
-        AssertionsForClassTypes.assertThat(links.size()).isGreaterThan(0);
-        AssertionsForClassTypes.assertThat(links.values().stream().anyMatch(link -> link.endsWith(".pdf"))).isTrue();
-
-        String fullPdfUrl = links.values().stream()
-                .filter(link -> link.endsWith(".pdf"))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("No PDF link found"));
-
-        String fileId = null;
-        int idx = fullPdfUrl.lastIndexOf("/download/pdf/");
-        if (idx != -1) {
-            String after = fullPdfUrl.substring(idx + "/download/pdf/".length());
-            fileId = after.replace(".pdf", "");
-        }
-
-        if (fileId == null) {
-            throw new RuntimeException("Cannot extract fileId from PDF URL: " + fullPdfUrl);
-        }
-
-        String downloadUrl = "/download/pdf/" + fileId + ".pdf";
-
-        ResponseEntity<byte[]> pdfResponse = restTemplate.exchange(
-                downloadUrl,
-                HttpMethod.GET,
-                null,
-                byte[].class
-        );
-
-        AssertionsForClassTypes.assertThat(pdfResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        byte[] pdfContent = pdfResponse.getBody();
-        AssertionsForClassTypes.assertThat(pdfContent).isNotNull();
-        AssertionsForClassTypes.assertThat(pdfContent.length).isGreaterThan(0);
-
-        Path targetPath = Paths.get("build/generated/PDF/test-pdf.pdf");
-        Files.createDirectories(targetPath.getParent());
-        Files.write(targetPath, pdfContent, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-    }
-
-//    @Test
-//    public void testMarkdownToPdfAndDocx() throws Exception {
-//        Files.createDirectories(PDF_FILE.getParent());
-//        Files.createDirectories(DOCX_FILE.getParent());
-//
-//        String markdown = Files.readString(MD_FILE, StandardCharsets.UTF_8);
-//        List<String> markdownList = List.of(markdown);
-//
-//        String xhtml = ConvertMDService.mergeMarkdownToValidXhtml(markdownList);
-//
-//        ConvertMDService.validateXhtml(xhtml);
-//
-//        try (OutputStream pdfOut = new FileOutputStream(PDF_FILE.toFile())) {
-//            ConvertMDService.htmlToPdf(xhtml, pdfOut);
-//        }
-//
-//        try (OutputStream docxOut = new FileOutputStream(DOCX_FILE.toFile())) {
-//            ConvertMDService.htmlToDocx(xhtml, docxOut);
-//        }
-//
-//        assertTrue(Files.exists(PDF_FILE), "PDF файл не создан");
-//        assertTrue(Files.exists(DOCX_FILE), "DOCX файл не создан");
-//    }
 
     //////////////////////////////////////////--- GenerateSpec ---/////////////////////////////////////////
 
@@ -1215,7 +544,7 @@ public class AxenAPIControllerDocumentationTest {
 
         String fileContent = fileResult.getResponse().getContentAsString();
 
-        Path outputPath = Paths.get("src/test/resources/httpinf/generatedSpec.json");
+        Path outputPath = Paths.get("build/test-results/httpinf/generatedSpec.json");
         Files.createDirectories(outputPath.getParent());
         Files.writeString(outputPath, fileContent, StandardCharsets.UTF_8);
     }
@@ -1309,7 +638,7 @@ public class AxenAPIControllerDocumentationTest {
         Clob specClob = specification.getSpecFile();
         String expectedJson = specClob.getSubString(1, (int) specClob.length());
 
-        Path outputPath = Paths.get("src/test/resources/validate", fileId + ".json");
+        Path outputPath = Paths.get("build/test-results/validate", fileId + ".json");
         Files.createDirectories(outputPath.getParent());
         Files.writeString(outputPath, expectedJson, StandardCharsets.UTF_8);
 
@@ -1632,162 +961,6 @@ public class AxenAPIControllerDocumentationTest {
         testEventGraph("validate/graph/consume_one_event_service_with_invalid_link_to", messageHelper.getMessage(RESP_ERROR_VALID_NODE_ID_TO_NULL.getMessageKey(), "a1b2c3d4-e5f6-7890-1234-567890abcde4"));
     }
 
-    @Test
-    void testGenerateDocx_withParsedEventGraphDTO() throws Exception {
-        String graphJson = """
-    {
-      "name": "eeaf818b-4def-4c4d-8579-5b6889601491",
-      "nodes": [
-        {
-          "id": "06beeae9-be4c-45fe-800c-0ec1030efd4b",
-          "name": "Service",
-          "type": "SERVICE",
-          "belongsToGraph": [],
-          "brokerType": null
-        },
-        {
-          "id": "0b9bec06-688f-4e0a-9165-beea064bb88b",
-          "name": "Service",
-          "type": "SERVICE",
-          "belongsToGraph": [],
-          "brokerType": null
-        },
-        {
-          "id": "9c9edebb-803b-4900-8481-b8e4cc28a19c",
-          "name": "Topic",
-          "type": "TOPIC",
-          "belongsToGraph": [],
-          "brokerType": null
-        },
-        {
-          "id": "13599a31-eaea-4d3b-86df-02108192a103",
-          "name": "Topic",
-          "type": "TOPIC",
-          "belongsToGraph": [],
-          "brokerType": null
-        }
-      ],
-      "events": [
-        {
-          "id": "093a6d51-1b7f-48ad-8ee8-c9f1dea7e553",
-          "name": "1",
-          "schema": "{}",
-          "eventDescription": "",
-          "tags": []
-        },
-        {
-          "id": "bb52c489-f748-41d6-aded-a1f35f0bc40c",
-          "name": "2",
-          "schema": "{}",
-          "eventDescription": "",
-          "tags": []
-        }
-      ],
-      "links": [
-        {
-          "id": "b5cb5a23-339e-4d62-9694-22b3f4adccfe",
-          "fromId": "06beeae9-be4c-45fe-800c-0ec1030efd4b",
-          "toId": "9c9edebb-803b-4900-8481-b8e4cc28a19c",
-          "eventId": "093a6d51-1b7f-48ad-8ee8-c9f1dea7e553"
-        },
-        {
-          "id": "e6db23b6-8ad5-4501-a2d5-cb617a833d67",
-          "fromId": "0b9bec06-688f-4e0a-9165-beea064bb88b",
-          "toId": "13599a31-eaea-4d3b-86df-02108192a103",
-          "eventId": "bb52c489-f748-41d6-aded-a1f35f0bc40c"
-        }
-      ],
-      "errors": [],
-      "tags": []
-    }
-    """;
-
-        MvcResult result = mockMvc.perform(post("/generateDocx")
-                        .param("serviceIds", "06beeae9-be4c-45fe-800c-0ec1030efd4b")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(graphJson))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        String responseJson = result.getResponse().getContentAsString();
-
-        ObjectMapper objectMapper = new ObjectMapper();
-        JsonNode root = objectMapper.readTree(responseJson);
-        JsonNode downloadLinksNode = root.get("downloadLinks");
-
-        assertNotNull(downloadLinksNode, "Ответ не содержит 'downloadLinks'");
-        Iterator<String> keys = downloadLinksNode.fieldNames();
-        assertTrue(keys.hasNext(), "downloadLinks пуст");
-
-        String fileName = keys.next();
-        String downloadPath = downloadLinksNode.get(fileName).asText();
-
-        String fileId = downloadPath.replaceAll(".*/download/docx/(.*)\\.docx", "$1");
-        assertFalse(fileId.isBlank(), "fileId не должен быть пустым");
-
-        MvcResult downloadResult = mockMvc.perform(get("/download/docx/" + fileId + ".docx"))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        byte[] fileBytes = downloadResult.getResponse().getContentAsByteArray();
-
-        try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(fileBytes))) {
-            ZipEntry entry = zis.getNextEntry();
-            assertNotNull(entry, "DOCX-файл должен быть валидным ZIP-архивом");
-        }
-
-        File outFile = new File("build/generated/DOCX/" + fileId + ".docx");
-        outFile.getParentFile().mkdirs();
-        Files.write(outFile.toPath(), fileBytes);
-
-        log.info("DOCX файл успешно сохранён: " + outFile.getAbsolutePath());
-    }
-
-    @Test
-    void testGenerateDocx_withParsedEventGraphDTO1() throws Exception {
-        ClassPathResource resource = new ClassPathResource("results/consume_one_event_service.json");
-        String graphJson = Files.readString(resource.getFile().toPath());
-
-        MvcResult result = mockMvc.perform(post("/generateDocx")
-                        .param("serviceIds", "a1b2c3d4-e5f6-7890-1234-567890abcdef")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(graphJson))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        String responseJson = result.getResponse().getContentAsString();
-        ObjectMapper objectMapper = new ObjectMapper();
-        JsonNode root = objectMapper.readTree(responseJson);
-        JsonNode downloadLinksNode = root.get("downloadLinks");
-
-        assertNotNull(downloadLinksNode, "Ответ не содержит 'downloadLinks'");
-        Iterator<String> keys = downloadLinksNode.fieldNames();
-        assertTrue(keys.hasNext(), "downloadLinks пуст");
-
-        String fileName = keys.next();
-        String downloadPath = downloadLinksNode.get(fileName).asText();
-
-        String fileId = downloadPath.replaceAll(".*/download/docx/(.*)\\.docx", "$1");
-        assertFalse(fileId.isBlank(), "fileId не должен быть пустым");
-
-        MvcResult downloadResult = mockMvc.perform(get("/download/docx/" + fileId + ".docx"))
-                .andExpect(status().isOk())
-                .andReturn();
-
-        byte[] fileBytes = downloadResult.getResponse().getContentAsByteArray();
-
-        try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(fileBytes))) {
-            ZipEntry entry = zis.getNextEntry();
-            assertNotNull(entry, "DOCX-файл должен быть валидным ZIP-архивом");
-        }
-
-        File outFile = new File("build/generated/DOCX/" + fileId + ".docx");
-        outFile.getParentFile().mkdirs();
-        Files.write(outFile.toPath(), fileBytes);
-
-        log.info("DOCX файл успешно сохранён: " + outFile.getAbsolutePath());
-    }
-
     //////////////////////////////////////////--- documentationPagesRenamePost ---/////////////////////////////////////////
 
     @Test
@@ -1802,7 +975,7 @@ public class AxenAPIControllerDocumentationTest {
                 Mockito.any(Locale.class)
         )).thenReturn("Server error: IO error");
 
-        Mockito.when(documentationService.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
                 .thenThrow(new RuntimeException("IO error"));
 
         DocumentPageRef pageRef = new DocumentPageRef();
@@ -1842,7 +1015,7 @@ public class AxenAPIControllerDocumentationTest {
         RenameDocumentPageResponse response = new RenameDocumentPageResponse();
         response.setRelativePath("docs/OrderService/Интеграция с CRM/Интеграция с CRM.md");
 
-        Mockito.when(documentationService.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
                 .thenReturn(response);
 
         DocumentPageRef pageRef = new DocumentPageRef();
@@ -1872,7 +1045,7 @@ public class AxenAPIControllerDocumentationTest {
                 Mockito.any(Locale.class)
         )).thenReturn("Page not found");
 
-        Mockito.when(documentationService.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
                 .thenThrow(new PageNotFoundException(
                         AppCodeMessageKey.RESP_PAGE_NOT_FOUND,
                         Map.of("0", "OrderService/Интеграция")
@@ -1911,7 +1084,7 @@ public class AxenAPIControllerDocumentationTest {
             return "A page with name {0} already exists";
         });
 
-        Mockito.when(documentationService.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
                 .thenThrow(new PageConflictException(
                         AppCodeMessageKey.RESP_PAGE_CONFLICT,
                         Map.of("0", "Интеграция с CRM")
@@ -1946,7 +1119,7 @@ public class AxenAPIControllerDocumentationTest {
                 "Invalid page name: Некорректное имя. Only letters, digits, spaces and punctuation marks are allowed, except \\ / : * ? \" < > |"
         );
 
-        Mockito.when(documentationService.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.renamePage(Mockito.any(RenameDocumentPageRequest.class)))
                 .thenThrow(new InvalidRequestException(
                         AppCodeMessageKey.RESP_INVALID_NAME,
                         Map.of("0", "Некорректное имя")
@@ -1981,7 +1154,7 @@ public class AxenAPIControllerDocumentationTest {
         MoveDocumentPageResponse response = new MoveDocumentPageResponse();
         response.setRelativePath("docs/NewSection/Интеграция/Интеграция.md");
 
-        Mockito.when(documentationService.movePage(Mockito.any(MoveDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.movePage(Mockito.any(MoveDocumentPageRequest.class)))
                 .thenReturn(response);
 
         DocumentPageRef pageRef = new DocumentPageRef();
@@ -2011,7 +1184,7 @@ public class AxenAPIControllerDocumentationTest {
                 Mockito.any(Locale.class)
         )).thenReturn("Page not found");
 
-        Mockito.when(documentationService.movePage(Mockito.any(MoveDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.movePage(Mockito.any(MoveDocumentPageRequest.class)))
                 .thenThrow(new PageNotFoundException(
                         AppCodeMessageKey.RESP_PAGE_NOT_FOUND,
                         Map.of("0", "OrderService/Интеграция")
@@ -2044,7 +1217,7 @@ public class AxenAPIControllerDocumentationTest {
                 Mockito.any(Locale.class)
         )).thenReturn("Invalid path: ../hacked");
 
-        Mockito.when(documentationService.movePage(Mockito.any(MoveDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.movePage(Mockito.any(MoveDocumentPageRequest.class)))
                 .thenThrow(new InvalidRequestException(
                         AppCodeMessageKey.RESP_INVALID_PATH,
                         Map.of("0", "../hacked")
@@ -2079,7 +1252,7 @@ public class AxenAPIControllerDocumentationTest {
                 Mockito.any(Locale.class)
         )).thenReturn("Error while moving: IO error");
 
-        Mockito.when(documentationService.movePage(Mockito.any(MoveDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.movePage(Mockito.any(MoveDocumentPageRequest.class)))
                 .thenThrow(new RuntimeException("IO error"));
 
         DocumentPageRef pageRef = new DocumentPageRef();
@@ -2108,7 +1281,7 @@ public class AxenAPIControllerDocumentationTest {
         DeleteDocumentPageResponse response = new DeleteDocumentPageResponse();
         response.setParentHasChildren(true);
 
-        Mockito.when(documentationService.deletePage(Mockito.any(DeleteDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.deletePage(Mockito.any(DeleteDocumentPageRequest.class)))
                 .thenReturn(response);
 
         DeleteDocumentPageRequest request = new DeleteDocumentPageRequest();
@@ -2133,7 +1306,7 @@ public class AxenAPIControllerDocumentationTest {
                 Mockito.any(Locale.class)
         )).thenReturn("Page not found");
 
-        Mockito.when(documentationService.deletePage(Mockito.any(DeleteDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.deletePage(Mockito.any(DeleteDocumentPageRequest.class)))
                 .thenThrow(new PageNotFoundException(
                         AppCodeMessageKey.RESP_PAGE_NOT_FOUND,
                         Map.of("0", "OrderService/Интеграция")
@@ -2161,7 +1334,7 @@ public class AxenAPIControllerDocumentationTest {
                 Mockito.any(Locale.class)
         )).thenReturn("Invalid path: /absolute");
 
-        Mockito.when(documentationService.deletePage(Mockito.any(DeleteDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.deletePage(Mockito.any(DeleteDocumentPageRequest.class)))
                 .thenThrow(new InvalidRequestException(
                         AppCodeMessageKey.RESP_INVALID_PATH,
                         Map.of("0", "/absolute")
@@ -2191,7 +1364,7 @@ public class AxenAPIControllerDocumentationTest {
                 Mockito.any(Locale.class)
         )).thenReturn("Error while deleting: IO error");
 
-        Mockito.when(documentationService.deletePage(Mockito.any(DeleteDocumentPageRequest.class)))
+        Mockito.when(localDocumentationProvider.deletePage(Mockito.any(DeleteDocumentPageRequest.class)))
                 .thenThrow(new RuntimeException("IO error"));
 
         DeleteDocumentPageRequest request = new DeleteDocumentPageRequest();
@@ -2224,7 +1397,7 @@ public class AxenAPIControllerDocumentationTest {
         request.setPagePath("docs/service-page");
         request.setEventGraph(eventGraph);
 
-        when(documentationService.linkPageToGraph(any(AddPageLinkRequest.class)))
+        when(localDocumentationProvider.linkPageToGraph(any(AddPageLinkRequest.class)))
                 .thenAnswer(invocation -> {
                     AddPageLinkRequest req = invocation.getArgument(0);
                     req.getEventGraph().getEvents().get(0)
@@ -2238,7 +1411,7 @@ public class AxenAPIControllerDocumentationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.events[0].relatedPages").isNotEmpty());
 
-        verify(documentationService, times(1)).linkPageToGraph(any(AddPageLinkRequest.class));
+        verify(localDocumentationProvider, times(1)).linkPageToGraph(any(AddPageLinkRequest.class));
     }
 
 
@@ -2250,7 +1423,7 @@ public class AxenAPIControllerDocumentationTest {
         request.setPagePath("docs/non-existent-page");
         request.setEventGraph(new EventGraphDTO());
 
-        when(documentationService.linkPageToGraph(any(AddPageLinkRequest.class)))
+        when(localDocumentationProvider.linkPageToGraph(any(AddPageLinkRequest.class)))
                 .thenThrow(new PageNotFoundException(
                         AppCodeMessageKey.RESP_PAGE_NOT_FOUND,
                         Map.of("0", "")
@@ -2261,7 +1434,7 @@ public class AxenAPIControllerDocumentationTest {
                         .content(new ObjectMapper().writeValueAsString(request)))
                 .andExpect(status().isNotFound());
 
-        verify(documentationService, times(1)).linkPageToGraph(any(AddPageLinkRequest.class));
+        verify(localDocumentationProvider, times(1)).linkPageToGraph(any(AddPageLinkRequest.class));
     }
 
     @Test
@@ -2272,7 +1445,7 @@ public class AxenAPIControllerDocumentationTest {
         request.setPagePath("docs/service-page");
         request.setEventGraph(new EventGraphDTO());
 
-        when(documentationService.linkPageToGraph(any(AddPageLinkRequest.class)))
+        when(localDocumentationProvider.linkPageToGraph(any(AddPageLinkRequest.class)))
                 .thenThrow(new RuntimeException("Unexpected error"));
 
         mockMvc.perform(post("/documentation/pages/link")
@@ -2280,7 +1453,7 @@ public class AxenAPIControllerDocumentationTest {
                         .content(new ObjectMapper().writeValueAsString(request)))
                 .andExpect(status().isInternalServerError());
 
-        verify(documentationService, times(1)).linkPageToGraph(any(AddPageLinkRequest.class));
+        verify(localDocumentationProvider, times(1)).linkPageToGraph(any(AddPageLinkRequest.class));
     }
 
     @Test
@@ -2302,7 +1475,7 @@ public class AxenAPIControllerDocumentationTest {
         request.setPagePath("docs/service-page");
         request.setEventGraph(eventGraph);
 
-        when(documentationService.linkPageToGraph(any(AddPageLinkRequest.class)))
+        when(localDocumentationProvider.linkPageToGraph(any(AddPageLinkRequest.class)))
                 .thenAnswer(invocation -> {
                     AddPageLinkRequest req = invocation.getArgument(0);
                     EventGraphDTO g = req.getEventGraph();
@@ -2339,7 +1512,7 @@ public class AxenAPIControllerDocumentationTest {
                 new ValidateLinksResponseIssuesInner().pageId("22222222-2222-2222-2222-222222222222").objectId(null).type("INDEX_READ_ERROR")
         ));
 
-        when(documentationService.validateLinks()).thenReturn(resp);
+        when(localDocumentationProvider.validateLinks()).thenReturn(resp);
 
         mockMvc.perform(post("/documentation/pages/links/validate")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -2350,12 +1523,12 @@ public class AxenAPIControllerDocumentationTest {
                 .andExpect(jsonPath("$.issues").isArray())
                 .andExpect(jsonPath("$.issues[0].type").value("INVALID_UUID"));
 
-        verify(documentationService, times(1)).validateLinks();
+        verify(localDocumentationProvider, times(1)).validateLinks();
     }
 
     @Test
     void documentationPagesLinksValidatePost_badRequest() throws Exception {
-        when(documentationService.validateLinks())
+        when(localDocumentationProvider.validateLinks())
                 .thenThrow(new BadRequestException(AppCodeMessageKey.REPOSITORY_NOT_CLONED));
 
         mockMvc.perform(post("/documentation/pages/links/validate")
@@ -2365,12 +1538,12 @@ public class AxenAPIControllerDocumentationTest {
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.code").value(AppCodeMessageKey.REPOSITORY_NOT_CLONED.getCode()));
 
-        verify(documentationService, times(1)).validateLinks();
+        verify(localDocumentationProvider, times(1)).validateLinks();
     }
 
     @Test
     void documentationPagesLinksValidatePost_unexpectedError() throws Exception {
-        when(documentationService.validateLinks())
+        when(localDocumentationProvider.validateLinks())
                 .thenThrow(new RuntimeException("boom"));
 
         mockMvc.perform(post("/documentation/pages/links/validate")
@@ -2380,6 +1553,7 @@ public class AxenAPIControllerDocumentationTest {
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.code").value(AppCodeMessageKey.RESP_UNEXPECTED_ERROR.getCode()));
 
-        verify(documentationService, times(1)).validateLinks();
+        verify(localDocumentationProvider, times(1)).validateLinks();
     }
 }
+

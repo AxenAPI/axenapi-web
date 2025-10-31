@@ -14,15 +14,26 @@ import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
+import pro.axenix_innovation.axenapi.web.entity.GitRepoType;
+import pro.axenix_innovation.axenapi.web.entity.McpGitRepoView;
+import pro.axenix_innovation.axenapi.web.entity.TaskInfo;
 import pro.axenix_innovation.axenapi.web.model.*;
+import pro.axenix_innovation.axenapi.web.service.tracker.TaskDocumentationService;
+import pro.axenix_innovation.axenapi.web.service.tracker.TaskTrackerClient;
+import pro.axenix_innovation.axenapi.web.service.tracker.TaskTrackerToolServiceRegistry;
+import pro.axenix_innovation.axenapi.web.service.tracker.TrackerIntegrationService;
+import pro.axenix_innovation.axenapi.web.service.tracker.TrackerSettingsService;
+import pro.axenix_innovation.axenapi.web.service.git.GitRepositoryService;
 import pro.axenix_innovation.axenapi.web.util.EventGraphStorage;
+import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
+import pro.axenix_innovation.axenapi.web.dto.TrackerSettingsDto;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -30,13 +41,13 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Profile("local")
 // todo: необходимо добавить тесты
 class DocToolServiceImpl implements DocToolService {
 
     public static final String SERVICE_NAME_PARAM_DESC = "Canonical service name";
 
-    // Base directory where documentation repository is cloned
-    public static final String DOC_REPOSITORY_PATH = System.getProperty("user.home") + "/AxenAPI/documentations/articles";
+    // Base directory resolved via LocalGitRepositoryService
 
     private final ObjectMapper objectMapper = new ObjectMapper()
         .registerModule(new JavaTimeModule())
@@ -46,6 +57,12 @@ class DocToolServiceImpl implements DocToolService {
     // bean хранилища актуального графа
     // todo: в данной реализации необходимо синхронизироваться по объекту хранилища, при обращении к хранящейся в нем информации
     private final EventGraphStorage eventGraphStorage;
+    private final LocalGitRepositoryService localGitRepositoryService;
+    private final TaskDocumentationService taskDocumentationService;
+    private final TrackerSettingsService trackerSettingsService;
+    private final GitRepositoryService gitRepositoryService;
+    private final TaskTrackerToolServiceRegistry taskTrackerToolServiceRegistry;
+    private final TrackerIntegrationService trackerIntegrationService;
 
     @Override
     @Tool(
@@ -836,7 +853,7 @@ class DocToolServiceImpl implements DocToolService {
         return s;
     }
 
-    private static String readDocFile(String relativePath) {
+    private String readDocFile(String relativePath) {
         try {
             if (relativePath == null || relativePath.isEmpty()) return null;
 
@@ -852,8 +869,8 @@ class DocToolServiceImpl implements DocToolService {
                 return Files.readString(p, StandardCharsets.UTF_8);
             }
 
-            // 2) Fallback to cloned documentation repository
-            java.nio.file.Path repoBase = java.nio.file.Paths.get(DOC_REPOSITORY_PATH);
+            // 2) Fallback to cloned documentation repository (active repo's local path)
+            java.nio.file.Path repoBase = java.nio.file.Paths.get(localGitRepositoryService.getRepositoryLocalPath());
             java.nio.file.Path p2 = repoBase.resolve(rel).normalize();
             if (Files.exists(p2) && Files.isRegularFile(p2)) {
                 return Files.readString(p2, StandardCharsets.UTF_8);
@@ -990,5 +1007,223 @@ class DocToolServiceImpl implements DocToolService {
 
         return s;
     }
+
+    @Tool(description = """
+    Links an existing external task to a documentation page.
+    Parameters:
+    - pagePath
+    - externalTaskId: ID of the task in the external tracker (e.g., "123" or "AXENAPI-42")
+    - externalProjectId: ID of the project in the tracker
+    - trackerType: Tracker type (KANBOARD, YANDEX_TRACKER, etc.)
+    Returns: Confirmation that the task was successfully linked.
+    """)
+    public void linkTaskToPage(
+            @ToolParam(description = "PagePath of the documentation page") String pagePath,
+            @ToolParam(description = "External task ID in tracker") String externalTaskId,
+            @ToolParam(description = "External project ID in tracker") String externalProjectId,
+            @ToolParam(description = "Tracker type") TrackerType trackerType
+    ) {
+        GitPagesTasksPostRequest request = new GitPagesTasksPostRequest();
+        request.setExternalTaskId(externalTaskId);
+        request.setExternalProjectId(externalProjectId);
+        request.setTrackerType(trackerType);
+        taskDocumentationService.linkTaskToPageByPath(pagePath, request);
+    }
+
+    @Tool(description = """
+    Retrieves all tasks linked to a documentation page.
+    Parameters:
+    - relativePath: Path to the .md file
+    Returns: List of tasks with id, title, displayTitle, and link.
+    """)
+    public List<TaskView> getTasksForPage(
+            @ToolParam(description = "Relative path to the documentation .md file") String relativePath
+    ) {
+        return taskDocumentationService.getTasksByPagePath(relativePath);
+    }
+
+    @Tool(description = """
+    Unlinks a task from a documentation page (does not delete the task in the tracker).
+    Parameters:
+    - pagePath
+    - taskId: external task ID
+    Returns: Confirmation that the task was successfully unlinked.
+    """)
+    public void unlinkTaskFromPage(
+            @ToolParam(description = "PagePath of the documentation page") String pagePath,
+            @ToolParam(description = "External task ID") String taskId
+    ) {
+        taskDocumentationService.unlinkTaskFromPageByPath(pagePath, taskId);
+    }
+    @Tool(description = """
+    Creates a new task in the issue tracker for the active documentation repository.
+    Parameters:
+    - name: Task title (required)
+    - description: Task description (optional)
+    Returns: Task details including external ID, name, description, and URL.
+    Note: This creates a task but does NOT link it to a page. Use 'linkTaskToPage' afterward.
+    """)
+    public TaskResponse createTaskInTracker(
+            @ToolParam(description = "Task title") String name,
+            @ToolParam(description = "Task description (Markdown)", required = false) String description,
+            @ToolParam(description = "Task tags (comma-separated)", required = false) String tags
+    ) {
+        var active = gitRepositoryService.getDocumentationGitRepository();
+
+        List<String> tagList = tags != null ? Arrays.asList(tags.split(",")) : List.of();
+        // Trim whitespace from each tag
+        tagList = tagList.stream().map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+
+        String externalTaskId = trackerIntegrationService.createTaskFromSettings(
+                active.getId(),
+                new TaskCreateRequest(name, description, tagList)
+        );
+
+        // Get full task information using the new service
+        TaskInfo taskInfo = trackerIntegrationService.getTaskFromSettings(active.getId(), externalTaskId);
+
+        TaskResponse response = new TaskResponse();
+        response.setId(externalTaskId);
+        response.setName(taskInfo.getTitle());
+        response.setDescription(taskInfo.getDescription());
+        response.setUrl(buildTaskUrlForTask(active.getId(), externalTaskId));
+        return response;
+    }
+    @Tool(description = """
+    Retrieves details of a specific task from the issue tracker.
+    Parameters:
+    - taskId: External task ID (e.g., "123" or "AXENAPI-42")
+    Returns: Full task information including title, description, status, assignee, and URL.
+    """)
+    public TaskResponse getTaskFromTracker(
+            @ToolParam(description = "External task ID") String taskId
+    ) {
+        var active = gitRepositoryService.getDocumentationGitRepository();
+
+        TaskInfo taskInfo = trackerIntegrationService.getTaskFromSettings(active.getId(), taskId);
+
+        TaskResponse response = new TaskResponse();
+        response.setId(taskId);
+        response.setName(taskInfo.getTitle());
+        response.setDescription(taskInfo.getDescription());
+        response.setUrl(buildTaskUrlForTask(active.getId(), taskId));
+        return response;
+    }
+
+    @Tool(description = """
+    Updates an existing task in the issue tracker.
+    Parameters:
+    - taskId: External task ID
+    - title: New task title (optional)
+    - description: New description (optional)
+    Returns: Updated task details.
+    """)
+    public TaskResponse updateTaskInTracker(
+            @ToolParam(description = "External task ID") String taskId,
+            @ToolParam(description = "New task title", required = false) String title,
+            @ToolParam(description = "New task description (Markdown)", required = false) String description,
+            @ToolParam(description = "New task tags (comma-separated)", required = false) String tags
+    ) {
+        var active = gitRepositoryService.getDocumentationGitRepository();
+
+        List<String> tagList = tags != null ? Arrays.asList(tags.split(",")) : List.of();
+        // Trim whitespace from each tag
+        tagList = tagList.stream().map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toList());
+
+        trackerIntegrationService.updateTaskFromSettings(
+                active.getId(),
+                taskId,
+                new TaskUpdateRequest(title, description, tagList)
+        );
+
+        return getTaskFromTracker(taskId);
+    }
+
+    @Tool(description = """
+    Deletes (or archives) a task from the issue tracker.
+    Parameters:
+    - taskId: External task ID
+    Returns: Confirmation of successful deletion/archivation.
+    Note: Behavior depends on tracker capabilities (e.g., Yandex Tracker archives tasks).
+    """)
+    public void deleteTaskFromTracker(
+            @ToolParam(description = "External task ID") String taskId
+    ) {
+        var active = gitRepositoryService.getDocumentationGitRepository();
+
+        trackerIntegrationService.deleteTaskFromSettings(active.getId(), taskId);
+    }
+
+    @Tool(description = """
+    Returns the active documentation repository configured for task tracking.
+    Only repositories with type=DOCUMENTATION, status=OK, and enabled=true are considered.
+    """)
+    public McpGitRepoView getActiveDocumentationRepository() {
+        return gitRepositoryService.getList().stream()
+                .filter(repo -> repo.getType() == GitRepoType.DOCUMENTATION)
+                .filter(repo -> "OK".equals(repo.getStatus()))
+                .filter(repo -> Boolean.TRUE.equals(repo.getEnabled()))
+                .findFirst()
+                .map(repo -> new McpGitRepoView(
+                        repo.getId(),
+                        repo.getUrl(),
+                        repo.getLocalPath(),
+                        repo.getEnabled(),
+                        repo.getStatus(),
+                        repo.getAuthType() != null ? repo.getAuthType().name() : null,
+                        repo.getType() != null ? repo.getType().name() : null
+                ))
+                .orElseThrow(() -> new IllegalStateException("No active documentation repository found."));
+    }
+    @Tool(description = """
+    Retrieves all documentation pages linked to a specific task.
+    Parameters:
+    - taskId: External task ID
+    Returns: List of relative paths to documentation pages.
+    """)
+    public List<String> getPagesLinkedToTask(
+            @ToolParam(description = "External task ID") String taskId
+    ) {
+        return taskDocumentationService.getPagePathsByExternalTaskId(taskId);
+    }
+
+    // Вспомогательный метод для построения URL задачи по ID репозитория
+    private String buildTaskUrlForTask(String repositoryId, String taskId) {
+        try {
+            TrackerSettingsDto settings = trackerSettingsService.getTrackerSettings(repositoryId);
+            return buildTaskUrl(settings.getTrackerType(), settings.getBaseUrl(), settings.getProjectId(), taskId);
+        } catch (Exception e) {
+            log.error("Error building task URL for repository {} and task {}", repositoryId, taskId, e);
+            return null;
+        }
+    }
+
+    // Вспомогательный метод для построения URL задачи
+    private String buildTaskUrl(pro.axenix_innovation.axenapi.web.entity.TrackerType trackerType, String baseUrl, String projectId, String taskId) {
+        // Используем билдер ссылок из реестра, если доступен
+        var linkBuilder = taskTrackerToolServiceRegistry.getLinkBuilder(trackerType);
+        if (linkBuilder != null) {
+            return linkBuilder.buildLink(baseUrl, projectId, taskId);
+        }
+
+        // Обработка специфичных случаев, таких как Yandex Tracker
+        if (trackerType == pro.axenix_innovation.axenapi.web.entity.TrackerType.YANDEX_TRACKER) {
+            String webInterfaceUrl = "https://tracker.yandex.ru";
+
+            if (taskId.contains("-") && !taskId.startsWith("-") && !taskId.endsWith("-")) {
+                return webInterfaceUrl + "/" + taskId;
+            } else {
+                if (projectId == null || projectId.isBlank()) {
+                    log.warn("Project ID is required for Yandex Tracker link when task ID doesn't contain queue key");
+                    return null;
+                }
+                return webInterfaceUrl + "/" + projectId + "-" + taskId;
+            }
+        }
+
+        // Резервный вариант построения URL
+        return baseUrl + "/task/" + taskId;
+    }
+
 }
 

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.context.MessageSource;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 import pro.axenix_innovation.axenapi.web.exception.eventGraph.OpenAPISpecParseException;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.EventDTO;
@@ -11,20 +12,23 @@ import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class OpenAPIToEventGraphFacadeTest {
 
+    private MessageHelper messageHelper;
+
     @BeforeEach
     void setUp() {
-        MessageSource messageSource = Mockito.mock(MessageSource.class);
-        Mockito.when(messageSource.getMessage(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        MessageHelper.setStaticMessageSource(messageSource);
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(Mockito.anyString(), Mockito.any())).thenReturn("stub message");
+        when(messageHelper.getMessage(Mockito.any(AppCodeMessageKey.class), Mockito.any())).thenReturn("stub message");
     }
     @Test
     void test_outgoing_event_and_link_have_tag_1event() throws OpenAPISpecParseException {
@@ -47,7 +51,7 @@ class OpenAPIToEventGraphFacadeTest {
                 tags: ["1event"]
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -197,7 +201,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -309,7 +313,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -368,7 +372,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -418,7 +422,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -468,7 +472,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -518,7 +522,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -576,7 +580,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -644,7 +648,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();
@@ -699,7 +703,7 @@ class OpenAPIToEventGraphFacadeTest {
         }
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(spec, messageHelper);
         assertNotNull(facade, "EventGraphFacade не должен быть null");
 
         EventGraphDTO graphDTO = facade.eventGraph();

@@ -4,12 +4,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import pro.axenix_innovation.axenapi.web.exception.*;
-import java.util.Arrays;
-import java.util.Map;
 import pro.axenix_innovation.axenapi.web.exception.docs.*;
 import pro.axenix_innovation.axenapi.web.exception.downloadFile.DownloadFileException;
 import pro.axenix_innovation.axenapi.web.exception.downloadFile.FileNotFoundException;
@@ -23,6 +22,7 @@ import pro.axenix_innovation.axenapi.web.model.BaseResponse;
 import pro.axenix_innovation.axenapi.web.model.ErrorDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
+import static org.eclipse.jetty.http.HttpStatus.Code.BAD_REQUEST;
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
 
 @Slf4j
@@ -156,19 +156,6 @@ public class ControllerExceptionHandler {
                         .build());
     }
 
-    @ExceptionHandler(GitException.class)
-    public ResponseEntity handleGitException(GitException e) {
-        var appCodeMessageKey = e.getAppCodeMessageKey();
-        log.error(messageHelper.getMessage(appCodeMessageKey.getMessageKey(), e.getMessage()), e);
-
-        return ResponseEntity.status(e.getHttpStatus()).body(
-                BaseResponse.builder()
-                        .code(appCodeMessageKey.getCode())
-                        .message(messageHelper.getMessage(appCodeMessageKey.getMessageKey(), e.getMessage()))
-                        .build()
-        );
-    }
-
     @ExceptionHandler(GitBranchesException.class)
     public ResponseEntity handleGitBranchesException(GitBranchesException e) {
         var appCodeMessageKey = e.getAppCodeMessageKey();
@@ -191,6 +178,19 @@ public class ControllerExceptionHandler {
                 .build();
 
         return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(GitException.class)
+    public ResponseEntity handleGitException(GitException e) {
+        var appCodeMessageKey = e.getAppCodeMessageKey();
+        log.error(messageHelper.getMessage(appCodeMessageKey.getMessageKey(), e.getMessage()), e);
+
+        return ResponseEntity.status(e.getHttpStatus()).body(
+                BaseResponse.builder()
+                        .code(appCodeMessageKey.getCode())
+                        .message(messageHelper.getMessage(appCodeMessageKey.getMessageKey(), e.getMessage()))
+                        .build()
+        );
     }
 
     @ExceptionHandler(GitAuthorizationException.class)
@@ -217,11 +217,54 @@ public class ControllerExceptionHandler {
 
 
     @ExceptionHandler(GitRepositoryException.class)
-    public ResponseEntity handleGitRepositoryException(GitRepositoryException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+    public ResponseEntity<?> handleGitRepositoryException(GitRepositoryException e) {
+        String message = e.getMessage();
+
+        // Случай 1: невалидный URL
+        if (message != null && message.contains("valid URL")) {
+            return ResponseEntity.badRequest().body(
+                    BaseResponse.builder()
+                            .code(RESP_BAD_REQUEST.getCode())
+                            .message(messageHelper.getMessage(RESP_BAD_REQUEST.getMessageKey(), message))
+                            .build()
+            );
+        }
+
+        // Случай 2: Недействительный или истекший токен
+        if (message != null && message.contains("Invalid or expired Git token")) {
+            return ResponseEntity.badRequest().body(
+                    BaseResponse.builder()
+                            .code(ERROR_INVALID_GIT_TOKEN.getCode())
+                            .message(message)
+                            .build()
+            );
+        }
+
+        // Случай 3: URL уже существует
+        if (message != null && message.contains("Repository with this URL already exists")) {
+            return ResponseEntity.badRequest().body(
+                    BaseResponse.builder()
+                            .code(RESP_BAD_REQUEST.getCode())
+                            .message(message)
+                            .build()
+            );
+        }
+
+        // Случай 3: local_path не уникален
+        if (message != null && message.contains("local_path must be unique")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(
+                    BaseResponse.builder()
+                            .code(RESP_CONFLICT.getCode())
+                            .message(messageHelper.getMessage(RESP_CONFLICT.getMessageKey(), message))
+                            .build()
+            );
+        }
+
+        // Случай 4: всё остальное — действительно неожиданная ошибка
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
                 BaseResponse.builder()
                         .code(RESP_UNEXPECTED_ERROR.getCode())
-                        .message(messageHelper.getMessage(RESP_UNEXPECTED_ERROR.getMessageKey(), e.getMessage()))
+                        .message(messageHelper.getMessage(RESP_UNEXPECTED_ERROR.getMessageKey(), message))
                         .build()
         );
     }
@@ -275,7 +318,7 @@ public class ControllerExceptionHandler {
         return ResponseEntity.status(e.getStatus())
                 .body(BaseResponse.builder()
                         .code(e.getAppCodeMessageKey().getCode())
-                        .message(e.getMessage())
+                        .message(messageHelper.getMessage(e.getAppCodeMessageKey().getMessageKey(), e.getMessage()))
                         .build());
     }
 
@@ -295,4 +338,68 @@ public class ControllerExceptionHandler {
                         .build());
     }
 
+    @ExceptionHandler(GitNetworkException.class)
+    public ResponseEntity<BaseResponse> handleGitNetworkException(GitNetworkException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).contentType(MediaType.APPLICATION_JSON)
+                .body(BaseResponse.builder()
+                        .code(e.getAppCodeMessageKey().getCode())
+                        .message(messageHelper.getMessage(e.getAppCodeMessageKey().getMessageKey(), e.getMessage()))
+                        .build());
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<BaseResponse> handleIllegalState(IllegalStateException e) {
+        String messageKey = e.getMessage();
+        BaseResponse error = BaseResponse.builder()
+                .code(RESP_ERROR_REQUEST.getCode()) // например, 50000
+                .message(messageHelper.getMessage(messageKey))
+                .status("ERROR")
+                .build();
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
+
+    @ExceptionHandler(org.eclipse.jgit.errors.TransportException.class)
+    public ResponseEntity<BaseResponse> handleTransportException(org.eclipse.jgit.errors.TransportException e) {
+        log.warn("JGit transport error: {}", e.getMessage());
+
+        BaseResponse error = BaseResponse.builder()
+                .code(RESP_ERROR_UPDATE_REPOSITORY.getCode()) // используем специфический код для ошибок репозитория
+                .message(messageHelper.getMessage("axenapi.error.network.connection.failed"))
+                .status("ERROR")
+                .build();
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+    }
+
+    @ExceptionHandler({java.net.ConnectException.class, java.net.UnknownHostException.class})
+    public ResponseEntity<BaseResponse> handleNetworkExceptions(Exception e) {
+        log.warn("Network connection error: {}", e.getMessage());
+
+        BaseResponse error = BaseResponse.builder()
+                .code(RESP_ERROR_UPDATE_REPOSITORY.getCode())
+                .message(messageHelper.getMessage("axenapi.error.network.connection.failed"))
+                .status("ERROR")
+                .build();
+
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<BaseResponse> handleRuntime(RuntimeException e) {
+        String messageKey = e.getMessage();
+        if (messageKey != null && messageKey.startsWith("axenapi.")) {
+            BaseResponse error = BaseResponse.builder()
+                    .code(RESP_ERROR_REQUEST.getCode())
+                    .message(messageHelper.getMessage(messageKey))
+                    .status("ERROR")
+                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+        }
+        BaseResponse error = BaseResponse.builder()
+                .code(RESP_ERROR_REQUEST.getCode())
+                .message(messageHelper.getMessage("axenapi.error.unexpected"))
+                .status("ERROR")
+                .build();
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    }
 }

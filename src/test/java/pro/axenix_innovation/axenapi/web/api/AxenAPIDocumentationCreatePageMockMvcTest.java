@@ -1,8 +1,9 @@
 package pro.axenix_innovation.axenapi.web.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,28 +16,29 @@ import pro.axenix_innovation.axenapi.web.entity.GitRepo;
 import pro.axenix_innovation.axenapi.web.entity.GitRepoType;
 import pro.axenix_innovation.axenapi.web.model.CreateDocumentPageRequest;
 import pro.axenix_innovation.axenapi.web.model.DocumentPageKind;
-import pro.axenix_innovation.axenapi.web.service.DocumentationService;
+import pro.axenix_innovation.axenapi.web.service.LocalDocumentationProvider;
+import pro.axenix_innovation.axenapi.web.service.IndexJsonService;
 import pro.axenix_innovation.axenapi.web.service.git.GitRepositoryService;
 import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Comparator;
-
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 public class AxenAPIDocumentationCreatePageMockMvcTest {
 
     private static Path TEST_REPO_ROOT;
+
+    @TempDir
+    Path tempDir;
 
     @Autowired
     private MockMvc mockMvc;
@@ -51,8 +53,10 @@ public class AxenAPIDocumentationCreatePageMockMvcTest {
     private LocalGitRepositoryService localGitRepositoryService;
 
     @Autowired
-    private DocumentationService documentationService;
+    private LocalDocumentationProvider localDocumentationProvider;
 
+    @Autowired
+    private IndexJsonService indexJsonService;
     private String buildCreatePageJson(String target, String name, DocumentPageKind kind) throws Exception {
         CreateDocumentPageRequest req = new CreateDocumentPageRequest();
         req.setTargetDirectory(target);
@@ -63,13 +67,13 @@ public class AxenAPIDocumentationCreatePageMockMvcTest {
 
     @Test
     void createPage_shouldReturn400_whenRepositoryNotFound() throws Exception {
+        when(localGitRepositoryService.isRepositoryExists()).thenReturn(true);
         when(gitRepositoryService.getDocumentationGitRepository()).thenReturn(null);
 
         String json = buildCreatePageJson("documentation/article/section1", "Test Page", DocumentPageKind.MARKDOWN);
 
         mockMvc.perform(post("/documentation/pages")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(AppCodeMessageKey.REPOSITORY_NOT_FOUND.getCode()));
@@ -77,13 +81,9 @@ public class AxenAPIDocumentationCreatePageMockMvcTest {
 
     @Test
     void createPage_shouldReturn201_andCreateFiles() throws Exception {
-        // set a safe test repository root under build/
-        TEST_REPO_ROOT = Paths.get("build/test-docs-repo").toAbsolutePath().normalize();
+
+        TEST_REPO_ROOT = tempDir.resolve("test-docs-repo");
         Files.createDirectories(TEST_REPO_ROOT);
-        // inject test baseDir into service
-        var field = DocumentationService.class.getDeclaredField("baseDir");
-        field.setAccessible(true);
-        field.set(documentationService, TEST_REPO_ROOT);
 
         when(gitRepositoryService.getDocumentationGitRepository()).thenReturn(
                 GitRepo.builder()
@@ -94,6 +94,7 @@ public class AxenAPIDocumentationCreatePageMockMvcTest {
                         .build()
         );
         when(localGitRepositoryService.isRepositoryExists()).thenReturn(true);
+        when(localGitRepositoryService.getRepositoryLocalPath()).thenReturn(TEST_REPO_ROOT.toString()); // ← КЛЮЧЕВОЕ!
 
         String target = "documentation/article/section1";
         String pageName = "TestPage";
@@ -101,7 +102,6 @@ public class AxenAPIDocumentationCreatePageMockMvcTest {
 
         MvcResult result = mockMvc.perform(post("/documentation/pages")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
@@ -110,16 +110,15 @@ public class AxenAPIDocumentationCreatePageMockMvcTest {
                 .andExpect(jsonPath("$.pagePath").exists())
                 .andReturn();
 
-        String relativePath = objectMapper.readTree(result.getResponse().getContentAsString())
+        String pagePath = objectMapper.readTree(result.getResponse().getContentAsString())
                 .get("pagePath").asText();
 
-        Path pageFile = TEST_REPO_ROOT.resolve(relativePath);
-        Path pageDir = pageFile.getParent();
-        Path indexJson = pageDir.resolve("_index.json");
+        String normalizedPagePath = pagePath.replace('\\', '/').replaceFirst("^/+", "");
+        Path pageFile = TEST_REPO_ROOT.resolve(normalizedPagePath);
 
-        // assert files are created
-        org.assertj.core.api.Assertions.assertThat(Files.exists(pageFile)).as("page file exists").isTrue();
-        org.assertj.core.api.Assertions.assertThat(Files.exists(indexJson)).as("index.json exists").isTrue();
+        assertTrue(Files.exists(pageFile), "Файл страницы должен существовать");
+
+        assertTrue(Files.exists(TEST_REPO_ROOT.resolve("_index.json")), "Корневой _index.json должен существовать");
     }
 
     @Test

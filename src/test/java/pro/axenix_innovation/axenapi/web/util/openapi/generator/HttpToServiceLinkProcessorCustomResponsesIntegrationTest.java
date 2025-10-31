@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
 import pro.axenix_innovation.axenapi.web.model.*;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -28,9 +30,14 @@ public class HttpToServiceLinkProcessorCustomResponsesIntegrationTest {
     private NodeDTO toNode;
     private EventDTO event;
     private LinkDTO link;
+    private MessageHelper messageHelper;
 
     @BeforeEach
     void setUp() {
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(anyString(), any())).thenReturn("stub message");
+        when(messageHelper.getMessage(any(AppCodeMessageKey.class), any())).thenReturn("stub message");
+
         httpToServiceLinkProcessor = new HttpToServiceLinkProcessor();
         openApiMap = new HashMap<>();
         
@@ -96,7 +103,7 @@ public class HttpToServiceLinkProcessorCustomResponsesIntegrationTest {
         ));
 
         // WHEN
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // THEN
         Map<String, ApiResponse> responses = getResponses();
@@ -117,7 +124,7 @@ public class HttpToServiceLinkProcessorCustomResponsesIntegrationTest {
         ));
 
         // WHEN
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // THEN
         Map<String, ApiResponse> responses = getResponses();
@@ -146,7 +153,7 @@ public class HttpToServiceLinkProcessorCustomResponsesIntegrationTest {
         ));
 
         // WHEN
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // THEN
         Map<String, ApiResponse> responses = getResponses();

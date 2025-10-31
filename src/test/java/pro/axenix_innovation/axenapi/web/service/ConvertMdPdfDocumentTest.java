@@ -20,7 +20,7 @@ import static org.mockito.Mockito.when;
 
 public class ConvertMdPdfDocumentTest {
     private static final String RESOURCES_PATH = "src/test/resources/MD/documents/";
-    private static final String OUTPUT_PATH = "test-output/";
+    private static final String OUTPUT_PATH = "build/test-results/convert-md-pdf/";
 
     private ConvertMdPdfDocumentService converter;
 

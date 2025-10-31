@@ -2,11 +2,13 @@ package pro.axenix_innovation.axenapi.web.util;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.models.OpenAPI;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Component;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
+import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 import pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiGeneratorFacade;
 
 import java.util.HashMap;
@@ -16,7 +18,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Component
+@RequiredArgsConstructor
 public class EventGraphStorage {
+    private final MessageHelper messageHelper;
+    private final OpenApiGeneratorFacade openApiGeneratorFacade;
 
     // подготовленная информация по актуальному графу
     private EventGraphFacade eventGraphFacade;
@@ -29,7 +34,7 @@ public class EventGraphStorage {
 
         try {
             specs.putAll(
-                OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraphFacade)
+                openApiGeneratorFacade.getOpenAPISpecifications(eventGraphFacade)
             );
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
@@ -54,12 +59,11 @@ public class EventGraphStorage {
             .stream()
             .filter(l -> servicesById.containsKey(l.getToId()))
             .filter(l -> httpById.containsKey(l.getFromId()))
-            .map(l ->
-                Pair.of(
-                    servicesById.get(l.getToId()),
-                    httpById.get(l.getFromId())
-                )
-            )
+            .map(l -> {
+                NodeDTO serviceNode = servicesById.get(l.getToId());
+                NodeDTO httpNode = httpById.get(l.getFromId());
+                return Pair.of(serviceNode, httpNode);
+            })
             .collect(Collectors.groupingBy(
                 p -> p.getKey().getName(),
                 Collectors.mapping(

@@ -1,0 +1,86 @@
+{
+  "openapi" : "3.0.1",
+  "info" : {
+    "title" : "service_no_common_consume_topics_common_events_common_outgoing_topics_2",
+    "description" : "AxenAPI Specification for a service that consume an event from a single Kafka topic",
+    "version" : "1.0.0"
+  },
+  "paths" : {
+    "/kafka/group1/topicConsumeKafka_2/EventConsumeKafka" : {
+      "post" : {
+        "responses" : {
+          "200" : {
+            "description" : "Event sent successfully"
+          }
+        }
+      },
+      "x-axenapi-uuid" : "b2c3d4e5-f678-9012-3456-7890abcdef04"
+    },
+    "/rabbitmq/topicConsumeRabbitMQ_2/EventConsumeRabbitMQ" : {
+      "post" : {
+        "responses" : {
+          "200" : {
+            "description" : "Event sent successfully"
+          }
+        }
+      },
+      "x-axenapi-uuid" : "b2c3d4e5-f678-9012-3456-7890abcdef06"
+    },
+    "/jms/topicConsumeJMS_2/EventConsumeJMS" : {
+      "post" : {
+        "responses" : {
+          "200" : {
+            "description" : "Event sent successfully"
+          }
+        }
+      },
+      "x-axenapi-uuid" : "b2c3d4e5-f678-9012-3456-7890abcdef08"
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "EventConsumeJMS" : {
+        "type" : "object",
+        "x-incoming" : {
+          "topics" : [ "topicConsumeJMS_2" ]
+        },
+        "x-axenapi-uuid" : "a1b2c3d4-1234-5678-1234-567890abcde4"
+      },
+      "EventOutgoingKafka" : {
+        "type" : "object",
+        "x-axenapi-uuid" : "c3d4e5f6-7890-1234-5678-90abcdef012a",
+        "x-outgoing" : {
+          "topics" : [ "KAFKA/topicOutKafka" ]
+        }
+      },
+      "EventConsumeRabbitMQ" : {
+        "type" : "object",
+        "x-incoming" : {
+          "topics" : [ "topicConsumeRabbitMQ_2" ]
+        },
+        "x-axenapi-uuid" : "a1b2c3d4-1234-5678-1234-567890abcde3"
+      },
+      "EventOutgoingJMS" : {
+        "type" : "object",
+        "x-axenapi-uuid" : "a1b2c3d4-1234-5678-1234-567890abcde1",
+        "x-outgoing" : {
+          "topics" : [ "JMS/topicOutJMS" ]
+        }
+      },
+      "EventConsumeKafka" : {
+        "type" : "object",
+        "x-incoming" : {
+          "topics" : [ "topicConsumeKafka_2" ]
+        },
+        "x-axenapi-uuid" : "a1b2c3d4-1234-5678-1234-567890abcde2"
+      },
+      "EventOutgoingRabbitMQ" : {
+        "type" : "object",
+        "x-axenapi-uuid" : "12345678-90ab-cdef-1234-567890abcdef",
+        "x-outgoing" : {
+          "topics" : [ "RABBITMQ/topicOutRabbitMQ" ]
+        }
+      }
+    }
+  }
+}

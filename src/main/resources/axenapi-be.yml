@@ -3,6 +3,77 @@ info:
   title: EventGraph API
   version: 1.0.0
 paths:
+  /importEventGraphFromRepo:
+    post:
+      tags:
+        - Git
+      summary: Импорт графа и документации из репозитория
+      description: |
+        По входным данным авторизуется в Git-репозитории, клонирует проект, ищет папку `_eventgraph` и файл `eventgraph.json`.
+        - Если авторизация не удалась — возвращает 400 (проблема авторизации).
+        - Если в корне репозитория отсутствует папка `_eventgraph` — возвращает 400 (неверный формат репозитория).
+        - В случае успеха возвращает содержимое `eventgraph.json` как EventGraphDTO с кодом 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                repository:
+                  type: string
+                  description: URL Git-репозитория (https/ssh)
+                  example: https://git.example.com/group/project.git
+                authType:
+                  type: string
+                  description: Способ авторизации
+                  enum: [ TOKEN, BASIC, NONE ]
+                  default: TOKEN
+                token:
+                  type: string
+                  description: Токен доступа (для authType=TOKEN). Может также приходить в заголовке Authorization
+                username:
+                  type: string
+                  description: Логин (для authType=BASIC)
+                password:
+                  type: string
+                  description: Пароль (для authType=BASIC)
+              required:
+                - repository
+                - authType
+      parameters:
+        - in: header
+          name: Authorization
+          required: false
+          schema:
+            type: string
+          description: Токен авторизации, например "Bearer ghp_xxx". Имеет приоритет над полем token.
+      responses:
+        '200':
+          description: Успешный импорт EventGraphDTO из eventgraph.json
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventGraphDTO'
+        '400':
+          description: Ошибка авторизации или неверный формат репозитория
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BaseResponse'
+                  - type: object
+                    properties:
+                      reason:
+                        type: string
+                        description: Детализация причины (authorization_failed | invalid_repo_format)
+                        example: authorization_failed
+        '500':
+          description: Внутренняя ошибка при импорте
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
   /addServiceToGraph:
     post:
       tags:
@@ -625,6 +696,58 @@ paths:
                   message:
                     type: string
                     example: "Failed to generate PDF documentation"
+  /download/{type}/{taskId}:
+    get:
+      tags:
+        - Download
+      summary: Download documentation by type
+      parameters:
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - docx
+              - pdf
+              - markdown
+          description: exporting documentation type
+        - name: taskId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: file successfully retrieved
+          content:
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema:
+                type: string
+                format: binary
+
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+            text/markdown:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: file not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Error while reading blob
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
   /download/docx/{fileId}.docx:
     get:
       tags:
@@ -1127,7 +1250,13 @@ paths:
     patch:
       tags:
         - Git
-      summary: Включение/отключение выбранного репозитория
+      summary: Включение/отключение выбранного репозитория и переключение локальной копии
+      description: |
+        Включает или отключает указанный репозиторий. При включении:
+        - автоматически деактивирует ранее активный репозиторий того же типа;
+        - проверяет локальную копию документации: если отсутствует или не совпадает с активным удалённым репозиторием — локальная копия будет пересоздана;
+        - при совпадении — выполняется обновление локальной копии (fetch + rebase);
+        - после успешного переключения контекст документации обновляется.
       parameters:
         - name: id
           in: path
@@ -1142,8 +1271,24 @@ paths:
       responses:
         '200':
           description: Выбранный репозиторий успешно включен/отключен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitRepoDto'
         '404':
           description: Репозиторий не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '409':
+          description: Конфликт при обновлении локальной копии (например, конфликты rebase)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при переключении репозитория (клонирование/обновление)
           content:
             application/json:
               schema:
@@ -1357,6 +1502,49 @@ paths:
                   error:
                     type: string
                     example: "Internal server error while creating branch"
+  /documentation/git/info:
+    get:
+      tags:
+        - Git
+      summary: Получение информации о текущем репозитории
+      description: >
+        Возвращает статус активного репозитория, включая данные о ветках, коммитах и несохранённых изменениях.
+        Если передан путь к файлу, дополнительно проверяется наличие несохранённых изменений в этом файле.
+      parameters:
+        - in: query
+          name: filePath
+          required: false
+          schema:
+            type: string
+          description: Относительный путь к текущему открытому файлу документации
+      responses:
+        "200":
+          description: Информация о состоянии репозитория
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitRepositoryInfo"
+        "404":
+          description: Репозиторий не найден
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Active repository not found"
+        "500":
+          description: Ошибка при получении информации о репозитории
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Failed to read repository status"
+
   /documentation/pages:
     post:
       tags:
@@ -1621,6 +1809,49 @@ paths:
                 $ref: '#/components/schemas/BaseResponse'
 
   /documentation/pages/file:
+    get:
+      tags:
+        - DocumentationReadOnly
+      summary: Получение файла со страницы документации
+      description: >
+        Возвращает файл из каталога документации по относительному пути.
+        Поддерживает скачивание и предпросмотр в браузере.
+      parameters:
+        - name: filePath
+          in: query
+          required: true
+          schema:
+            type: string
+          description: "Относительный путь к файлу от корня документации"
+          example: "section1/screenshot.png"
+      responses:
+        '200':
+          description: Файл успешно получен
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Файл не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при получении файла
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
     post:
       tags:
         - Documentation
@@ -1628,6 +1859,14 @@ paths:
       description: >
         Сохраняет загруженный файл в каталог 'files' рядом со страницей документации.
         Индексирует этот файл
+      parameters:
+        - name: targetFileDirectory
+          in: query
+          required: true
+          schema:
+            type: string
+          description: "Относительный путь к каталогу со страницей документации"
+          example: "section1"
       requestBody:
         required: true
         content:
@@ -1639,13 +1878,8 @@ paths:
                   type: string
                   format: binary
                   description: "Файл для загрузки"
-                targetFileDirectory:
-                  type: string
-                  description: "Относительный путь к каталогу со страницей документации"
-                  example: "section1"
               required:
                 - file
-                - targetFileDirectory
       responses:
         '201':
           description: Файл успешно добавлен
@@ -1738,7 +1972,7 @@ paths:
   /documentation/tree/byPath:
     post:
       tags:
-        - Documentation
+        - DocumentationReadOnly
       summary: Построение дерева документации по пути к странице
       description: >
         Принимает путь к странице документации и возвращает информацию о всех уровнях дерева
@@ -1786,7 +2020,7 @@ paths:
   /documentation/tree/level:
     post:
       tags:
-        - Documentation
+        - DocumentationReadOnly
       summary: Получение информации об уровне документации
       description: >
         Принимает путь до уровня (каталога) документации и возвращает информацию о каждой странице
@@ -1830,6 +2064,98 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BaseResponse'
+
+  /documentation/page/{uuid}:
+    get:
+      tags:
+        - DocumentationReadOnly
+      summary: Получение страницы документации по UUID
+      description: >
+        Возвращает информацию о странице документации по её UUID.
+        Включает относительное расположение файла и UUID страницы.
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID страницы документации
+          example: "48f44905-8dfc-42dc-a214-f82d13ff7aaf"
+      responses:
+        '200':
+          description: Информация о странице успешно получена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentationPageByUuidResponse'
+        '404':
+          description: Страница с указанным UUID не найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentationPageUuid404Response'
+        '500':
+          description: Внутренняя ошибка при получении страницы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /documentation/search:
+    get:
+      tags:
+        - DocumentationReadOnly
+      summary: Поиск страниц по названию
+      description: Выполняет регистронезависимый частичный поиск по названиям страниц в документации
+      operationId: searchDocumentationPages
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+          description: Строка поиска (минимум 1 символ, максимум 100 символов)
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            default: 0
+          description: Номер страницы (начиная с 0)
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 10
+          description: Размер страницы (по умолчанию 10 элементов)
+      responses:
+        '200':
+          description: Успешно найдены результаты поиска
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageDocumentationSearchResult'
+        '400':
+          description: Неверный запрос (пустой или слишком длинный query)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
   /git/update:
     post:
       tags:
@@ -1890,6 +2216,257 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BaseResponse'
+  /git/push/{branchName}:
+    post:
+      tags:
+        - Git
+      summary: Push ветки в удаленный репозиторий
+      parameters:
+        - name: branchName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Push ветки выполнен успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при push
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /git/merge/{branchName}:
+    post:
+      tags:
+        - Git
+      summary: Merge {branchName} с текущей веткой
+      parameters:
+        - name: branchName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Merge выполнен успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '405':
+          description: Конфликт
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при выполнении merge
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+  /git/rebase/{branchName}:
+    post:
+      tags:
+        - Git
+      summary: Rebase {branchName} на текущую ветку
+      parameters:
+        - name: branchName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Rebase выполнен успешно
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '400':
+          description: Некорректные параметры запроса
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при выполнении rebase
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /projects/{projectId}/repository/tree:
+    get:
+      tags:
+        - GitLab
+      summary: Получить дерево репозитория
+      description: Возвращает структуру каталогов и файлов в указанной ветке или теге репозитория.
+      operationId: getRepositoryTree
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: path
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Подкаталог, для которого нужно получить дерево
+        - name: ref
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя ветки, тега или коммита
+        - name: recursive
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+        - name: perPage
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 100
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 1
+      responses:
+        '200':
+          description: Успешно возвращено дерево репозитория
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GitLabTreeEntry'
+        '404':
+          description: Проект или путь не найден
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /projects/{projectId}/repository/files/{filePath}:
+    get:
+      tags:
+        - GitLab
+      summary: Получить метаданные и содержимое файла в base64
+      description: Возвращает информацию о файле и его содержимое в виде base64-строки.
+      operationId: getFileContent
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Путь к файлу, включая расширение (например, docs/README.md)
+        - name: ref
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя ветки, тега или коммита
+      responses:
+        '200':
+          description: Успешно возвращено содержимое файла
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitLabFileContent'
+        '404':
+          description: Файл не найден
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /projects/{projectId}/repository/files/{filePath}/raw:
+    get:
+      tags:
+        - GitLab
+      summary: Получить сырое содержимое файла как текст
+      description: Возвращает содержимое файла в виде обычного текста (UTF-8).
+      operationId: getFileContentRaw
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Путь к файлу, включая расширение
+        - name: ref
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Имя ветки, тега или коммита
+      responses:
+        '200':
+          description: Успешно возвращён текст файла
+          content:
+            text/plain;charset=UTF-8:
+              schema:
+                type: string
+        '404':
+          description: Файл не найден
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /tracker-types:
+    $ref: 'axenapi-be-repository-tracker.yml#/paths/~1tracker-types'
+
+  /git/{repositoryId}/tracker-settings:
+    $ref: 'axenapi-be-repository-tracker.yml#/paths/~1git~1{repositoryId}~1tracker-settings'
+
+  /git/{repositoryId}/tracker-settings/projects:
+    $ref: 'axenapi-be-repository-tracker.yml#/paths/~1git~1{repositoryId}~1tracker-settings~1projects'
+
+  /git/{repositoryId}/tasks:
+    $ref: 'axenapi-be-repository-tracker.yml#/paths/~1git~1{repositoryId}~1tasks'
+
+  /git/{repositoryId}/tasks/{taskId}:
+    $ref: 'axenapi-be-repository-tracker.yml#/paths/~1git~1{repositoryId}~1tasks~1{taskId}'
+
+  /git/pages/tasks:
+    $ref: 'axenapi-be-repository-tracker.yml#/paths/~1git~1pages~1tasks'
+
+  /git/tasks/pages:
+    $ref: 'axenapi-be-repository-tracker.yml#/paths/~1git~1tasks~1pages'
 
 components:
   schemas:
@@ -2081,6 +2658,11 @@ components:
             type: string
             format: uuid
           uniqueItems: true
+        documentationFileLinks:
+          description: "List of documentation files related to this node (service, topic, http)."
+          type: array
+          items:
+            type: string
     LinkDTO:
       description: Link between two nodes in the EventGraph.
       type: object
@@ -2559,6 +3141,12 @@ components:
           type: string
         status:
           type: string
+        trackerUrl:
+          type: string
+        trackerToken:
+          type: string
+        localPath:
+          type: string
         enabled:
           type: boolean
           x-field-extra-annotation: "@jakarta.validation.constraints.NotNull"
@@ -2924,6 +3512,41 @@ components:
         - has_children
         - order
 
+    DocumentationPageByUuidResponse:
+      type: object
+      description: "Ответ с информацией о странице документации по UUID"
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: "UUID страницы документации"
+          example: "48f44905-8dfc-42dc-a214-f82d13ff7aaf"
+        filePath:
+          type: string
+          description: "Относительный путь к файлу страницы"
+          example: "API/Authentication/OAuth.md"
+        content:
+          type: string
+          description: "Содержимое документа"
+        title:
+          type: string
+          description: "Название страницы"
+          example: "OAuth Authentication"
+        tags:
+          type: array
+          description: "Теги страницы"
+          items:
+            type: string
+          example: [ "api", "authentication", "oauth" ]
+        linkedObjects:
+          type: array
+          description: "Связанные объекты графа"
+          items:
+            $ref: '#/components/schemas/LinkedObject'
+      required:
+        - uuid
+        - filePath
+
     LinkedObject:
       type: object
       description: "Связанный объект (из поля linked_objects в _index.json)"
@@ -2944,3 +3567,270 @@ components:
       required:
         - type
         - id
+
+    GitRepositoryInfo:
+      type: object
+      properties:
+        repositoryName:
+          type: string
+          example: axenapi
+        repositoryId:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        hasLocalRepository:
+          type: boolean
+          example: true
+        localRepositoryPath:
+          type: string
+          example: "src/main/resources/repos/axenapi"
+        hasUncommittedChanges:
+          type: boolean
+          example: false
+        hasUnsavedFileChanges:
+          type: boolean
+          example: true
+        unsavedFiles:
+          type: array
+          items:
+            type: string
+          example: [ "README.md", "openapi.yaml" ]
+        branches:
+          type: array
+          items:
+            $ref: "#/components/schemas/BranchInfo"
+        isSync:
+          type: boolean
+    DocumentationPageUuid404Response:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "ERROR"
+        message:
+          type: string
+          example: "Страница с указанным UUID не найдена"
+        uuid:
+          type: string
+          format: uuid
+          description: UUID запрошенной страницы
+          example: "48f44905-8dfc-42dc-a214-f82d13ff7aaf"
+        code:
+          type: integer
+          description: Message code
+          example: 40401
+
+    # Repository Tracker schemas
+    TrackerSettingsDto:
+      $ref: 'axenapi-be-repository-tracker.yml#/components/schemas/TrackerSettingsDto'
+
+    TrackerSettingsConnectionRequest:
+      $ref: 'axenapi-be-repository-tracker.yml#/components/schemas/TrackerSettingsConnectionRequest'
+
+    TrackerType:
+      $ref: 'axenapi-be-repository-tracker.yml#/components/schemas/TrackerType'
+
+    TaskCreateRequest:
+      $ref: 'axenapi-be-repository-tracker.yml#/components/schemas/TaskCreateRequest'
+
+    TaskResponse:
+      $ref: 'axenapi-be-repository-tracker.yml#/components/schemas/TaskResponse'
+
+    TaskUpdateRequest:
+      $ref: 'axenapi-be-repository-tracker.yml#/components/schemas/TaskUpdateRequest'
+
+    TaskView:
+      $ref: 'axenapi-be-repository-tracker.yml#/components/schemas/TaskView'
+
+    ProjectInfo:
+      $ref: 'axenapi-be-repository-tracker.yml#/components/schemas/ProjectInfo'
+
+    GitLabTreeEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          description: SHA хеш коммита, в котором был изменён элемент
+        name:
+          type: string
+          description: Имя файла или каталога
+        type:
+          type: string
+          enum: [ tree, blob, commit ]
+          description: tree каталог, blob файл
+        path:
+          type: string
+          description: Относительный путь к элементу
+        mode:
+          type: string
+          description: Права доступа в формате Octal
+
+    GitLabFileContent:
+      type: object
+      properties:
+        file_name:
+          type: string
+          description: Имя файла
+        file_path:
+          type: string
+          description: Полный путь к файлу
+        size:
+          type: integer
+          description: Размер файла в байтах
+        encoding:
+          type: string
+          description: Кодировка содержимого
+          example: base64
+        content:
+          type: string
+          description: Содержимое файла в base64
+        ref:
+          type: string
+          description: Ветка, тег или коммит
+        blob_id:
+          type: string
+          description: Идентификатор blob-объекта в Git
+        commit_id:
+          type: string
+          description: Идентификатор коммита
+    DocumentationTreeItem:
+      type: object
+      properties:
+        dir_name:
+          type: string
+          description: Имя директории (соответствует имени .md файла или подкаталога)
+          example: "installation"
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор страницы
+          example: "f47ac10b-58cc-4372-a567-0e02b2c3d479"
+        order:
+          type: integer
+          description: Порядок сортировки
+          default: 0
+          example: 10
+        has_children:
+          type: boolean
+          description: Есть ли дочерние страницы
+          default: false
+          example: true
+      required:
+        - dir_name
+
+    GitLabCommit:
+      type: object
+      properties:
+        id:
+          type: string
+        short_id:
+          type: string
+        title:
+          type: string
+        author_name:
+          type: string
+        author_email:
+          type: string
+        authored_date:
+          type: string
+          format: date-time
+        committer_name:
+          type: string
+        committer_email:
+          type: string
+        committed_date:
+          type: string
+          format: date-time
+
+    GitLabBranch:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Имя ветки
+        commit:
+          $ref: '#/components/schemas/GitLabCommit'
+        merged:
+          type: boolean
+        protected:
+          type: boolean
+        developers_can_push:
+          type: boolean
+        developers_can_merge:
+          type: boolean
+        can_push:
+          type: boolean
+        default:
+          type: boolean
+
+    DocumentationSearchResult:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Уникальный идентификатор страницы или папки
+          example: "b4362788-ba34-46a5-b13f-6bf5e8fc2569"
+        title:
+          type: string
+          description: Название страницы или папки
+          example: "Тестовая страница"
+        pagePath:
+          type: string
+          description: Путь к странице (для навигации)
+          example: "/axenapi-ui/test-page"
+        isDirectory:
+          type: boolean
+          description: true если это папка, false если это страница
+          example: false
+        parentPath:
+          type: string
+          description: Путь к родительской папке
+          example: "/axenapi-ui"
+
+    PageDocumentationSearchResult:
+        type: object
+        properties:
+          content:
+            type: array
+            items:
+              $ref: '#/components/schemas/DocumentationSearchResult'
+            description: Список найденных элементов на текущей странице
+          totalElements:
+            type: integer
+            format: int64
+            minimum: 0
+            description: Общее количество найденных элементов
+            example: 42
+          totalPages:
+            type: integer
+            format: int32
+            minimum: 0
+            description: Общее количество страниц
+            example: 5
+          size:
+            type: integer
+            format: int32
+            minimum: 1
+            description: Размер страницы (количество элементов на странице)
+            example: 10
+          number:
+            type: integer
+            format: int32
+            minimum: 0
+            description: Номер текущей страницы (начиная с 0)
+            example: 2
+          first:
+            type: boolean
+            description: true, если это первая страница
+            example: false
+          last:
+            type: boolean
+            description: true, если это последняя страница
+            example: false
+          numberOfElements:
+            type: integer
+            format: int32
+            minimum: 0
+            description: Количество элементов на текущей странице
+            example: 10

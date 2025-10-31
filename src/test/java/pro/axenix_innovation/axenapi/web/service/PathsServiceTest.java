@@ -21,6 +21,9 @@ public class PathsServiceTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private PathsService pathsService;
+
     private EventGraphDTO graph;
 
     public void setUp(String graphFilePath) throws Exception {
@@ -33,7 +36,7 @@ public class PathsServiceTest {
     private void testAllPaths(String graphFilePath, UUID fromId, UUID toId, int expectedPathCount, List<String> expectedPathStrings) throws Exception {
         setUp(graphFilePath);
 
-        List<List<LinkDTO>> allPaths = PathsService.findAllPaths(graph, toId, fromId);
+        List<List<LinkDTO>> allPaths = pathsService.findAllPaths(graph, toId, fromId);
 
         assertNotNull(allPaths, "Пути не найдены!");
         assertEquals(expectedPathCount, allPaths.size(), "Количество найденных путей не соответствует ожидаемому!");
@@ -90,7 +93,7 @@ public class PathsServiceTest {
         UUID fromId = UUID.fromString("d4e5f678-9012-3456-7890-abcdef012345");
         UUID toId = UUID.fromString("c3d4e5f6-7890-1234-5678-90abcdef0123");
 
-        List<List<LinkDTO>> shortestPaths = PathsService.findAllShortestPaths(graph, fromId, toId);
+        List<List<LinkDTO>> shortestPaths = pathsService.findAllShortestPaths(graph, fromId, toId);
 
         assertNotNull(shortestPaths, "Список кратчайших путей не должен быть null!");
 
@@ -114,7 +117,7 @@ public class PathsServiceTest {
         UUID fromId = UUID.fromString("a1b2c3d4-e5f6-7890-1234-567890abcdef");
         UUID toId = UUID.fromString("d4e5f678-9012-3456-7890-abcdef012345");
 
-        List<List<LinkDTO>> shortestPaths = PathsService.findAllShortestPaths(graph, fromId, toId);
+        List<List<LinkDTO>> shortestPaths = pathsService.findAllShortestPaths(graph, fromId, toId);
 
         assertNotNull(shortestPaths, "Список кратчайших путей не должен быть null!");
 
@@ -129,7 +132,7 @@ public class PathsServiceTest {
         UUID fromId = UUID.fromString("a1b2c3d4-e5f6-7890-1234-567890abcdef");
         UUID toId = UUID.fromString("f6789012-3456-7890-abcd-ef0123456789");
 
-        List<List<LinkDTO>> shortestPaths = PathsService.findAllShortestPaths(graph, fromId, toId);
+        List<List<LinkDTO>> shortestPaths = pathsService.findAllShortestPaths(graph, fromId, toId);
 
         assertNotNull(shortestPaths, "Список кратчайших путей не должен быть null!");
 
@@ -142,13 +145,20 @@ public class PathsServiceTest {
     }
     @Test
     public void testMinimalSpanningPaths() throws Exception {
-        String graphFilePath = "path/complex_event_driven_system_with_multiple_paths.json";
-        setUp(graphFilePath);
-        List<List<LinkDTO>> msts = PathsService.minimalSpanningPaths(graph);
+        // Загружаем граф из ресурсов
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("path/complex_event_driven_system_with_multiple_paths.json")) {
+            assertNotNull(is, "Файл графа не найден в ресурсах");
+            graph = objectMapper.readValue(is, EventGraphDTO.class);
+        }
 
-        assertNotNull(msts, "не найдены связи для всех узлов!");
+        assertNotNull(graph, "Не удалось загрузить граф");
+        assertNotNull(graph.getNodes(), "Узлы графа отсутствуют");
+        assertNotNull(graph.getLinks(), "Связи графа отсутствуют");
+
+        List<List<LinkDTO>> msts = pathsService.minimalSpanningPaths(graph);
+
+        assertNotNull(msts, "Не найдены связи для всех узлов!");
         assertEquals(90, msts.size());
-//        assertEquals(2, msts.get(0).size());
     }
 
     @Test
@@ -166,7 +176,7 @@ public class PathsServiceTest {
         links.remove(1);
         disconnectedGraph.setLinks(links);
 
-        assertNull(PathsService.minimalSpanningPaths(disconnectedGraph),
+        assertNull(pathsService.minimalSpanningPaths(disconnectedGraph),
                 "Для несвязного графа должен возвращаться null");
     }
     @Test
@@ -184,7 +194,7 @@ public class PathsServiceTest {
         LinkDTO link5 = new LinkDTO(UUID.fromString("c3d4e5f6-7890-1234-5678-90abcdef0123"),
                 UUID.fromString("d4e5f678-9012-3456-7890-abcdef012345"), UUID.fromString("90127456-7890-abcd-ef12-34567890abcd"));
 
-        List<List<LinkDTO>> msts = PathsService.minimalSpanningPaths(graph);
+        List<List<LinkDTO>> msts = pathsService.minimalSpanningPaths(graph);
 
         List<List<LinkDTO>>  expectedMsts = List.of(List.of(link1, link2, link3), List.of(link1, link4, link5),
                 List.of(link2, link4, link5), List.of(link3, link4, link5), List.of(link1, link3, link5),
@@ -217,7 +227,7 @@ public class PathsServiceTest {
         links.remove(1);
         disconnectedGraph.setLinks(links);
 
-        assertNull(PathsService.minimalSpanningPaths(disconnectedGraph),
+        assertNull(pathsService.minimalSpanningPaths(disconnectedGraph),
                 "Для несвязного графа должен возвращаться null");
     }
     @Test
@@ -228,7 +238,7 @@ public class PathsServiceTest {
         UUID fromId = UUID.fromString("a1b2c3d4-e5f6-7890-1234-567890abcdef");
         UUID toId = UUID.fromString("e5f67890-1234-5678-90ab-cdef01234567");
 
-        List<List<LinkDTO>> shortestPaths = PathsService.findAllShortestPaths(graph, fromId, toId);
+        List<List<LinkDTO>> shortestPaths = pathsService.findAllShortestPaths(graph, fromId, toId);
 
         assertNotNull(shortestPaths, "Список кратчайших путей не должен быть null!");
 
@@ -255,7 +265,7 @@ public class PathsServiceTest {
         String graphFilePath = "path/complex_event_driven_system_with_multiple_paths.json";
         log.info("Загрузка корректной спецификации графа из файла: {}", graphFilePath);
         setUp(graphFilePath);
-        List<String> invalidLinks = PathsService.findInvalidLinks(graph);
+        List<String> invalidLinks = pathsService.findInvalidLinks(graph);
         assertTrue(invalidLinks.isEmpty(), "There should be no invalid links in the correct specification.");
         log.info("Проверка завершена. Некорректных линков не найдено.");
     }
@@ -265,7 +275,7 @@ public class PathsServiceTest {
         String graphFilePath = "path/for_test.json";
         log.info("Загрузка спецификации графа с некорректными линками из файла: {}", graphFilePath);
         setUp(graphFilePath);
-        List<String> invalidLinks = PathsService.findInvalidLinks(graph);
+        List<String> invalidLinks = pathsService.findInvalidLinks(graph);
         assertFalse(invalidLinks.isEmpty(), "There should be invalid links in the specification.");
         log.info("Найдены следующие некорректные линки:");
         for (String invalidLink : invalidLinks) {

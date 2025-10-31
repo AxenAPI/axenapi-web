@@ -33,6 +33,12 @@ public class EventGraphServiceTest {
 
     @Mock
     ObjectMapper objectMapperMock;
+    @Mock
+    private MessageHelper messageHelper;
+    @Mock
+    private GraphManipulationService graphManipulationService;
+
+    private EventGraphService eventGraphService;
 
     private final Path targetDir = Path.of("documentation/articles/eventgraph");
     private final String relativeFilePath = "eventgraph/eventgraph.json";
@@ -42,8 +48,17 @@ public class EventGraphServiceTest {
         MockitoAnnotations.openMocks(this);
         Logger logger = (Logger) LoggerFactory.getLogger(EventGraphService.class);
         logger.setLevel(Level.DEBUG);
-        ReflectionTestUtils.setField(EventGraphService.class, "eventGraphBaseDir", targetDir);
-        ReflectionTestUtils.setField(EventGraphService.class, "objectMapper", objectMapperMock);
+
+        LocalGitRepositoryService localGitRepositoryService = mock(LocalGitRepositoryService.class);
+
+        // Настройка: возвращаем путь к репозиторию
+        when(localGitRepositoryService.getRepositoryLocalPath())
+                .thenReturn("documentation/articles");
+
+        eventGraphService = new EventGraphService(localGitRepositoryService, messageHelper, graphManipulationService);
+
+        // Устанавливаем только objectMapper (если он используется)
+        ReflectionTestUtils.setField(eventGraphService, "objectMapper", objectMapperMock);
     }
 
     private EventGraphDTO createTestEventGraphDTO() {
@@ -62,27 +77,24 @@ public class EventGraphServiceTest {
     public void saveEventGraphToRepositorySuccess() {
         EventGraphDTO eventGraphDTO = createTestEventGraphDTO();
 
-        try (MockedStatic<Paths> pathsMock = mockStatic(Paths.class);
-             MockedStatic<Files> filesMock = mockStatic(Files.class)) {
+        try (MockedStatic<Files> filesMock = mockStatic(Files.class)) {
+            Path expectedPath = Path.of("eventgraph", "eventgraph.json");
 
-            pathsMock.when(() -> Paths.get(LocalGitRepositoryService.DOC_REPOSITORY_PATH))
-                    .thenReturn(Path.of("/documentation/articles"));
-            pathsMock.when(() -> Paths.get(EVENT_GRAPH_DIRECTORY, EVENT_GRAPH_FILE_NAME))
-                    .thenReturn(Path.of(relativeFilePath));
+            filesMock.when(() -> Files.exists(expectedPath)).thenReturn(false);
+            filesMock.when(() -> Files.createDirectories(expectedPath.getParent()))
+                    .thenReturn(expectedPath.getParent());
 
-            filesMock.when(() -> Files.exists(any(Path.class))).thenReturn(false);
-            filesMock.when(() -> Files.createDirectories(any(Path.class))).thenReturn(targetDir);
+            String result = eventGraphService.saveEventGraphToRepository(eventGraphDTO);
 
-            String result = EventGraphService.saveEventGraphToRepository(eventGraphDTO);
             assertNotNull(result);
-            assertThat(result).isEqualTo(relativeFilePath);
+            String expectedNormalized = expectedPath.toString().replace("\\", "/");
+            assertThat(result).isEqualTo(expectedNormalized);
         }
     }
-
     @Test
     public void saveEventGraphToRepositoryWithEventGraphDtoIsNull() {
         FileException exception = assertThrows(FileException.class,
-                () -> EventGraphService.saveEventGraphToRepository(null));
+                () -> eventGraphService.saveEventGraphToRepository(null));
 
         assertThat(exception).isNotNull();
         assertThat(exception.getMessage()).isEqualTo("EventGraphDTO cannot be null");

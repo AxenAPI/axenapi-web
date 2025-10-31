@@ -9,6 +9,8 @@ import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -26,9 +28,14 @@ public class ServiceToTopicLinkProcessorTest {
     private NodeDTO toNode;
     private EventDTO event;
     private LinkDTO link;
+    private MessageHelper messageHelper;
 
     @BeforeEach
     void setUp() {
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(anyString(), any())).thenReturn("stub message");
+        when(messageHelper.getMessage(any(AppCodeMessageKey.class), any())).thenReturn("stub message");
+
         serviceToTopicLinkProcessor = new ServiceToTopicLinkProcessor();
         openApiMap = new HashMap<>();
         fromNode = NodeDTO.builder()
@@ -68,7 +75,7 @@ public class ServiceToTopicLinkProcessorTest {
     @Test
     void testProcess() throws JsonProcessingException {
         // Act
-        serviceToTopicLinkProcessor.process(openApiMap, link, fromNode, toNode, event);
+        serviceToTopicLinkProcessor.process(openApiMap, link, fromNode, toNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");

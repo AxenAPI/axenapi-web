@@ -4,6 +4,8 @@ generator.folder: src/main/resources/specs
 export.code.folder: src/main/resources/code
 springdoc.swagger-ui.enabled: true
 spring:
+  profiles:
+    active: local
   datasource:
     url: jdbc:h2:mem:axenapidb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     username: sa
@@ -16,14 +18,6 @@ spring:
       settings:
         trace: false
         web-allow-others: false
-  jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
   logging:
     level:
       pro.axenix_innovation.axenapi.web.service.impl: debug
@@ -33,3 +27,17 @@ spring:
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     enabled: true
+
+
+app:
+  mode: local
+  admin:
+    base-url: https://admin.axenapi.dimlight.online
+  cloud:
+    repository-url: http://gitlab-common.ru-central1.internal/axenapi/axenapidocumentation.git
+    token: glpat-GF65vYaL-VSxnd1QmSvV
+    default-ref: main
+
+documentation:
+  cloud:
+    microservice-url: http://localhost:50002

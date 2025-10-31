@@ -12,7 +12,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest
+@SpringBootTest(classes = pro.axenix_innovation.axenapi.web.Main.class)
 class GitRepositoryTest {
     
     @Autowired

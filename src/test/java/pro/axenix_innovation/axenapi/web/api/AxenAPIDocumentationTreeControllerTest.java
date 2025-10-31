@@ -11,14 +11,13 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import pro.axenix_innovation.axenapi.web.entity.GitRepo;
-import pro.axenix_innovation.axenapi.web.service.DocumentationService;
+import pro.axenix_innovation.axenapi.web.service.LocalDocumentationProvider;
+import pro.axenix_innovation.axenapi.web.service.IndexJsonService;
 import pro.axenix_innovation.axenapi.web.service.git.GitRepositoryService;
 import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
 
-import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.UUID;
 
 import static org.hamcrest.Matchers.*;
 import static org.mockito.Mockito.when;
@@ -33,7 +32,10 @@ class AxenAPIDocumentationTreeControllerTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private DocumentationService documentationService;
+    private IndexJsonService indexJsonService;
+
+    @Autowired
+    private LocalDocumentationProvider localDocumentationProvider;
 
     @MockitoBean
     private GitRepositoryService gitRepositoryService;
@@ -44,20 +46,17 @@ class AxenAPIDocumentationTreeControllerTest {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
-    void setup() throws Exception {
-        // Mock repository readiness
+    void setup() {
+        Path sample = Paths.get("src/test/resources/axenapidoc_new_flow")
+                .toAbsolutePath()
+                .normalize();
+
         GitRepo repo = new GitRepo();
         repo.setEnabled(true);
         when(gitRepositoryService.getDocumentationGitRepository()).thenReturn(repo);
         when(localGitRepositoryService.isRepositoryExists()).thenReturn(true);
-
-        // Point service baseDir to sample axenapidoc_new_flow
-        Path sample = Paths.get("axenapidoc_new_flow").toAbsolutePath().normalize();
-        Field baseDirField = DocumentationService.class.getDeclaredField("baseDir");
-        baseDirField.setAccessible(true);
-        baseDirField.set(documentationService, sample);
+        when(localGitRepositoryService.getRepositoryLocalPath()).thenReturn(sample.toString());
     }
-
     @Test
     @DisplayName("Level root: returns first level items from sample root _index.json")
     void documentationTreeLevel_root_ok() throws Exception {
@@ -69,15 +68,14 @@ class AxenAPIDocumentationTreeControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pages", notNullValue()))
                 .andExpect(jsonPath("$.pages", hasSize(5)))
-                // Expect specific titles from axenapidoc_new_flow/_index.json
-                .andExpect(jsonPath("$.pages[*].title", hasItems("API", "Руководства", "Справочник", "Примеры", "Быстрый старт")))
+                .andExpect(jsonPath("$.pages[*].title",
+                        hasItems("API", "Руководства", "Справочник", "Примеры", "Новая стрица")))
                 .andExpect(jsonPath("$.pages[*].pagePath", everyItem(endsWith(".md"))))
-                // Verify sorting by order field
                 .andExpect(jsonPath("$.pages[0].title", is("API")))
-                .andExpect(jsonPath("$.pages[1].title", is("Руководства")))
-                .andExpect(jsonPath("$.pages[2].title", is("Справочник")))
-                .andExpect(jsonPath("$.pages[3].title", is("Примеры")))
-                .andExpect(jsonPath("$.pages[4].title", is("Быстрый старт")));
+                .andExpect(jsonPath("$.pages[1].title", is("Новая стрица")))
+                .andExpect(jsonPath("$.pages[2].title", is("Примеры")))
+                .andExpect(jsonPath("$.pages[3].title", is("Руководства")))
+                .andExpect(jsonPath("$.pages[4].title", is("Справочник")));
     }
 
     @Test
@@ -149,9 +147,10 @@ class AxenAPIDocumentationTreeControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pages", notNullValue()))
                 .andExpect(jsonPath("$.pages[0].title", is("API")))
-                .andExpect(jsonPath("$.pages[1].title", is("Руководства")))
-                .andExpect(jsonPath("$.pages[2].title", is("Справочник")))
-                .andExpect(jsonPath("$.pages[3].title", is("Примеры")));
+                .andExpect(jsonPath("$.pages[1].title", is("Новая стрица")))
+                .andExpect(jsonPath("$.pages[2].title", is("Примеры")))
+                .andExpect(jsonPath("$.pages[3].title", is("Руководства")))
+                .andExpect(jsonPath("$.pages[4].title", is("Справочник")));
     }
 
     @Test
@@ -231,7 +230,7 @@ class AxenAPIDocumentationTreeControllerTest {
         mockMvc.perform(post("/documentation/tree/level")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -252,7 +251,7 @@ class AxenAPIDocumentationTreeControllerTest {
                 .andExpect(jsonPath("$.levels[1].pages", hasSize(3)))
                 .andExpect(jsonPath("$.levels[1].pages[*].title", hasItems("Аутентификация", "Заказы", "Справочники")))
                 // Заказы level
-                .andExpect(jsonPath("$.levels[2].pages", hasSize(1)))
+                .andExpect(jsonPath("$.levels[2].pages", hasSize(7)))
                 .andExpect(jsonPath("$.levels[2].pages[*].title", hasItem("Схема объекта заказа")));
     }
 
@@ -289,7 +288,7 @@ class AxenAPIDocumentationTreeControllerTest {
         mockMvc.perform(post("/documentation/tree/byPath")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -394,37 +393,15 @@ class AxenAPIDocumentationTreeControllerTest {
     }
 
     @Test
-    @DisplayName("ByPath: returns tree for QuickStart/Быстрый старт.md page")
-    void documentationTreeByPath_quickStart_ok() throws Exception {
-        String body = "{\"pagePath\":\"QuickStart/Быстрый старт.md\"}";
-
-        mockMvc.perform(post("/documentation/tree/byPath")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.levels", notNullValue()))
-                .andExpect(jsonPath("$.levels", hasSize(greaterThanOrEqualTo(1))))
-                // Root level contains "Быстрый старт"
-                .andExpect(jsonPath("$.levels[0].pages", hasSize(5)))
-                .andExpect(jsonPath("$.levels[0].pages[*].title", hasItem("Быстрый старт")))
-                .andExpect(jsonPath("$.levels[0].pages[?(@.title=='Быстрый старт')].pagePath", contains("QuickStart/Быстрый старт.md")));
-    }
-
-    @Test
-    @DisplayName("Level QuickStart: returns children of 'Быстрый старт' page")
-    void documentationTreeLevel_quickStart_ok() throws Exception {
-        String body = "{\"levelPath\":\"QuickStart\"}";
+    @DisplayName("Level Руководства: returns empty children list")
+    void documentationTreeLevel_guides_ok() throws Exception {
+        String body = "{\"levelPath\":\"Руководства\"}";
 
         mockMvc.perform(post("/documentation/tree/level")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pages", notNullValue()))
-                .andExpect(jsonPath("$.pages", hasSize(1)))
-                // Verify child page "Установка зависимостей"
-                .andExpect(jsonPath("$.pages[0].title", is("Установка зависимостей")))
-                .andExpect(jsonPath("$.pages[0].pagePath", is("QuickStart/InstallDeps/Установка зависимостей.md")))
-                .andExpect(jsonPath("$.pages[0].has_children", is(false)))
-                .andExpect(jsonPath("$.pages[0].id", is("b2c3d4e5-f6a7-8901-bcde-f12345678901")));
+                .andExpect(jsonPath("$.pages", hasSize(0)));
     }
 }

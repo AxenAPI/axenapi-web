@@ -8,6 +8,8 @@ import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -23,20 +25,15 @@ import static org.mockito.Mockito.when;
 
 public class ServiceOpenApiGeneratorTest {
     private ServiceOpenApiGenerator serviceOpenApiGenerator;
+    private MessageHelper messageHelper;
 
     @BeforeEach
     void setUp() {
-        serviceOpenApiGenerator = new ServiceOpenApiGenerator();
-        MessageSource mockMessageSource = mock(MessageSource.class);
-        when(mockMessageSource.getMessage(anyString(), any(), any(Locale.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(anyString(), any())).thenReturn("stub message");
+        when(messageHelper.getMessage(any(AppCodeMessageKey.class), any())).thenReturn("stub message");
 
-        try {
-            Field field = MessageHelper.class.getDeclaredField("staticMessageSource");
-            field.setAccessible(true);
-            field.set(null, mockMessageSource);
-        } catch (Exception e) {
-            fail("Failed to set MessageSource in MessageHelper", e);
-        }
+        serviceOpenApiGenerator = new ServiceOpenApiGenerator();
     }
 
     @Test
@@ -73,7 +70,7 @@ public class ServiceOpenApiGeneratorTest {
         eventGraph.addNode(topicNode);
 
         // Act
-        Map<String, OpenAPI> result = serviceOpenApiGenerator.createOpenAPIMap(eventGraph);
+        Map<String, OpenAPI> result = serviceOpenApiGenerator.createOpenAPIMap(eventGraph, messageHelper);
 
         // Assert
         assertEquals(2, result.size());

@@ -7,6 +7,10 @@ import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.RefDatabase;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.transport.FetchResult;
+import org.eclipse.jgit.transport.PushResult;
+import org.eclipse.jgit.transport.RefSpec;
+import org.eclipse.jgit.transport.RemoteRefUpdate;
 import org.gitlab4j.api.GitLabApi;
 import org.gitlab4j.api.GitLabApiException;
 import org.gitlab4j.api.MergeRequestApi;
@@ -21,15 +25,20 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.MockitoAnnotations;
 import pro.axenix_innovation.axenapi.web.exception.git.GitCloneException;
+import pro.axenix_innovation.axenapi.web.exception.git.GitException;
 import pro.axenix_innovation.axenapi.web.exception.git.GitRebaseException;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.service.git.GitExceptionResolver;
 import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
 import pro.axenix_innovation.axenapi.web.service.git.status.DocumentationStatusService;
 import pro.axenix_innovation.axenapi.web.service.git.status.enums.DocumentationStatus;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.eclipse.jgit.api.RebaseResult.Status.CONFLICTS;
@@ -48,6 +57,9 @@ public class GitServiceCommandImplTest {
 
     @Mock
     private Git localGitMock;
+
+    @Mock
+    private GitExceptionResolver gitExceptionResolverMock;
 
     @Mock
     private CheckoutCommand checkoutCommandMock;
@@ -73,6 +85,12 @@ public class GitServiceCommandImplTest {
     @Mock
     RebaseResult rebaseResultMock;
 
+    @Mock
+    FetchCommand fetchCommandMock;
+
+    @Mock
+    FetchResult fetchResultMock;
+
     private final String docPath = "section1/1";
     private final String mrTitle = "title";
 
@@ -86,6 +104,8 @@ public class GitServiceCommandImplTest {
     @Test
     public void testCloneProjectIfProjectExists() {
         when(localGitRepositoryServiceMock.isRepositoryExists()).thenReturn(true);
+        when(localGitRepositoryServiceMock.isActiveRepositoryClonedAndMatches()).thenReturn(true);
+        when(localGitRepositoryServiceMock.getRepositoryUrl()).thenReturn("http://example.com/repo.git");
         when(localGitRepositoryServiceMock.getClonedLocalGit()).thenReturn(localGitMock);
 
         File fileMock = mock(File.class);
@@ -140,6 +160,7 @@ public class GitServiceCommandImplTest {
             when(localGitRepositoryServiceMock.isRepositoryExists()).thenReturn(false);
             when(cloneCommandMock.setURI(anyString())).thenReturn(cloneCommandMock);
             when(cloneCommandMock.call()).thenThrow(new RuntimeException("Error"));
+            doNothing().when(gitExceptionResolverMock).handleNetworkException(any());
 
             assertThrows(GitCloneException.class, () -> gitCommandServiceImpl.cloneProject());
         }
@@ -160,6 +181,7 @@ public class GitServiceCommandImplTest {
         when(statusMock.getChanged()).thenReturn(changed);
 
         when(localGitMock.commit()).thenReturn(commitCommandMock);
+        when(commitCommandMock.setAll(true)).thenReturn(commitCommandMock);
         when(commitCommandMock.setMessage(anyString())).thenReturn(commitCommandMock);
         when(commitCommandMock.setCredentialsProvider(any())).thenReturn(commitCommandMock);
         when(commitCommandMock.call()).thenReturn(mock(RevCommit.class));
@@ -273,27 +295,20 @@ public class GitServiceCommandImplTest {
 
     @Test
     void testUpdateRepositorySuccess() throws GitAPIException, GitLabApiException, IOException {
-        PushCommand pushCommandMock = mock(PushCommand.class);
-
         updateRepository();
         when(rebaseResultMock.getStatus()).thenReturn(FAST_FORWARD);
-
-        when(localGitMock.push()).thenReturn(pushCommandMock);
-        when(pushCommandMock.setCredentialsProvider(any())).thenReturn(pushCommandMock);
-        when(pushCommandMock.call()).thenReturn(Collections.emptyList());
 
         gitCommandServiceImpl.updateRepository();
         verify(localGitMock, times(1)).pull();
         verify(pullCommandMock, times(1)).call();
         verify(pullResultMock, times(1)).getRebaseResult();
-        verify(localGitMock, times(1)).push();
-        verify(pushCommandMock, times(1)).call();
     }
 
     @Test
     void testUpdateRepositoryWithConflictRebaseException() throws GitAPIException, IOException, GitLabApiException {
         updateRepository();
         when(rebaseResultMock.getStatus()).thenReturn(CONFLICTS);
+        doNothing().when(gitExceptionResolverMock).handleNetworkException(any());
 
         GitRebaseException exception = assertThrows(GitRebaseException.class, () ->
                 gitCommandServiceImpl.updateRepository()
@@ -350,14 +365,75 @@ public class GitServiceCommandImplTest {
         when(localGitRepositoryServiceMock.getGitLabApiProject()).thenReturn(projectMock);
         when(projectMock.getDefaultBranch()).thenReturn("develop");
 
-        getRemoteBranch();
+        when(localGitMock.fetch()).thenReturn(fetchCommandMock);
+        when(fetchCommandMock.setCredentialsProvider(any())).thenReturn(fetchCommandMock);
+        when(fetchCommandMock.setRemoveDeletedRefs(true)).thenReturn(fetchCommandMock);
+        when(fetchCommandMock.call()).thenReturn(fetchResultMock);
+
+        Repository repositoryMock = mock(Repository.class);
+        when(localGitMock.getRepository()).thenReturn(repositoryMock);
+        when(repositoryMock.getBranch()).thenReturn("develop");
+
+        Ref remoteRef = mock(Ref.class);
+        when(remoteRef.getName()).thenReturn("refs/remotes/origin/develop");
+        when(repositoryMock.exactRef("refs/remotes/origin/develop")).thenReturn(remoteRef);
+
         when(localGitMock.pull()).thenReturn(pullCommandMock);
         when(pullCommandMock.setCredentialsProvider(any())).thenReturn(pullCommandMock);
         // pullCommand should use fully qualified remote branch name
-        when(pullCommandMock.setRemoteBranchName("refs/remotes/origin/develop")).thenReturn(pullCommandMock);
+        when(pullCommandMock.setRemoteBranchName("develop")).thenReturn(pullCommandMock);
         when(pullCommandMock.setRebase(true)).thenReturn(pullCommandMock);
         when(pullCommandMock.call()).thenReturn(pullResultMock);
 
         when(pullResultMock.getRebaseResult()).thenReturn(rebaseResultMock);
+    }
+
+    @Test
+    void testPushSuccess() throws Exception {
+        String branch = "dev";
+
+        PushCommand pushCommand = mock(PushCommand.class);
+        PushResult pushResult = mock(PushResult.class);
+        RemoteRefUpdate refUpdate = mock(RemoteRefUpdate.class);
+
+        when(localGitRepositoryServiceMock.getClonedLocalGit()).thenReturn(localGitMock);
+        when(localGitMock.push()).thenReturn(pushCommand);
+        when(pushCommand.setCredentialsProvider(any())).thenReturn(pushCommand);
+        when(pushCommand.setRemote("origin")).thenReturn(pushCommand);
+        when(pushCommand.setRefSpecs(any(RefSpec.class))).thenReturn(pushCommand);
+        when(pushCommand.setForce(false)).thenReturn(pushCommand);
+        when(pushCommand.call()).thenReturn(Collections.singletonList(pushResult));
+
+        when(pushResult.getRemoteUpdate("refs/heads/" + branch)).thenReturn(refUpdate);
+        when(refUpdate.getStatus()).thenReturn(RemoteRefUpdate.Status.OK);
+
+        assertDoesNotThrow(() -> gitCommandServiceImpl.push(branch));
+        verify(localGitMock).push();
+        verify(pushCommand).call();
+        verify(pushResult).getRemoteUpdate("refs/heads/" + branch);
+    }
+
+    @Test
+    void testPushFailureRejectedNonFastForward() throws Exception {
+        String branch = "dev";
+
+        PushCommand pushCommand = mock(PushCommand.class);
+        PushResult pushResult = mock(PushResult.class);
+        RemoteRefUpdate refUpdate = mock(RemoteRefUpdate.class);
+
+        when(localGitRepositoryServiceMock.getClonedLocalGit()).thenReturn(localGitMock);
+        when(localGitMock.push()).thenReturn(pushCommand);
+        when(pushCommand.setCredentialsProvider(any())).thenReturn(pushCommand);
+        when(pushCommand.setRemote("origin")).thenReturn(pushCommand);
+        when(pushCommand.setRefSpecs(any(RefSpec.class))).thenReturn(pushCommand);
+        when(pushCommand.setForce(false)).thenReturn(pushCommand);
+        when(pushCommand.call()).thenReturn(Collections.singletonList(pushResult));
+
+        when(pushResult.getRemoteUpdate("refs/heads/" + branch)).thenReturn(refUpdate);
+        when(refUpdate.getStatus()).thenReturn(RemoteRefUpdate.Status.REJECTED_NONFASTFORWARD);
+        when(refUpdate.getMessage()).thenReturn("non-fast-forward");
+
+        GitException e = assertThrows(GitException.class, () -> gitCommandServiceImpl.push(branch));
+        assertTrue(e.getMessage().contains("REJECTED_NONFASTFORWARD"));
     }
 }

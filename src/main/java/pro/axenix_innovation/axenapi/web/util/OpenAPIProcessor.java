@@ -22,7 +22,10 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
-import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_PROCESSING_SCHEMA;
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_NO_EXTENSIONS_IN_SCHEMA;
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_NO_SCHEMAS_FOUND;
+import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_TOPIC_NODE_NOT_FOUND_DOC_LINK;
 import static pro.axenix_innovation.axenapi.web.model.NodeDTO.BrokerTypeEnum.KAFKA;
 import static pro.axenix_innovation.axenapi.web.model.NodeDTO.BrokerTypeEnum.UNDEFINED;
 import static pro.axenix_innovation.axenapi.web.model.NodeDTO.TypeEnum.SERVICE;
@@ -318,9 +321,22 @@ public class OpenAPIProcessor {
             if (resolvedSchema == null) return null;
 
             UUID eventId = null;
+            List<String> docLinks = new ArrayList<>();
+
             try {
-                if (resolvedSchema.getExtensions() != null && resolvedSchema.getExtensions().get(pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiHelper.EXT_X_AXENAPI_UUID) instanceof String s) {
-                    eventId = UUID.fromString(s);
+                if (resolvedSchema.getExtensions() != null) {
+                    if (resolvedSchema.getExtensions().containsKey("x-documentation-file-links")) {
+                        Object ext = resolvedSchema.getExtensions().get("x-documentation-file-links");
+                        if (ext instanceof List<?>) {
+                            ((List<?>) ext).stream()
+                                .filter(o -> o instanceof String)
+                                .map(String::valueOf)
+                                .forEach(docLinks::add);
+                        }
+                    }
+                    if (resolvedSchema.getExtensions().get(pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiHelper.EXT_X_AXENAPI_UUID) instanceof String s) {
+                        eventId = UUID.fromString(s);
+                    }
                 }
             } catch (Exception ignored) {}
 
@@ -330,6 +346,7 @@ public class OpenAPIProcessor {
                     .eventDescription(resolvedSchema.getDescription() != null ? resolvedSchema.getDescription() : null)
                     .schema(Json.pretty(resolvedSchema))
                     .tags(new HashSet<>())
+                    .documentationFileLinks(docLinks)
                     .build();
             createdEvents.put(schemaName, event);
             log.debug("Created event '{}' from schema", schemaName);

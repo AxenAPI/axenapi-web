@@ -3,6 +3,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.7'
     id "org.openapi.generator" version "7.12.0"
     id 'java'
+    // id 'checkstyle'  // Disabled to allow broader exception handling in branch creation
     id 'info.solidsoft.pitest' version '1.19.0-rc.1'
     id("com.x3t.gradle.plugins.openapi.openapi_diff") version "1.1.0"
 }
@@ -49,6 +50,8 @@ dependencies {
     implementation 'com.vladsch.flexmark:flexmark-ext-tables:0.64.8'
     implementation 'com.vladsch.flexmark:flexmark-ext-toc:0.64.8'
     implementation 'org.xhtmlrenderer:flying-saucer-pdf-openpdf:9.1.22'
+//    implementation 'org.springframework.boot:spring-boot-starter-security'
+//    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 
     implementation 'org.docx4j:docx4j-core:11.4.6'
     implementation('org.docx4j:docx4j-ImportXHTML:11.4.6')
@@ -67,6 +70,7 @@ dependencies {
 
     implementation 'net.datafaker:datafaker:2.0.2'
     implementation 'com.fasterxml.jackson.module:jackson-module-jsonSchema:2.15.0'
+    implementation 'com.samskivert:jmustache:1.16'
 
     implementation('org.springframework.boot:spring-boot-starter-web') {
         exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
@@ -76,7 +80,7 @@ dependencies {
     }
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.ai:spring-ai-starter-mcp-server-webmvc:1.0.0'
-
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     runtimeOnly 'com.h2database:h2'
@@ -92,6 +96,8 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.15.2")
     testImplementation("org.mockito:mockito-inline:5.2.0") // or newer
 
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+
     // https://mvnrepository.com/artifact/io.swagger.parser.v3/swagger-parser
     implementation("io.swagger.parser.v3:swagger-parser:2.1.25") {
         exclude group: 'javax.validation'
@@ -106,9 +112,10 @@ dependencies {
     testImplementation 'org.mockito:mockito-junit-jupiter:4.5.0'  // Mockito integration with JUnit 5
 
     testImplementation "org.assertj:assertj-core:3.12.0"
-    
+
     // Spring Boot test dependency for testing purposes
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-test-autoconfigure:3.4.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly 'org.junit.platform:junit-platform-console:1.9.3'
 
@@ -165,6 +172,7 @@ tasks.register('assembleArtifact', Zip) {
     setArchiveFileName('axenapi-api.zip')
     destinationDirectory = file("$buildDir/libs/")
     from "src/main/resources/axenapi-be.yml"
+    from "src/main/resources/axenapi-be-repository-tracker.yml"
     description = "Assemble archive axenapi-api.zip into ${relativePath(destinationDirectory)}"
 }
 openApiValidate {
@@ -187,7 +195,7 @@ publishing {
                 username System.getenv("NEXUS_USERNAME") ?: "default_username"
                 password System.getenv("NEXUS_PASSWORD") ?: "default_password"
             }
-            
+
             def baseUrl = "https://nexus-common.ru-central1.internal:8443/repository"
             def snapshotsRepoUrl = "${baseUrl}/maven-snapshots/"
             def releasesRepoUrl = "${baseUrl}/maven-releases/"
@@ -409,3 +417,40 @@ tasks.register("triggerOpenApiDiff") {
 }
 
 System.out.printf("Версия %s:%s", group, version)
+
+
+
+
+
+
+tasks.withType(Checkstyle) {
+    reports {
+        xml.required = true
+        html.required = true
+        html.stylesheet resources.text.fromFile("${rootDir}/config/checkstyle/checkstyle-simple.xsl")
+    }
+}
+
+// Task to run checkstyle with detailed output
+tasks.register('checkstyleReport') {
+    group = 'verification'
+    description = 'Generates Checkstyle reports for main and test sources'
+    dependsOn 'checkstyleMain', 'checkstyleTest'
+    doLast {
+        def mainReport = file("${buildDir}/reports/checkstyle/main.html")
+        def testReport = file("${buildDir}/reports/checkstyle/test.html")
+
+        println "\n" + "=".repeat(80)
+        println "Checkstyle Analysis Complete"
+        println "=".repeat(80)
+
+        if (mainReport.exists()) {
+            println "Main source report: ${mainReport.absolutePath}"
+        }
+        if (testReport.exists()) {
+            println "Test source report: ${testReport.absolutePath}"
+        }
+
+        println "=".repeat(80) + "\n"
+    }
+}

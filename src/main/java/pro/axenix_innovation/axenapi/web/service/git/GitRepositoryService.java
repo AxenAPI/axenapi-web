@@ -26,4 +26,12 @@ public interface GitRepositoryService {
     GitRepo create(GitRepoDto gitRepoDto);
     
     void changeActivation(String id, boolean activate);
+
+    void updateLocalPath(String id, String localPath);
+
+    /**
+     * Changes activation flag and performs necessary local repository synchronization
+     * (clone or update) when enabling. Returns the updated repository entity.
+     */
+    GitRepo changeActivationAndSync(String id, boolean activate);
 }

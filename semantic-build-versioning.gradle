@@ -1,6 +1,6 @@
-startingVersion = '2.3.0'
+startingVersion = '5.0.0'
 
 matching {
-    major = 2
-    minor = 3
+    major = 5
+    minor = 0
 }

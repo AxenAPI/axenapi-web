@@ -30,7 +30,7 @@ import static org.mockito.Mockito.when;
 @AutoConfigureMockMvc
 public class ConvertMdDocxDocumentationTest {
     private static final String RESOURCES_PATH = "src/test/resources/MD/documents/";
-    private static final String OUTPUT_PATH = "test-output/";
+    private static final String OUTPUT_PATH = "build/test-results/convert-md-docx/";
 
     @Autowired
     private ConvertMdDocxDocumentService converter;

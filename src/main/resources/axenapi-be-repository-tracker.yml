@@ -1,0 +1,739 @@
+openapi: 3.0.1
+info:
+  title: AxenAPI Repository Tracker Binding API
+  version: 1.0.0
+  description: |
+    API для управления настройками связи репозитория документации с проектом в таск-трекере.
+    Один репозиторий документации соответствует одному проекту в таск-трекере.
+
+paths:
+  /tracker-types:
+    get:
+      tags:
+        - Repository Tracker
+      summary: Получение списка поддерживаемых типов трекеров
+      description: |
+        Возвращает список всех поддерживаемых типов таск-трекеров, 
+        которые можно интегрировать с репозиторием документации.
+      responses:
+        '200':
+          description: Список поддерживаемых типов трекеров
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TrackerTypeInfo'
+        '500':
+          description: Внутренняя ошибка при получении списка трекеров
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /git/{repositoryId}/tracker-settings:
+    post:
+      tags:
+        - Repository Tracker
+      summary: Создание настроек трекера для репозитория
+      description: |
+        Создаёт или обновляет настройки связи репозитория документации с проектом в таск-трекере.
+        Поддерживаются все зарегистрированные типы трекеров.
+      parameters:
+        - in: path
+          name: repositoryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID репозитория документации (GitRepo.id)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackerSettingsDto'
+      responses:
+        '201':
+          description: Настройки трекера созданы/обновлены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackerSettingsDto'
+        '400':
+          description: Некорректные параметры настроек трекера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Репозиторий документации не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при сохранении настроек трекера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+    get:
+      tags:
+        - Repository Tracker
+      summary: Получение текущих настроек трекера для репозитория
+      description: |
+        Возвращает активные настройки связи репозитория документации с проектом в таск-трекере.
+        Если активных настроек нет, возвращается 404.
+      parameters:
+        - in: path
+          name: repositoryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID репозитория документации (GitRepo.id)
+      responses:
+        '200':
+          description: Активные настройки трекера для репозитория
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackerSettingsDto'
+        '404':
+          description: Активные настройки трекера для репозитория не найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при получении настроек трекера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+    delete:
+      tags:
+        - Repository Tracker
+      summary: Удаление (деактивация) настроек трекера для репозитория
+      description: |
+        Деактивирует текущие настройки трекера для указанного репозитория документации.
+        Связь между репозиторием и проектом трекера считается отключённой.
+      parameters:
+        - in: path
+          name: repositoryId
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID репозитория документации (GitRepo.id)
+      responses:
+        '204':
+          description: Настройки трекера успешно деактивированы
+        '404':
+          description: Активные настройки трекера для репозитория не найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при деактивации настроек трекера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /git/{repositoryId}/tracker-settings/projects:
+    post:
+      tags:
+        - Repository Tracker
+      summary: Получение списка проектов из трекера
+      description: |
+        Выполняет подключение к трекеру на основе переданных параметров интеграции
+        и возвращает список доступных проектов.
+        Поддерживается любой зарегистрированный тип трекера.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrackerSettingsConnectionRequest'
+      responses:
+        '200':
+          description: Список доступных проектов трекера
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectInfo'
+        '400':
+          description: Ошибка подключения к трекеру (некорректный URL или авторизационные данные)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Репозиторий документации не найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Внутренняя ошибка при обращении к API трекера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /git/{repositoryId}/tasks:
+    post:
+      tags:
+        - TaskTracker
+      summary: Создать задачу в связанном трекере задач
+      description: |
+        Создаёт новую задачу в трекере, привязанном к указанному репозиторию.
+        Все параметры подключения берутся из сохранённых настроек репозитория.
+        Поддерживаются все зарегистрированные типы трекеров.
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreateRequest'
+      responses:
+        '201':
+          description: Задача успешно создана
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '400':
+          description: Неверный запрос (например, неподдерживаемый тип трекера)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Настройки трекера для репозитория не найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Ошибка при создании задачи в трекере
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /git/{repositoryId}/tasks/{taskId}:
+    get:
+      tags:
+        - TaskTracker
+      summary: Получить задачу из связанного трекера
+      description: |
+        Возвращает информацию о задаче из трекера, привязанного к репозиторию.
+        Использует сохранённые настройки подключения.
+        Формат ID задачи зависит от типа трекера (строка).
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            description: ID задачи в трекере (формат зависит от трекера)
+      responses:
+        '200':
+          description: Задача найдена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '400':
+          description: Неверный ID задачи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Задача не найдена или настройки трекера отсутствуют
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Ошибка при получении задачи из трекера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+    put:
+      tags:
+        - TaskTracker
+      summary: Обновить задачу в связанном трекере задач
+      description: |
+        Обновляет существующую задачу в трекере, привязанном к репозиторию.
+        Поддерживаются все зарегистрированные типы трекеров.
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            description: ID задачи в трекере (формат зависит от трекера)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdateRequest'
+      responses:
+        '200':
+          description: Задача успешно обновлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '400':
+          description: Неверный запрос (например, невалидные поля)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Задача или настройки трекера не найдены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Ошибка при обновлении задачи в трекере
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+    delete:
+      tags:
+        - TaskTracker
+      summary: Удалить задачу из связанного трекера задач
+      description: |
+        Удаляет задачу из трекера, привязанного к указанному репозиторию.
+        Поддержка удаления зависит от возможностей конкретного трекера.
+      parameters:
+        - name: repositoryId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            description: ID задачи в трекере (формат зависит от трекера)
+      responses:
+        '204':
+          description: Задача успешно удалена (нет тела ответа)
+        '400':
+          description: Неверный ID задачи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '404':
+          description: Задача не найдена или настройки трекера отсутствуют
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+        '500':
+          description: Ошибка при удалении задачи в трекере
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+
+  /git/pages/tasks:
+    post:
+      tags:
+        - TaskTracker
+      summary: Привязать задачу трекера к странице документации
+      description: |
+        Создаёт связь между задачей (во внешней системе) и страницей документации.
+        Относительный путь к странице передаётся в теле запроса.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - relativePath
+                - externalTaskId
+                - externalProjectId
+                - trackerType
+              properties:
+                relativePath:
+                  type: string
+                  example: "chto-takoe-axenapi/content.md"
+                  description: Относительный путь к .md файлу от корня репозитория
+                externalTaskId:
+                  type: string
+                  description: ID задачи в трекере (формат зависит от трекера)
+                externalProjectId:
+                  type: string
+                  description: ID проекта/очереди в трекере
+                trackerType:
+                  $ref: '#/components/schemas/TrackerType'
+
+      responses:
+        '200':
+          description: Задача успешно привязана к странице
+        '400':
+          $ref: '#/components/schemas/BaseResponse'
+        '404':
+          $ref: '#/components/schemas/BaseResponse'
+        '500':
+          $ref: '#/components/schemas/BaseResponse'
+    get:
+      tags:
+        - TaskTracker
+      summary: Получить все страницы, привязанные к внешней задаче
+      description: Возвращает список страниц документации, к которым привязана задача во внешнем трекере.
+      parameters:
+        - name: externalTaskId
+          in: query
+          description: ID задачи во внешнем трекере
+          required: true
+          schema:
+            type: string
+            example: "PROJ-123"
+      responses:
+        '200':
+          $ref: '#/components/schemas/DocumentationPageByUuidResponse'
+        '404':
+          $ref: '#/components/schemas/BaseResponse'
+        '500':
+          $ref: '#/components/schemas/BaseResponse'
+    delete:
+      tags:
+        - TaskTracker
+      summary: Отвязать задачу от страницы документации
+      description: Удаляет связь между задачей и страницей (сама задача в трекере не удаляется).
+      parameters:
+        - name: taskId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: relativePath
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "chto-takoe-axenapi/content.md"
+          description: Относительный путь к файлу документации
+      responses:
+        '204':
+          description: Связь успешно удалена
+        '400':
+          $ref: '#/components/schemas/BaseResponse'
+        '404':
+          $ref: '#/components/schemas/BaseResponse'
+        '500':
+          $ref: '#/components/schemas/BaseResponse'
+
+  /git/tasks/pages:
+    get:
+      tags:
+        - TaskTracker
+      summary: Получить все задачи, связанные со страницей документации
+      description: |
+        Возвращает список задач, привязанных к странице, с отображаемыми заголовками и ссылками.
+        Поддерживаются все зарегистрированные типы трекеров.
+      parameters:
+        - name: relativePath
+          in: query
+          required: true
+          schema:
+            type: string
+            example: "chto-takoe-axenapi/content.md"
+          description: Относительный путь к файлу документации
+      responses:
+        '200':
+          description: Список задач
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaskView'
+        '404':
+          $ref: '#/components/schemas/BaseResponse'
+        '500':
+          $ref: '#/components/schemas/BaseResponse'
+
+components:
+  schemas:
+    TrackerSettingsDto:
+      type: object
+      description: Настройки связи репозитория с проектом таск-трекера
+      properties:
+        trackerType:
+          $ref: '#/components/schemas/TrackerType'
+        baseUrl:
+          type: string
+          description: Базовый URL трекера
+          example: https://tracker.yandex.ru
+        authData:
+          type: object
+          description: Авторизационные данные (зависят от типа трекера)
+          additionalProperties:
+            type: string
+          example:
+            oauthToken: "AQAAAAA..."
+            orgId: "1234567890"
+            orgHeader: "X-Org-ID"
+        projectId:
+          type: string
+          description: Идентификатор проекта/очереди в трекере
+          example: "PROJ"
+        projectName:
+          type: string
+          description: Название проекта в трекере (для отображения в UI)
+          example: "AxenAPI Development"
+      required:
+        - trackerType
+        - baseUrl
+        - authData
+        - projectId
+
+    TrackerSettingsConnectionRequest:
+      type: object
+      description: Параметры для проверки подключения и загрузки списка проектов
+      properties:
+        trackerType:
+          $ref: '#/components/schemas/TrackerType'
+        baseUrl:
+          type: string
+          description: Базовый URL трекера
+          example: https://tracker.yandex.ru
+        authData:
+          type: object
+          description: Авторизационные данные
+          additionalProperties:
+            type: string
+          example:
+            oauthToken: "AQAAAAA..."
+            orgId: "1234567890"
+      required:
+        - trackerType
+        - baseUrl
+        - authData
+
+    TrackerType:
+      type: string
+      description: Тип трекера
+      enum:
+        - KANBOARD
+        - JIRA
+        - GITHUB
+        - GITLAB
+        - TRELLO
+        - ASANA
+        - TASKCAFE
+        - YANDEX_TRACKER
+
+    TrackerTypeInfo:
+      type: object
+      description: Информация о поддерживаемом типе трекера
+      properties:
+        type:
+          $ref: '#/components/schemas/TrackerType'
+        displayName:
+          type: string
+          description: Отображаемое название трекера
+          example: Yandex Tracker
+        description:
+          type: string
+          description: Описание трекера
+          example: Система управления задачами от Яндекса
+
+    ProjectInfo:
+      type: object
+      description: Информация о проекте в трекере
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор проекта в трекере
+          example: "PROJ"
+        name:
+          type: string
+          description: Название проекта
+          example: "AxenAPI Development"
+        key:
+          type: string
+          description: Ключ проекта (если поддерживается трекером)
+          example: "AXEN"
+
+    BaseResponse:
+      type: object
+      description: Базовый ответ с кодом и сообщением об ошибке
+      properties:
+        code:
+          type: integer
+          example: 40001
+        message:
+          type: string
+          example: "Tracker settings not found"
+
+    TaskCreateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Название задачи
+          example: "Реализовать API для трекера"
+        description:
+          type: string
+          description: Описание задачи (Markdown-разметка поддерживается)
+          example: "Необходимо реализовать endpoint для создания задач."
+        tags:
+          type: array
+          description: Теги задачи
+          items:
+            type: string
+          example: [ "api", "tracker", "integration" ]
+      required:
+        - name
+
+    DocumentationPageByUuidResponse:
+      type: object
+      description: "Ответ с информацией о странице документации по UUID"
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: "UUID страницы документации"
+          example: "48f44905-8dfc-42dc-a214-f82d13ff7aaf"
+        filePath:
+          type: string
+          description: "Относительный путь к файлу страницы"
+          example: "API/Authentication/OAuth.md"
+        content:
+          type: string
+          description: "Содержимое документа"
+        title:
+          type: string
+          description: "Название страницы"
+          example: "OAuth Authentication"
+        tags:
+          type: array
+          description: "Теги страницы"
+          items:
+            type: string
+          example: [ "api", "authentication", "oauth" ]
+        linkedObjects:
+          type: array
+          description: "Связанные объекты графа"
+          items:
+            $ref: '#/components/schemas/LinkedObject'
+      required:
+        - uuid
+        - filePath
+
+    TaskResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Уникальный ID задачи в трекере (формат зависит от трекера)
+          example: "PROJ-123"
+        name:
+          type: string
+          description: Название задачи
+          example: "Реализовать API для трекера"
+        description:
+          type: string
+          description: Описание задачи
+          example: "Необходимо реализовать endpoint для создания задач."
+        url:
+          type: string
+          description: Прямая ссылка на задачу в веб-интерфейсе трекера
+          example: "https://tracker.yandex.ru/PROJ-123"
+        tags:
+          type: array
+          description: Теги задачи (если поддерживаются трекером)
+          items:
+            type: string
+          example: [ "api", "tracker", "integration" ]
+      required:
+        - id
+        - name
+
+    TaskUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Новое название задачи
+        description:
+          type: string
+          description: Новое описание задачи
+        tags:
+          type: array
+          description: Обновлённый список тегов
+          items:
+            type: string
+      additionalProperties: false
+
+    TaskView:
+      type: object
+      required:
+        - taskId
+        - rawTitle
+        - displayTitle
+        - link
+      properties:
+        taskId:
+          type: string
+          format: uuid
+          description: UUID задачи в AxenAPI
+        rawTitle:
+          type: string
+          description: Оригинальное название задачи из трекера
+        displayTitle:
+          type: string
+          description: Отображаемый заголовок (например, "[PROJ-123] Реализовать API")
+        link:
+          type: string
+          description: Прямая ссылка на задачу в веб-интерфейсе трекера
+        tags:
+          type: array
+          description: Список тегов задачи (если поддерживаются трекером)
+          items:
+            type: string
+          example: [ "backend", "documentation", "api" ]

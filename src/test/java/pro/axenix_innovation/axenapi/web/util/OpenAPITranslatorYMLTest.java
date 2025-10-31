@@ -11,20 +11,25 @@ import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @Slf4j
 class OpenAPITranslatorYMLTest {
 
+    private MessageHelper messageHelper;
+
     @BeforeEach
     void setUp() {
-        MessageSource messageSource = Mockito.mock(MessageSource.class);
-        Mockito.when(messageSource.getMessage(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenReturn("stub message");
-        MessageHelper.setStaticMessageSource(messageSource);
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(Mockito.anyString(), Mockito.any())).thenReturn("stub message");
+        when(messageHelper.getMessage(Mockito.any(AppCodeMessageKey.class), Mockito.any())).thenReturn("stub message");
     }
 
     // Successfully parse OpenAPI specification and create EventGraph with valid nodes and links
@@ -49,7 +54,7 @@ class OpenAPITranslatorYMLTest {
                         topics: [topic1]
                 """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
 
         assertNotNull(result);
@@ -107,7 +112,7 @@ class OpenAPITranslatorYMLTest {
                         topics: [kafka/topicA]
                 """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
 
         assertNotNull(result);
@@ -208,7 +213,7 @@ class OpenAPITranslatorYMLTest {
                         topics: [topicD]
                 """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
 
         assertNotNull(result);
@@ -284,7 +289,7 @@ class OpenAPITranslatorYMLTest {
                         topics: [topicY]
                 """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
 
         assertNotNull(result);
@@ -335,7 +340,7 @@ class OpenAPITranslatorYMLTest {
                   type: object
         """;
 
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specWithMissingExtensions);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specWithMissingExtensions, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
 
         assertNotNull(result);
@@ -354,14 +359,14 @@ class OpenAPITranslatorYMLTest {
 
     @Test
     public void test_parse_null_specification() {
-        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI(null));
-        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI(""));
-        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("                  \n\n\n\t\t\t      "));
+        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI(null, messageHelper));
+        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("", messageHelper));
+        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("                  \n\n\n\t\t\t      ", messageHelper));
     }
 
     @Test
     public void test_simple_text() {
-        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("not specification. simple text"));
+        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("not specification. simple text", messageHelper));
     }
 
     @Test
@@ -383,7 +388,7 @@ class OpenAPITranslatorYMLTest {
                 Event1:
                     type: object
             """;
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
 
         assertNotNull(result);

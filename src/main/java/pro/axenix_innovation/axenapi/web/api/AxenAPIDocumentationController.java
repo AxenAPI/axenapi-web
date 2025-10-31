@@ -1,8 +1,11 @@
 package pro.axenix_innovation.axenapi.web.api;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -17,13 +20,19 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 import pro.axenix_innovation.axenapi.web.exception.*;
+import pro.axenix_innovation.axenapi.web.exception.git.GitExceptionNoChanges;
+import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.*;
 import pro.axenix_innovation.axenapi.web.service.*;
-import pro.axenix_innovation.axenapi.web.service.docs.*;
+import pro.axenix_innovation.axenapi.web.service.docs.AllServicePdfGenerationService;
+import pro.axenix_innovation.axenapi.web.service.docs.ExportService;
+import pro.axenix_innovation.axenapi.web.service.docs.SpecService;
 import pro.axenix_innovation.axenapi.web.service.git.GitCommandService;
 import pro.axenix_innovation.axenapi.web.util.EventGraphStorage;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_EMPTY_ARCHIVE_GEN;
 
@@ -31,29 +40,28 @@ import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_EM
 @Validated
 @RestController
 @RequiredArgsConstructor
+@Profile("local")
 public class AxenAPIDocumentationController implements DocumentationApi {
 
     private final MessageHelper messageHelper;
     private final SpecService specService;
     private final CodeService codeService;
-    private final MarkdownSpecService markdownSpecService;
-    private final PdfGenerationService pdfGenerationService;
-    private final DocxGenerationService docxGenerationService;
     private final AllServicePdfGenerationService allServicePdfGenerationService;
-    private final DocumentationService documentationService;
+    private final LocalDocumentationProvider localDocumentationProvider;
     private final FileDocumentService fileDocumentService;
     private final GitCommandService gitCommandService;
     private final EventGraphStorage eventGraphStorage;
+    private final ExportService exportService;
 
     @Override
     public ResponseEntity documentationPagesPost(@Valid @RequestBody CreateDocumentPageRequest createDocumentPageRequest) {
         try {
-            CreateDocumentPageResponse response = documentationService.createPage(createDocumentPageRequest);
+            CreateDocumentPageResponse response = localDocumentationProvider.createPage(createDocumentPageRequest);
 
             HttpHeaders headers = new HttpHeaders();
             headers.add("Location", response.getRelativePath());
 
-            DocumentationPageInfo pageInfo = documentationService.getPageInfoByContentPath(response.getRelativePath());
+            DocumentationPageInfo pageInfo = localDocumentationProvider.getPageInfoByContentPath(response.getRelativePath());
             return ResponseEntity.status(HttpStatus.CREATED).headers(headers).body(pageInfo);
 
         } catch (PageConflictException e) {
@@ -138,68 +146,43 @@ public class AxenAPIDocumentationController implements DocumentationApi {
     }
 
     @Override
-    public ResponseEntity generateMarkdownPost(
-            @Valid @RequestBody EventGraphDTO graph,
-            @RequestParam(value = "serviceIds", required = false) List<UUID> serviceIds) {
+    public ResponseEntity<GenerateMarkdownPost200Response> generateMarkdownPost(
+        @Valid @RequestBody EventGraphDTO graph,
+        @RequestParam(value = "serviceIds", required = false) List<UUID> serviceIds) {
 
-        if (serviceIds == null) {
-            serviceIds = Collections.emptyList();
-        }
-
-        EventGraphDTO graphToProcess;
-        if (serviceIds.isEmpty()) {
-            graphToProcess = graph;
-        } else {
-            graphToProcess = MarkdownSpecService.filterByServiceUUIDs(graph, new HashSet<>(serviceIds));
-        }
-
-        GenerateMarkdownPost200Response response = markdownSpecService.generateFullMarkdown(graphToProcess);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+            exportService.generateMd(
+                new EventGraphFacade(graph),
+                serviceIds
+            )
+        );
     }
 
     @Override
-    public ResponseEntity generateDocxPost(
-            @Valid @RequestBody EventGraphDTO graph,
-            @RequestParam(value = "serviceIds", required = false) List<UUID> serviceIds) {
+    public ResponseEntity<GenerateDocxPost200Response> generateDocxPost(
+        @Valid @RequestBody EventGraphDTO graph,
+        @RequestParam(value = "serviceIds", required = false) List<UUID> serviceIds) {
 
-        if (serviceIds == null) {
-            serviceIds = Collections.emptyList();
-        }
-
-        EventGraphDTO graphToProcess;
-        if (serviceIds.isEmpty()) {
-            graphToProcess = graph;
-        } else {
-            graphToProcess = MarkdownSpecService.filterByServiceUUIDs(graph, new HashSet<>(serviceIds));
-        }
-
-        GenerateDocxPost200Response response = docxGenerationService.generateDocxFromEventGraph(graphToProcess);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+            exportService.generateDocx(
+                new EventGraphFacade(graph),
+                serviceIds
+            )
+        );
     }
 
     @Override
-    public ResponseEntity generatePdfPost(
-            @Valid @RequestBody EventGraphDTO graph,
-            @RequestParam(value = "serviceIds", required = false) List<UUID> serviceIds) {
+    public ResponseEntity<GeneratePdfPost200Response> generatePdfPost(
+        @Valid @RequestBody EventGraphDTO graph,
+        @RequestParam(value = "serviceIds", required = false) List<UUID> serviceIds) {
 
-        if (serviceIds == null) {
-            serviceIds = Collections.emptyList();
-        }
-
-        EventGraphDTO graphToProcess;
-        if (serviceIds.isEmpty()) {
-            graphToProcess = graph;
-        } else {
-            graphToProcess = MarkdownSpecService.filterByServiceUUIDs(graph, new HashSet<>(serviceIds));
-        }
-
-        GeneratePdfPost200Response genResponse = pdfGenerationService.generatePdfFromEventGraph(graphToProcess);
-
-        return ResponseEntity.ok(genResponse);
+        return ResponseEntity.ok(
+            exportService.generatePdf(
+                new EventGraphFacade(graph),
+                serviceIds
+            )
+        );
     }
-
 
     @Override
     public ResponseEntity<Resource> generateAllServicePdfPost(@Valid @RequestBody EventGraphDTO eventGraphDTO) {
@@ -221,7 +204,7 @@ public class AxenAPIDocumentationController implements DocumentationApi {
             @Valid @RequestBody RenameDocumentPageRequest renameDocumentPageRequest
     ) {
         try {
-            RenameDocumentPageResponse response = documentationService.renamePage(renameDocumentPageRequest);
+            RenameDocumentPageResponse response = localDocumentationProvider.renamePage(renameDocumentPageRequest);
 
             HttpHeaders headers = new HttpHeaders();
             headers.add("Content-Location", response.getRelativePath());
@@ -278,7 +261,7 @@ public class AxenAPIDocumentationController implements DocumentationApi {
             @Valid @RequestBody MoveDocumentPageRequest request
     ) {
         try {
-            MoveDocumentPageResponse response = documentationService.movePage(request);
+            MoveDocumentPageResponse response = localDocumentationProvider.movePage(request);
 
             HttpHeaders headers = new HttpHeaders();
             headers.add("Content-Location", response.getRelativePath());
@@ -320,7 +303,7 @@ public class AxenAPIDocumentationController implements DocumentationApi {
             @Valid @RequestBody DeleteDocumentPageRequest request
     ) {
         try {
-            DeleteDocumentPageResponse response = documentationService.deletePage(request);
+            DeleteDocumentPageResponse response = localDocumentationProvider.deletePage(request);
 
             HttpHeaders headers = new HttpHeaders();
             headers.add("X-Parent-Has-Children", String.valueOf(response.getParentHasChildren()));
@@ -371,7 +354,7 @@ public class AxenAPIDocumentationController implements DocumentationApi {
                 );
             }
 
-            EventGraphDTO updatedGraph = documentationService.linkPageToGraph(addPageLinkRequest);
+            EventGraphDTO updatedGraph = localDocumentationProvider.linkPageToGraph(addPageLinkRequest);
             eventGraphStorage.save(updatedGraph);
             return ResponseEntity.ok(updatedGraph);
 
@@ -421,7 +404,7 @@ public class AxenAPIDocumentationController implements DocumentationApi {
     @Override
     public ResponseEntity documentationPagesLinksValidatePost(Object body) {
         try {
-            ValidateLinksResponse resp = documentationService.validateLinks();
+            ValidateLinksResponse resp = localDocumentationProvider.validateLinks();
             return ResponseEntity.ok(resp);
         } catch (BadRequestException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
@@ -451,16 +434,18 @@ public class AxenAPIDocumentationController implements DocumentationApi {
     }
 
     @Override
-    public ResponseEntity documentationPagesFilePost(
-            @RequestPart(value = "file") MultipartFile file,
-            @Valid @RequestParam(value = "targetFileDirectory") String targetFileDirectory
-    ) {
+    public ResponseEntity<AddFileDocumentPageResponse> documentationPagesFilePost(String targetFileDirectory, MultipartFile file) {
         log.info(messageHelper.getMessage("axenapi.info.add.doc.file.start", targetFileDirectory));
         String relativeFilePath = fileDocumentService.addFileToDocumentPage(file, targetFileDirectory);
-        gitCommandService.addFile(relativeFilePath);
-        log.info(messageHelper.getMessage("axenapi.info.add.doc.file.success", relativeFilePath));
 
-        return ResponseEntity.ok().body(
+        try {
+            gitCommandService.addFile(relativeFilePath);
+            log.info(messageHelper.getMessage("axenapi.info.add.doc.file.success", relativeFilePath));
+        } catch (GitExceptionNoChanges e) {
+            log.info(messageHelper.getMessage("axenapi.info.add.doc.file.success", relativeFilePath));
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(
                 AddFileDocumentPageResponse.builder()
                         .relativeFilePath(relativeFilePath)
                         .build()
@@ -473,100 +458,16 @@ public class AxenAPIDocumentationController implements DocumentationApi {
 
         log.info(messageHelper.getMessage("axenapi.info.delete.doc.file.start", relativeFilePath));
         fileDocumentService.deleteFileFromDocumentPage(relativeFilePath);
-        gitCommandService.addFile(relativeFilePath);
-        log.info(messageHelper.getMessage("axenapi.info.delete.doc.file.success", relativeFilePath));
+        
+        try {
+            gitCommandService.addFile(relativeFilePath);
+            log.info(messageHelper.getMessage("axenapi.info.delete.doc.file.success", relativeFilePath));
+        } catch (GitExceptionNoChanges e) {
+            // Если файл уже удален из git или не изменился, это не ошибка для удаления
+            log.info(messageHelper.getMessage("axenapi.info.delete.doc.file.success", relativeFilePath));
+        }
 
         return ResponseEntity.ok().build();
     }
 
-    @Override
-    public ResponseEntity documentationTreeByPathPost(@Valid @RequestBody DocumentationTreeByPathPostRequest body) {
-        try {
-            if (body == null) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                        BaseResponse.builder()
-                                .status("ERROR")
-                                .code(AppCodeMessageKey.RESP_INVALID_PATH.getCode())
-                                .message(messageHelper.getMessage(AppCodeMessageKey.RESP_INVALID_PATH.getMessageKey(), "pagePath"))
-                                .build()
-                );
-            }
-            DocumentationTreeResponse resp = documentationService.getTreeByPath(body.getPagePath());
-            return ResponseEntity.ok(resp);
-        } catch (PageNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
-                    BaseResponse.builder()
-                            .status("ERROR")
-                            .code(e.getAppCodeMessageKey().getCode())
-                            .message(messageHelper.getMessage(e))
-                            .build()
-            );
-        } catch (InvalidRequestException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                    BaseResponse.builder()
-                            .status("ERROR")
-                            .code(e.getAppCodeMessageKey().getCode())
-                            .message(messageHelper.getMessage(e))
-                            .build()
-            );
-        } catch (AxenApiException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    BaseResponse.builder()
-                            .status("ERROR")
-                            .code(e.getAppCodeMessageKey().getCode())
-                            .message(messageHelper.getMessage(e))
-                            .build()
-            );
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    BaseResponse.builder()
-                            .status("ERROR")
-                            .code(AppCodeMessageKey.RESP_UNEXPECTED_ERROR.getCode())
-                            .message(messageHelper.getMessage(AppCodeMessageKey.RESP_UNEXPECTED_ERROR.getMessageKey(), e.getMessage()))
-                            .build()
-            );
-        }
-    }
-
-    @Override
-    public ResponseEntity documentationTreeLevelPost(@Valid @RequestBody DocumentationTreeLevelPostRequest body) {
-        try {
-            String levelPath = body != null ? body.getLevelPath() : null;
-            if (levelPath == null) levelPath = "";
-            DocumentationTreeLevel resp = documentationService.getLevel(levelPath);
-            return ResponseEntity.ok(resp);
-        } catch (PageNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
-                    BaseResponse.builder()
-                            .status("ERROR")
-                            .code(e.getAppCodeMessageKey().getCode())
-                            .message(messageHelper.getMessage(e))
-                            .build()
-            );
-        } catch (InvalidRequestException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                    BaseResponse.builder()
-                            .status("ERROR")
-                            .code(e.getAppCodeMessageKey().getCode())
-                            .message(messageHelper.getMessage(e))
-                            .build()
-            );
-        } catch (AxenApiException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    BaseResponse.builder()
-                            .status("ERROR")
-                            .code(e.getAppCodeMessageKey().getCode())
-                            .message(messageHelper.getMessage(e))
-                            .build()
-            );
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-                    BaseResponse.builder()
-                            .status("ERROR")
-                            .code(AppCodeMessageKey.RESP_UNEXPECTED_ERROR.getCode())
-                            .message(messageHelper.getMessage(AppCodeMessageKey.RESP_UNEXPECTED_ERROR.getMessageKey(), e.getMessage()))
-                            .build()
-            );
-        }
-    }
 }

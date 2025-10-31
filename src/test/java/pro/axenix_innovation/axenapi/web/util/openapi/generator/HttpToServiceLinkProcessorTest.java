@@ -8,10 +8,12 @@ import io.swagger.v3.oas.models.media.Schema;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -29,9 +31,14 @@ public class HttpToServiceLinkProcessorTest {
     private NodeDTO fromNode;
     private EventDTO event;
     private LinkDTO link;
+    private MessageHelper messageHelper;
 
     @BeforeEach
     void setUp() {
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(anyString(), any())).thenReturn("stub message");
+        when(messageHelper.getMessage(any(AppCodeMessageKey.class), any())).thenReturn("stub message");
+
         httpToServiceLinkProcessor = new HttpToServiceLinkProcessor();
         openApiMap = new HashMap<>();
         toNode = NodeDTO.builder()
@@ -74,7 +81,7 @@ public class HttpToServiceLinkProcessorTest {
     @Test
     void testProcess() throws JsonProcessingException {
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -96,7 +103,7 @@ public class HttpToServiceLinkProcessorTest {
         openApiMap.clear();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert - проверяем, что ничего не было добавлено
         assertTrue(openApiMap.isEmpty());
@@ -114,7 +121,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert - проверяем, что путь не был добавлен
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -134,7 +141,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert - проверяем, что путь не был добавлен
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -144,8 +151,7 @@ public class HttpToServiceLinkProcessorTest {
 
     @Test
     void testProcessWithNullEvent() throws JsonProcessingException {
-        // Act - передаем null event
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, null);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, null, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -169,9 +175,7 @@ public class HttpToServiceLinkProcessorTest {
                 .nodeUrl("/test")
                 .methodType(null) // null method type
                 .build();
-
-        // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, null);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, null, messageHelper);
 
         // Assert - должен использоваться GET по умолчанию
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -206,7 +210,7 @@ public class HttpToServiceLinkProcessorTest {
                     .build();
 
             // Act
-            httpToServiceLinkProcessor.process(openApiMap, link, toNode, testFromNode, null);
+            httpToServiceLinkProcessor.process(openApiMap, link, toNode, testFromNode, null, messageHelper);
 
             // Assert
             OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -250,7 +254,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, eventWithoutTags);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, eventWithoutTags, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -269,7 +273,7 @@ public class HttpToServiceLinkProcessorTest {
         LinkDTO linkWithoutTags = new LinkDTO(UUID.randomUUID(), fromNode.getId(), toNode.getId(), null, event.getId(), null);
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, linkWithoutTags, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, linkWithoutTags, toNode, fromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -294,7 +298,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, linkWithEmptyTags, toNode, fromNode, eventWithEmptyTags);
+        httpToServiceLinkProcessor.process(openApiMap, linkWithEmptyTags, toNode, fromNode, eventWithEmptyTags, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -320,7 +324,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -353,7 +357,7 @@ public class HttpToServiceLinkProcessorTest {
     @Test
     void testProcessVerifySchemaExtensions() throws JsonProcessingException {
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -404,7 +408,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -416,7 +420,7 @@ public class HttpToServiceLinkProcessorTest {
     @Test
     void testProcessVerifyOperationsStructure() throws JsonProcessingException {
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -446,7 +450,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, complexLink, toNode, fromNode, complexEvent);
+        httpToServiceLinkProcessor.process(openApiMap, complexLink, toNode, fromNode, complexEvent, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -476,7 +480,7 @@ public class HttpToServiceLinkProcessorTest {
 
         // Act & Assert - должно выбросить исключение
         assertThrows(IllegalArgumentException.class, () -> {
-            httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, invalidEvent);
+            httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, invalidEvent, messageHelper);
         });
     }
 
@@ -491,7 +495,7 @@ public class HttpToServiceLinkProcessorTest {
 
         // Act & Assert - должно выбросить исключение
         assertThrows(IllegalArgumentException.class, () -> {
-            httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, invalidEvent);
+            httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, invalidEvent, messageHelper);
         });
     }
 
@@ -506,7 +510,7 @@ public class HttpToServiceLinkProcessorTest {
 
         // Act & Assert - должно выбросить JsonProcessingException
         assertThrows(JsonProcessingException.class, () -> {
-            httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, invalidEvent);
+            httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, invalidEvent, messageHelper);
         });
     }
 
@@ -522,7 +526,7 @@ public class HttpToServiceLinkProcessorTest {
         openAPI.getComponents().addSchemas("EventA", existingSchema);
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert - должна использоваться существующая схема
         Schema<?> resultSchema = openAPI.getComponents().getSchemas().get("EventA");
@@ -547,7 +551,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, null);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, null, messageHelper);
 
         // Assert - должен использоваться GET по умолчанию
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -564,7 +568,7 @@ public class HttpToServiceLinkProcessorTest {
         // Arrange - вызываем процесс дважды с одним и тем же событием
         
         // Act - первый вызов
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
         
         // Изменяем путь для второго вызова
         NodeDTO secondFromNode = NodeDTO.builder()
@@ -578,7 +582,7 @@ public class HttpToServiceLinkProcessorTest {
         LinkDTO secondLink = new LinkDTO(UUID.randomUUID(), secondFromNode.getId(), toNode.getId(), null, event.getId(), new HashSet<>(List.of("tag2")));
         
         // Act - второй вызов с тем же событием
-        httpToServiceLinkProcessor.process(openApiMap, secondLink, toNode, secondFromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, secondLink, toNode, secondFromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -609,7 +613,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -640,7 +644,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, emptyLink, toNode, fromNode, emptyEvent);
+        httpToServiceLinkProcessor.process(openApiMap, emptyLink, toNode, fromNode, emptyEvent, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -676,7 +680,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, toNode, fromNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ServiceA");
@@ -702,7 +706,7 @@ public class HttpToServiceLinkProcessorTest {
                 .build();
 
         // Act
-        httpToServiceLinkProcessor.process(openApiMap, link, emptyToNode, fromNode, event);
+        httpToServiceLinkProcessor.process(openApiMap, link, emptyToNode, fromNode, event, messageHelper);
 
         // Assert - компоненты должны быть инициализированы
         OpenAPI resultOpenAPI = openApiMap.get("EmptyService");

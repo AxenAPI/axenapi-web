@@ -24,10 +24,10 @@ public class EventService {
                 .filter(event -> !usedEventIds.contains(event.getId()))
                 .collect(Collectors.toList());
 
-        log.warn(MessageHelper.getStaticMessage(WARN_FOUND_UNUSED_EVENTS,unusedEvents.size(), unusedEvents.stream()
+        /*log.warn(MessageHelper.getStaticMessage(WARN_FOUND_UNUSED_EVENTS,unusedEvents.size(), unusedEvents.stream()
                 .map(EventDTO::getId)
                 .map(UUID::toString)
-                .collect(Collectors.joining(", "))));
+                .collect(Collectors.joining(", "))));*/
 
         return unusedEvents;
     }

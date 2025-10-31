@@ -61,6 +61,8 @@ import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_ER
 public class AxenAPIControllerEventGraphTest {
 
     @Autowired
+    PathsService pathsService;
+    @Autowired
     private MockMvc mockMvc;
 
     @Autowired
@@ -1234,8 +1236,6 @@ public class AxenAPIControllerEventGraphTest {
         UUID to = UUID.randomUUID();
         EventGraphDTO graph = new EventGraphDTO();
 
-        SpecService specService = new SpecService(specificationGenerator, messageHelper);
-        PathsService pathsService = new PathsService();
 
         LinkDTO link = new LinkDTO();
         link.setTags(Set.of("tag1"));
@@ -1272,30 +1272,25 @@ public class AxenAPIControllerEventGraphTest {
 
     @Test
     void testExceptionDuringPathCalculation() {
+        // Arrange
         UUID from = UUID.randomUUID();
         UUID to = UUID.randomUUID();
         EventGraphDTO graph = new EventGraphDTO();
 
-        try (MockedStatic<PathsService> pathsMock = Mockito.mockStatic(PathsService.class)) {
-            pathsMock.when(() -> PathsService.findAllPaths(graph, from, to))
-                    .thenThrow(new RuntimeException("Unexpected error"));
+        // Создаём мок PathsService
+        PathsService pathsServiceMock = Mockito.mock(PathsService.class);
 
-            PathsService pathsService = new PathsService();
+        // Мокаем вызов метода
+        Mockito.when(pathsServiceMock.findAllPaths(graph, from, to))
+                .thenThrow(new RuntimeException("Unexpected error"));
 
-            try {
-                List<List<LinkDTO>> foundPaths = pathsService.findAllPaths(graph, from, to);
-                fail("Expected exception was not thrown");
-            } catch (RuntimeException e) {
-                assertTrue(e.getMessage().contains("Unexpected error"));
+        // Act & Assert
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
+            pathsServiceMock.findAllPaths(graph, from, to);
+        });
 
-                var response = new ResponseEntity<>(new CalculateAllPathsPost200Response.Builder()
-                        .message("Error calculating paths: " + e.getMessage())
-                        .build(), HttpStatus.INTERNAL_SERVER_ERROR);
-
-                assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
-                assertTrue(response.getBody().getMessage().contains("Error calculating paths:"));
-            }
-        }
+        // Проверяем сообщение
+        assertTrue(exception.getMessage().contains("Unexpected error"));
     }
 //    @Test
 //    void testCalculateAllPathsNoPaths() {

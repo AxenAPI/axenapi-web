@@ -1,5 +1,6 @@
 package pro.axenix_innovation.axenapi.web.generate.impl;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import pro.axenix_innovation.axenapi.web.generate.CodeGenerator;
@@ -16,8 +17,9 @@ import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_SE
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class CodeGeneratorImpl implements CodeGenerator {
-
+    private final MessageHelper messageHelper;
 
     static public final String OPENAPI_GENERATOR_CLI_JAR_PATH = "openapi-generator-cli.jar";
     static public final String AXENAPI_GENERATOR_JAR_PATH = "axenapi-generator-2.0.0.jar";
@@ -30,7 +32,7 @@ public class CodeGeneratorImpl implements CodeGenerator {
     public void generateCode(List<ServiceInfo> serviceInfoList, String directory) {
         //$ java -cp "axenapi-generator-2.0.0.jar;openapi-generator-cli.jar" org.openapitools.codegen.OpenAPIGenerator generate -g messageBroker -o out/ -i api-docs.json --additional-properties=kafkaBootstrap=localhost:29092
         if (serviceInfoList == null || serviceInfoList.isEmpty()) {
-            log.warn(MessageHelper.getStaticMessage(WARN_SERVICE_INFO_LIST_NULL));
+            log.warn(messageHelper.getMessage(WARN_SERVICE_INFO_LIST_NULL));
             return;
         }
         if (directory == null || directory.trim().isEmpty()) {

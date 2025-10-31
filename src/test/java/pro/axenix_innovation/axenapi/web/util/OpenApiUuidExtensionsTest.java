@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.media.Schema;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,15 +15,35 @@ import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
+import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 import pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiGeneratorFacade;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-@SpringBootTest
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import org.springframework.beans.factory.annotation.Autowired;
+
+@SpringBootTest(classes = pro.axenix_innovation.axenapi.web.Main.class)
 public class OpenApiUuidExtensionsTest {
+
+    private MessageHelper messageHelper;
+    @Autowired
+    private OpenApiGeneratorFacade openApiGeneratorFacade;
+
+    @BeforeEach
+    void setUp() {
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(anyString(), any())).thenReturn("stub message");
+        when(messageHelper.getMessage(any(AppCodeMessageKey.class), any())).thenReturn("stub message");
+    }
 
     @AfterEach
     void cleanup() {
@@ -85,7 +106,7 @@ public class OpenApiUuidExtensionsTest {
         graph.setLinks(List.of(l1, l2));
 
         EventGraphFacade facade = new EventGraphFacade(graph);
-        io.swagger.v3.oas.models.OpenAPI openAPI = OpenApiGeneratorFacade.getOpenAPISpecByServiceId(facade, serviceId);
+        io.swagger.v3.oas.models.OpenAPI openAPI = openApiGeneratorFacade.getOpenAPISpecByServiceId(facade, serviceId);
         assertNotNull(openAPI);
 
         Schema<?> evtSchema = openAPI.getComponents().getSchemas().get("Evt");

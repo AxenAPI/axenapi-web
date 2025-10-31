@@ -5,6 +5,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.info.Info;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
@@ -14,9 +15,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Slf4j
+@Component
 public class ServiceOpenApiGenerator {
 
-    public Map<String, OpenAPI> createOpenAPIMap(EventGraphFacade eventGraph) {
+    public Map<String, OpenAPI> createOpenAPIMap(EventGraphFacade eventGraph, MessageHelper messageHelper) {
         return eventGraph.getNodes().stream()
                 .filter(node -> node.getType() == NodeDTO.TypeEnum.SERVICE)
                 .collect(
@@ -27,7 +29,7 @@ public class ServiceOpenApiGenerator {
                                 openAPI.addExtension("x-documentation-file-links", new ArrayList<>(node.getDocumentationFileLinks()));
                             }
                             map.put(node.getName(), openAPI);
-                            log.info(MessageHelper.getStaticMessage("axenapi.info.created.open.api.spec.service.node",
+                            log.info(messageHelper.getMessage("axenapi.info.created.open.api.spec.service.node",
                                     node.getName()));
                         },
                         Map::putAll

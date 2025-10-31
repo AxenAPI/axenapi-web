@@ -1,7 +1,11 @@
 package pro.axenix_innovation.axenapi.web.service.git;
 
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Lazy;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.ListBranchCommand;
 import org.eclipse.jgit.lib.ObjectId;
@@ -41,28 +45,64 @@ import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.ERROR_B
 
 @Slf4j
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class LocalGitRepositoryService {
 
+    @Lazy
     private final GitRepositoryService gitRepositoryService;
     private final MessageHelper messageHelper;
+    private final GitExceptionResolver gitExceptionResolver;
 
-    public final static String DOC_REPOSITORY_PATH = System.getProperty("user.home") + "/AxenAPI/documentations/articles";
+    @Autowired
+    private ApplicationContext applicationContext;
+
+    private volatile String overrideRepositoryUrl;
+    private volatile UsernamePasswordCredentialsProvider overrideCredentials;
+
     public final static String DEFAULT_MAIN_BRANCH = "develop";
 
+    /**
+     * Returns local filesystem path for the active documentation repository.
+     * Uses GitRepo.localPath from DB; returns null if not set.
+     */
+    public String getRepositoryLocalPath() {
+        GitRepo gitRepository = gitRepositoryService.getDocumentationGitRepository();
+        if (gitRepository == null) return null;
+        String lp = gitRepository.getLocalPath();
+        if (lp == null || lp.isBlank()) return null;
+        try {
+            Path p = Paths.get(lp).toAbsolutePath().normalize();
+            // Если по ошибке сохранён путь до .git, вернём его родитель как рабочее дерево
+            if (p.getFileName() != null && ".git".equals(p.getFileName().toString())) {
+                Path parent = p.getParent();
+                return parent != null ? parent.toAbsolutePath().normalize().toString() : p.toAbsolutePath().normalize().toString();
+            }
+            return p.toString();
+        } catch (Exception e) {
+            return lp;
+        }
+    }
+
     public String getRepositoryUrl() {
+        if (overrideRepositoryUrl != null && !overrideRepositoryUrl.isBlank()) {
+            return normalizeUrl(overrideRepositoryUrl);
+        }
         GitRepo gitRepository = gitRepositoryService.getDocumentationGitRepository();
 
-        return Optional.ofNullable(gitRepository)
-                .orElseThrow(() -> new RuntimeException("Git repository to clone not found"))
-                .getUrl();
+        GitRepo repo = Optional.ofNullable(gitRepository)
+                .orElseThrow(() -> new BadRequestException(AppCodeMessageKey.REPOSITORY_NOT_FOUND));
+        String url = repo.getUrl();
+        if (url == null || url.isBlank()) {
+            throw new BadRequestException(AppCodeMessageKey.REPOSITORY_URL_NOT_CONFIGURED);
+        }
+        return normalizeUrl(url);
     }
 
     public String getRepositoryToken() {
         GitRepo gitRepository = gitRepositoryService.getDocumentationGitRepository();
 
         return Optional.ofNullable(gitRepository)
-                .orElseThrow(() -> new RuntimeException("Git repository to clone not found"))
+                .orElseThrow(() -> new BadRequestException(AppCodeMessageKey.REPOSITORY_NOT_FOUND))
                 .getToken();
 
     }
@@ -70,22 +110,51 @@ public class LocalGitRepositoryService {
     public boolean isRepositoryExists() {
         // проверяем наличие включенного репозитория для документации
         var rep = gitRepositoryService.getDocumentationGitRepository();
-
         if (rep == null || !Boolean.TRUE.equals(rep.getEnabled())) {
             return false;
         }
+        String root = getRepositoryLocalPath();
+        if (root == null || root.isBlank()) return false;
 
-        File gitDir = new File(new File(DOC_REPOSITORY_PATH), ".git");
+        // Проверяем, существует ли папка на диске
+        Path repoPath = Paths.get(root);
+        if (!Files.exists(repoPath)) {
+            log.warn("Локальная папка репозитория не существует: {}", root);
+            return false;
+        }
 
-        // todo: добавить проверку совпадения remote с адресом репозитория
+        File gitDir = new File(new File(root), ".git");
         return gitDir.exists() && gitDir.isDirectory();
+    }
+
+    /**
+     * Удаляет локальный репозиторий и клонирует его заново.
+     */
+    public void recloneRepository() throws IOException {
+        log.info("Попытка повторного клонирования репозитория...");
+        GitRepo gitRepo = gitRepositoryService.getDocumentationGitRepository();
+        if (gitRepo == null) {
+            log.error("Нет активного репозитория для клонирования.");
+            throw new BadRequestException(AppCodeMessageKey.REPOSITORY_NOT_FOUND);
+        }
+
+        // Удаляем старую папку
+        deleteLocalRepository();
+
+        // Клонируем заново через GitCommandService
+        GitCommandService gitCmd = applicationContext.getBean(GitCommandService.class);
+        String localPath = gitCmd.cloneProject();
+        log.info("Репозиторий успешно переклонирован в: {}", localPath);
+
+        // Обновляем путь в БД
+        gitRepositoryService.updateLocalPath(gitRepo.getId(), localPath);
     }
 
     public Repository getLocalGitRepository() {
         try {
             FileRepositoryBuilder repositoryBuilder = new FileRepositoryBuilder();
             return repositoryBuilder
-                    .setGitDir(new File("%s/.git".formatted(DOC_REPOSITORY_PATH)))
+                    .setGitDir(new File("%s/.git".formatted(getRepositoryLocalPath())))
                     .readEnvironment()
                     .findGitDir()
                     .setMustExist(true)
@@ -118,10 +187,20 @@ public class LocalGitRepositoryService {
 
     /** Normalizes repository URL for comparison (removes trailing .git and trailing slashes). */
     private String normalizeUrl(String url) {
+        if (url == null) return "";
         String res = url.trim();
         if (res.endsWith(".git")) res = res.substring(0, res.length() - 4);
         while (res.endsWith("/")) res = res.substring(0, res.length() - 1);
         return res;
+    }
+
+    /** Extract repository name from URL for default directory naming. */
+    private String extractRepoName(String url) {
+        if (url == null || url.isBlank()) return "documentation";
+        String u = url.trim();
+        if (u.endsWith(".git")) u = u.substring(0, u.length() - 4);
+        int idx = u.lastIndexOf('/');
+        return idx >= 0 ? u.substring(idx + 1) : u;
     }
 
     /**
@@ -136,7 +215,12 @@ public class LocalGitRepositoryService {
 
     /** Deletes the local documentation repository directory recursively. */
     public void deleteLocalRepository() throws IOException {
-        Path root = Paths.get(DOC_REPOSITORY_PATH).toAbsolutePath().normalize();
+        String localPath = getRepositoryLocalPath();
+        if (localPath == null) {
+            log.warn("Repository local path is null, nothing to delete");
+            return;
+        }
+        Path root = Paths.get(localPath).toAbsolutePath().normalize();
         if (!Files.exists(root)) return;
         // delete .git and all content
         try (var walk = Files.walk(root)) {
@@ -153,7 +237,18 @@ public class LocalGitRepositoryService {
     public UsernamePasswordCredentialsProvider getLocalCredentialsProvider() {
         // При использовании Personal Access Token username игнорируется GitLab
         // Можно использовать любое значение, стандартное значение - "oauth2"
-        return new UsernamePasswordCredentialsProvider("oauth2", getRepositoryToken());
+        String token = getRepositoryToken();
+        if (token == null) token = "";
+        return new UsernamePasswordCredentialsProvider("oauth2", token);
+    }
+
+    // Set per-request overrides
+    public void setRepositoryUrlOverride(String url) {
+        this.overrideRepositoryUrl = url;
+    }
+
+    public void setLocalCredentialsProviderOverride(UsernamePasswordCredentialsProvider provider) {
+        this.overrideCredentials = provider;
     }
 
     public GitLabApi getGitLabApi() {
@@ -162,6 +257,42 @@ public class LocalGitRepositoryService {
             return new GitLabApi("%s://%s".formatted(uri.getProtocol(), uri.getHost()), getRepositoryToken());
         } catch (MalformedURLException e) {
             throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * Validates if the provided token is valid by making a test API call to GitLab.
+     * @param url Repository URL
+     * @param token Access token to validate
+     * @return true if token is valid, false otherwise
+     */
+    public boolean validateToken(String url, String token) {
+        if (token == null || token.trim().isEmpty()) {
+            log.warn("Token validation failed: token is null or empty");
+            return false;
+        }
+
+        try {
+            URL uri = new URL(url);
+            String baseUrl = "%s://%s".formatted(uri.getProtocol(), uri.getHost());
+            
+            log.info("Validating token for URL: {}", baseUrl);
+            
+            try (GitLabApi gitLabApi = new GitLabApi(baseUrl, token)) {
+                // Try to get current user - this will fail if token is invalid
+                var user = gitLabApi.getUserApi().getCurrentUser();
+                log.info("Token validation successful for user: {}", user.getUsername());
+                return true;
+            }
+        } catch (GitLabApiException e) {
+            log.warn("Token validation failed: GitLab API error (status: {}): {}", e.getHttpStatus(), e.getMessage());
+            return false;
+        } catch (MalformedURLException e) {
+            log.error("Token validation failed: Invalid URL format: {}", url);
+            return false;
+        } catch (Exception e) {
+            log.error("Token validation failed: Unexpected error: {}", e.getMessage(), e);
+            return false;
         }
     }
 
@@ -226,187 +357,4 @@ public class LocalGitRepositoryService {
         // Fallback to no-arg resolution (GitLab default or constant)
         return getDefaultBranch();
     }
-
-    private boolean isNetwork(Throwable t) {
-        Throwable cur = t;
-        while (cur != null) {
-            String name = cur.getClass().getName();
-            String msg = cur.getMessage() != null ? cur.getMessage().toLowerCase() : "";
-            if (name.contains("UnknownHostException") ||
-                name.contains("ConnectException") ||
-                name.contains("SocketTimeoutException") ||
-                name.contains("NoRouteToHostException") ||
-                name.contains("SSLException") ||
-                msg.contains("unknown host") ||
-                msg.contains("timed out") ||
-                msg.contains("connection")) {
-                return true;
-            }
-            cur = cur.getCause();
-        }
-        return false;
-    }
-
-    public List<BranchInfo> getBranches() {
-        log.debug("Starting getBranches() method");
-
-        if (!isRepositoryExists()) {
-            log.warn("Repository not cloned, cannot fetch branches");
-            throw new BadRequestException(AppCodeMessageKey.REPOSITORY_NOT_CLONED);
-        }
-
-        try (Git git = getClonedLocalGit()) {
-            log.debug("Fetching branches from remote repository");
-
-            git.fetch()
-                    .setCredentialsProvider(getLocalCredentialsProvider())
-                    .setRemoveDeletedRefs(true)
-                    .call();
-            log.debug("Successfully fetched branches from remote");
-
-            Set<String> localBranches = git.branchList().call().stream()
-                    .map(ref -> ref.getName().replace("refs/heads/", ""))
-                    .collect(Collectors.toSet());
-            log.debug("Found {} local branches: {}", localBranches.size(), localBranches);
-
-            Set<String> remoteBranches = git.branchList()
-                    .setListMode(ListBranchCommand.ListMode.REMOTE)
-                    .call().stream()
-                    .map(ref -> ref.getName().replace("refs/remotes/origin/", ""))
-                    .collect(Collectors.toSet());
-            log.debug("Found {} remote branches: {}", remoteBranches.size(), remoteBranches);
-
-            Set<String> allBranches = new TreeSet<>();
-            allBranches.addAll(localBranches);
-            allBranches.addAll(remoteBranches);
-
-            if (allBranches.isEmpty()) {
-                log.error("No branches found in repository");
-                throw new NotFoundException(AppCodeMessageKey.BRANCHES_ERROR_NOT_FOUND);
-            }
-
-            // Use dynamically resolved server default branch
-            String baseBranch = getDefaultBranch(git);
-
-            // Resolve base commit id from local or from remote if needed
-            ObjectId baseId = git.getRepository().resolve("refs/heads/" + baseBranch);
-            if (baseId == null) {
-                // Fallback to plain branch name (for tests/mocks)
-                baseId = git.getRepository().resolve(baseBranch);
-            }
-            if (baseId == null) {
-                Ref remoteRef = git.getRepository().findRef("refs/remotes/origin/" + baseBranch);
-                if (remoteRef == null) {
-                    // Fallback to short remote ref name used in some tests/mocks
-                    remoteRef = git.getRepository().findRef("origin/" + baseBranch);
-                }
-                if (remoteRef != null) {
-                    baseId = remoteRef.getObjectId();
-                }
-            }
-            if (baseId == null) {
-                log.error("Base branch '{}' not found in repository", baseBranch);
-                throw new NotFoundException(
-                        AppCodeMessageKey.BRANCHES_ERROR_NOT_FOUND,
-                        Map.of("branchName", baseBranch)
-                );
-            }
-
-            String currentBranch = git.getRepository().getBranch();
-            log.debug("Current branch: {}", currentBranch);
-
-            List<BranchInfo> result = new ArrayList<>();
-
-            for (String branch : allBranches) {
-                boolean localExists = localBranches.contains(branch);
-                boolean remoteExists = remoteBranches.contains(branch);
-
-                BranchInfo.RemoteStatusEnum remoteStatus =
-                        localExists && remoteExists ? BranchInfo.RemoteStatusEnum.PUBLISHED :
-                                localExists ? BranchInfo.RemoteStatusEnum.LOCAL :
-                                        BranchInfo.RemoteStatusEnum.REMOTE;
-
-                BranchInfo.BaseStatusEnum baseStatus = BranchInfo.BaseStatusEnum.UNKNOWN;
-
-                if (localExists) {
-                    try (RevWalk walk = new RevWalk(git.getRepository())) {
-                        RevCommit branchCommit = walk.parseCommit(
-                                Objects.requireNonNull(git.getRepository().resolve(branch)));
-                        RevCommit baseCommit = walk.parseCommit(baseId);
-
-                        // отставание
-                        walk.markStart(baseCommit);
-                        walk.markUninteresting(branchCommit);
-
-                        boolean isBehind = walk.next() != null;
-                        baseStatus = isBehind ? BranchInfo.BaseStatusEnum.OUTDATED
-                                : BranchInfo.BaseStatusEnum.ACTUAL;
-                    } catch (Exception e) {
-                        log.warn("Failed to determine base status for branch '{}': {}", branch, e.getMessage());
-                    }
-                }
-
-                Instant lastCommit = null;
-                Ref ref = localExists
-                        ? git.getRepository().findRef(branch)
-                        : git.getRepository().findRef("origin/" + branch);
-
-                if (ref != null) {
-                    try (RevWalk walk = new RevWalk(git.getRepository())) {
-                        RevCommit commit = walk.parseCommit(ref.getObjectId());
-                        lastCommit = commit.getAuthorIdent().getWhen().toInstant();
-                    } catch (Exception e) {
-                        log.warn("Failed to get last commit time for branch '{}': {}", branch, e.getMessage());
-                    }
-                }
-
-                result.add(new BranchInfo(
-                        branch,
-                        branch.equals(currentBranch),
-                        remoteStatus,
-                        baseStatus,
-                        lastCommit != null ? lastCommit.toString() : null
-                ));
-            }
-
-            log.info("Successfully retrieved {} branches", result.size());
-            return result;
-        } catch (GitBranchesException e) {
-            // Re-throw GitBranchesException as is (already logged)
-            throw e;
-        } catch (NotFoundException e) {
-            // Re-throw NotFoundException as is (already logged)
-            throw e;
-        } catch (BadRequestException e) {
-            // Re-throw BadRequestException as is (already logged)
-            throw e;
-        } catch (IOException e) {
-            log.warn("IO error while fetching branches");
-            throw new GitBranchesException("IO error", ERROR_BRANCH_INTERNAL);
-        } catch (org.eclipse.jgit.api.errors.GitAPIException e) {
-            String lower = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
-            // Classify authorization
-            if (lower.contains("not authorized") || lower.contains("authentication failed") || lower.contains("auth fail") || lower.contains(" 401")) {
-                throw new GitAuthorizationException("unauthorized", ERROR_BRANCH_UNAUTHORIZED);
-            }
-            if (lower.contains("forbidden") || lower.contains("permission denied") || lower.contains("access denied") || lower.contains("insufficient") || lower.contains(" 403")) {
-                throw new GitAuthorizationException("forbidden", ERROR_BRANCH_UNAUTHORIZED);
-            }
-            // Connectivity detection by message and cause chain
-            if (lower.contains("unknownhost") || lower.contains("unknown host") || lower.contains("timed out") || lower.contains("connection") || isNetwork(e)) {
-                log.warn("Network error while fetching branches");
-                throw new GitBranchesException("Network error", ERROR_BRANCH_INTERNAL);
-            }
-            log.warn("Git API error while fetching branches");
-            throw new GitBranchesException("Git API error", ERROR_BRANCH_INTERNAL);
-        } catch (Exception e) {
-            if (isNetwork(e)) {
-                log.warn("Network error while fetching branches");
-                throw new GitBranchesException("Network error", ERROR_BRANCH_INTERNAL);
-            }
-            log.error("Unexpected error while fetching branches");
-            throw new GitBranchesException("Unexpected error", ERROR_BRANCH_INTERNAL);
-        }
-    }
-
 }

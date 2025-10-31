@@ -3,6 +3,7 @@ package pro.axenix_innovation.axenapi.web.api;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -11,6 +12,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RestController;
 import pro.axenix_innovation.axenapi.web.service.DownloadService;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.service.docs.ExportService;
+
+import java.io.IOException;
 
 @Slf4j
 @Validated
@@ -20,6 +24,37 @@ public class AxenAPIDownloadController implements DownloadApi{
 
     private final MessageHelper messageHelper;
     private final DownloadService downloadService;
+    private final ExportService exportService;
+
+    @Override
+    public ResponseEntity<Resource> downloadTypeTaskIdGet(String type, String taskId) {
+        MediaType contentType = null;
+
+        var expType = ExportService.ExportType.valueOf(type);
+
+        if (ExportService.ExportType.docx.equals(expType)) {
+            contentType = MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        } else if (ExportService.ExportType.pdf.equals(expType)) {
+            contentType = MediaType.APPLICATION_PDF;
+        } else {
+            contentType = MediaType.parseMediaType("text/markdown");
+        }
+
+        Resource resource = exportService.export(expType, taskId);
+        var length = 0L;
+
+        try {
+            length = resource.contentLength();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
+            .contentType(contentType)
+            .contentLength(length)
+            .body(resource);
+    }
 
     @Override
     public ResponseEntity downloadDocxFileIdDocxGet(String fileId) {

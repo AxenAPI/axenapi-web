@@ -11,17 +11,22 @@ import org.gitlab4j.api.models.Project;
 import org.gitlab4j.api.models.User;
 import org.junit.jupiter.api.Test;
 import pro.axenix_innovation.axenapi.web.exception.git.GitException;
-import pro.axenix_innovation.axenapi.web.service.DocumentationService;
+import pro.axenix_innovation.axenapi.web.service.BranchService;
 import pro.axenix_innovation.axenapi.web.service.IndexJsonService;
+import pro.axenix_innovation.axenapi.web.service.LocalDocumentationProvider;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.service.git.GitExceptionResolver;
 import pro.axenix_innovation.axenapi.web.service.git.GitRepositoryService;
 import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
 import pro.axenix_innovation.axenapi.web.service.git.status.DocumentationStatusService;
 
 import java.util.Collections;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 public class GitCommandServiceImplDefaultBranchTest {
@@ -32,14 +37,18 @@ public class GitCommandServiceImplDefaultBranchTest {
         LocalGitRepositoryService localGitRepositoryService = mock(LocalGitRepositoryService.class);
         DocumentationStatusService documentationStatusService = mock(DocumentationStatusService.class);
         IndexJsonService indexJsonService = mock(IndexJsonService.class);
-        DocumentationService documentationService = mock(DocumentationService.class);
+        LocalDocumentationProvider localDocumentationProvider = mock(LocalDocumentationProvider.class);
+        GitExceptionResolver gitExceptionResolver = mock(GitExceptionResolver.class);
+        GitRepositoryService gitRepositoryService = mock(GitRepositoryService.class);
+        BranchService branchService = mock(BranchService.class);
 
         GitCommandServiceImpl service = new GitCommandServiceImpl(
                 messageHelper,
                 localGitRepositoryService,
-                documentationStatusService,
-                indexJsonService,
-                documentationService
+                localDocumentationProvider,
+                gitExceptionResolver,
+                branchService,
+                gitRepositoryService
         );
 
         when(localGitRepositoryService.isRepositoryExists()).thenReturn(true);
@@ -93,14 +102,18 @@ public class GitCommandServiceImplDefaultBranchTest {
         LocalGitRepositoryService localGitRepositoryService = mock(LocalGitRepositoryService.class);
         DocumentationStatusService documentationStatusService = mock(DocumentationStatusService.class);
         IndexJsonService indexJsonService = mock(IndexJsonService.class);
-        DocumentationService documentationService = mock(DocumentationService.class);
+        LocalDocumentationProvider localDocumentationProvider = mock(LocalDocumentationProvider.class);
+        GitExceptionResolver gitExceptionResolver = mock(GitExceptionResolver.class);
+        GitRepositoryService gitRepositoryService = mock(GitRepositoryService.class);
+        BranchService branchService = mock(BranchService.class);
 
         GitCommandServiceImpl service = new GitCommandServiceImpl(
                 messageHelper,
                 localGitRepositoryService,
-                documentationStatusService,
-                indexJsonService,
-                documentationService
+                localDocumentationProvider,
+                gitExceptionResolver,
+                branchService,
+                gitRepositoryService
         );
 
         when(localGitRepositoryService.isRepositoryExists()).thenReturn(true);

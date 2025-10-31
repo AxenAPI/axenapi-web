@@ -4,15 +4,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.context.MessageSource;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 import pro.axenix_innovation.axenapi.web.model.*;
-import pro.axenix_innovation.axenapi.web.service.ConvertMdPdfDocumentService;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -21,13 +19,14 @@ import static org.mockito.Mockito.when;
  */
 class EventGraphFacadeMergeHttpFieldsTest {
 
+    private MessageHelper messageHelper;
+
     @BeforeEach
     void setUp() {
-        MessageSource messageSource = Mockito.mock(MessageSource.class);
-        Mockito.when(messageSource.getMessage(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        MessageHelper.setStaticMessageSource(messageSource);
+        // Mock MessageHelper to provide messages for logging
+        messageHelper = mock(MessageHelper.class);
+        Mockito.when(messageHelper.getMessage(Mockito.anyString(), Mockito.any())).thenReturn("stub message");
+        Mockito.when(messageHelper.getMessage(Mockito.any(AppCodeMessageKey.class), Mockito.any())).thenReturn("stub message");
     }
     @Test
     void testMergeHttpFields_NewHttpFieldsAreCopied() {
@@ -84,7 +83,7 @@ class EventGraphFacadeMergeHttpFieldsTest {
         graph2.addNodesItem(node2);
 
         // Выполняем слияние
-        EventGraphDTO mergedGraph = EventGraphFacade.merge(graph1, graph2);
+        EventGraphDTO mergedGraph = EventGraphFacade.merge(graph1, graph2, messageHelper);
 
         // Проверяем результат
         assertNotNull(mergedGraph);

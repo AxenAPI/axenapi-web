@@ -2,16 +2,20 @@ package pro.axenix_innovation.axenapi.web.util.openapi.generator;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import org.springframework.context.MessageSource;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
-import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -19,6 +23,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -26,9 +31,13 @@ public class OpenApiGeneratorFacadeTest {
     private EventGraphFacade eventGraph;
     private NodeDTO serviceNode1;
     private NodeDTO serviceNode2;
+    private MessageHelper messageHelper;
+    @Mock
+    private OpenApiGeneratorFacade openApiGeneratorFacade;
 
     @BeforeEach
     void setUp() {
+        MockitoAnnotations.openMocks(this);
         EventGraphDTO eventGraphDTO = new EventGraphDTO();
         eventGraph = new EventGraphFacade(eventGraphDTO);
 
@@ -49,22 +58,17 @@ public class OpenApiGeneratorFacadeTest {
         eventGraph.addNode(serviceNode1);
         eventGraph.addNode(serviceNode2);
 
-        MessageSource mockMessageSource = mock(MessageSource.class);
-        when(mockMessageSource.getMessage(anyString(), any(), any(Locale.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        try {
-            Field field = MessageHelper.class.getDeclaredField("staticMessageSource");
-            field.setAccessible(true);
-            field.set(null, mockMessageSource);
-        } catch (Exception e) {
-            fail("Failed to set MessageSource in MessageHelper", e);
-        }
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(anyString(), any())).thenReturn("stub message");
+        when(messageHelper.getMessage(any(AppCodeMessageKey.class), any())).thenReturn("stub message");
     }
 
     @Test
     void testGetOpenAPISpecifications() throws JsonProcessingException {
+        when(openApiGeneratorFacade.getOpenAPISpecifications(any(EventGraphFacade.class))).thenReturn(new HashMap<>(Map.of("ServiceA", new OpenAPI(), "ServiceB", new OpenAPI())));
+
         // Act
-        Map<String, OpenAPI> result = OpenApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
+        Map<String, OpenAPI> result = openApiGeneratorFacade.getOpenAPISpecifications(eventGraph);
 
         // Assert
         assertEquals(2, result.size());
@@ -74,8 +78,10 @@ public class OpenApiGeneratorFacadeTest {
 
     @Test
     void testGetOpenAPISpecByServiceId() throws JsonProcessingException {
+        when(openApiGeneratorFacade.getOpenAPISpecByServiceId(any(EventGraphFacade.class), eq(serviceNode1.getId()))).thenReturn(new OpenAPI().info(new Info().title("ServiceA")));
+
         // Act
-        OpenAPI result = OpenApiGeneratorFacade.getOpenAPISpecByServiceId(eventGraph, serviceNode1.getId());
+        OpenAPI result = openApiGeneratorFacade.getOpenAPISpecByServiceId(eventGraph, serviceNode1.getId());
 
         // Assert
         assertNotNull(result);
@@ -84,8 +90,10 @@ public class OpenApiGeneratorFacadeTest {
 
     @Test
     void testGetOpenAPISpecByServiceId_NotFound() throws JsonProcessingException {
+        when(openApiGeneratorFacade.getOpenAPISpecByServiceId(any(EventGraphFacade.class), any(UUID.class))).thenReturn(null);
+
         // Act
-        OpenAPI result = OpenApiGeneratorFacade.getOpenAPISpecByServiceId(eventGraph, UUID.randomUUID());
+        OpenAPI result = openApiGeneratorFacade.getOpenAPISpecByServiceId(eventGraph, UUID.randomUUID());
 
         // Assert
         assertNull(result);

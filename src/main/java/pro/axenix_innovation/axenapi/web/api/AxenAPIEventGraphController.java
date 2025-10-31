@@ -41,8 +41,10 @@ public class AxenAPIEventGraphController implements EventGraphApi {
     private final MessageSource messageSource;
     private final SpecService specService;
     private final EventGraphStorage storage;
+    private final EventGraphService eventGraphService;
     private final GitCommandService gitCommandService;
     private final LocalGitRepositoryService localGitRepositoryService;
+    private final PathsService pathsService;
 
     /**
      * Uploads a list of files and returns the event graph.
@@ -58,7 +60,7 @@ public class AxenAPIEventGraphController implements EventGraphApi {
             @RequestPart("files") List<MultipartFile> files,
             @RequestPart("eventGraph") @Valid EventGraphDTO eventGraph) {
 
-        EventGraphDTO updatedGraph = EventGraphService.addServiceToGraph(files, eventGraph);
+        EventGraphDTO updatedGraph = eventGraphService.addServiceToGraph(files, eventGraph);
 
         if (updatedGraph.equals(eventGraph)) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(updatedGraph);
@@ -91,13 +93,13 @@ public class AxenAPIEventGraphController implements EventGraphApi {
             );
         }
 
-        List<List<LinkDTO>> paths = PathsService.findAllPaths(
+        List<List<LinkDTO>> paths = pathsService.findAllPaths(
                 request.getEventGraph(),
                 request.getFrom(),
                 request.getTo()
         );
 
-        Set<String> uniqueTags = PathsService.extractUniqueTags(paths);
+        Set<String> uniqueTags = pathsService.extractUniqueTags(paths);
 
         AppCodeMessage codeMessage = paths.isEmpty()
                 ? RESP_OK_PATH_NO_FOUND_FROM_TO.withArgs(request.getFrom(), request.getTo())
@@ -132,7 +134,7 @@ public class AxenAPIEventGraphController implements EventGraphApi {
             @Valid @RequestBody UpdateServiceSpecificationPostRequest request) {
 
         EventGraphDTO updatedGraph;
-        updatedGraph = EventGraphService.updateServiceSpecification(request);
+        updatedGraph = eventGraphService.updateServiceSpecification(request);
 
         return ResponseEntity.ok(updatedGraph);
     }
@@ -172,7 +174,7 @@ public class AxenAPIEventGraphController implements EventGraphApi {
         if (!localGitRepositoryService.isRepositoryExists()) {
             throw new BadRequestException(AppCodeMessageKey.REPOSITORY_NOT_CLONED);
         }
-        String relativeFilePath = EventGraphService.saveEventGraphToRepository(eventGraphDTO);
+        String relativeFilePath = eventGraphService.saveEventGraphToRepository(eventGraphDTO);
         gitCommandService.addFile(relativeFilePath);
         log.info(messageHelper.getMessage("axenapi.info.save.event.graph.success", relativeFilePath));
 

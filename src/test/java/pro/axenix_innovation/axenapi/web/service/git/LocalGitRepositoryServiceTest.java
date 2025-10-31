@@ -20,13 +20,17 @@ import org.junit.jupiter.api.Test;
 import org.mockito.*;
 import pro.axenix_innovation.axenapi.web.entity.GitRepo;
 import pro.axenix_innovation.axenapi.web.model.BranchInfo;
+import pro.axenix_innovation.axenapi.web.service.BranchService;
+import pro.axenix_innovation.axenapi.web.service.LocalBranchService;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
+import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -100,7 +104,17 @@ public class LocalGitRepositoryServiceTest {
     void getBranches_uses_remote_HEAD_as_base() throws Exception {
         GitRepositoryService gitRepositoryService = mock(GitRepositoryService.class);
         MessageHelper messageHelper = mock(MessageHelper.class);
-        LocalGitRepositoryService service = new LocalGitRepositoryService(gitRepositoryService, messageHelper);
+        GitExceptionResolver gitExceptionResolver = mock(GitExceptionResolver.class);
+        LocalGitRepositoryService localGitService = new LocalGitRepositoryService(
+                gitRepositoryService, messageHelper, gitExceptionResolver
+        );
+
+        LocalBranchService branchService = new LocalBranchService(
+                gitRepositoryService,
+                messageHelper,
+                gitExceptionResolver,
+                localGitService
+        );
 
         GitRepo repo = new GitRepo();
         repo.setEnabled(true);
@@ -110,11 +124,14 @@ public class LocalGitRepositoryServiceTest {
 
         Git git = mock(Git.class);
         Repository repository = mock(Repository.class);
+        when(git.getRepository()).thenReturn(repository);
 
+        // Fetch
         FetchCommand fetchCommand = mock(FetchCommand.class, RETURNS_SELF);
         when(git.fetch()).thenReturn(fetchCommand);
         when(fetchCommand.call()).thenReturn(null);
 
+        // Branch listing
         ListBranchCommand localBranchList = mock(ListBranchCommand.class, RETURNS_SELF);
         ListBranchCommand remoteBranchList = mock(ListBranchCommand.class, RETURNS_SELF);
         when(git.branchList()).thenReturn(localBranchList);
@@ -130,30 +147,31 @@ public class LocalGitRepositoryServiceTest {
         when(remoteFeature.getName()).thenReturn("refs/remotes/origin/feature");
         when(remoteBranchList.call()).thenReturn(List.of(remoteMain, remoteFeature));
 
-        when(git.getRepository()).thenReturn(repository);
         when(repository.getBranch()).thenReturn("feature");
 
-        // Provide RefDatabase refs for new implementation
+        // RefDatabase (для getDefaultBranch)
         RefDatabase refDb = mock(RefDatabase.class);
         when(repository.getRefDatabase()).thenReturn(refDb);
-        Ref localHead = mock(Ref.class);
-        when(localHead.getName()).thenReturn("refs/heads/feature");
-        when(localHead.getObjectId()).thenReturn(mock(ObjectId.class));
-        Ref remoteMainDb = mock(Ref.class);
-        when(remoteMainDb.getName()).thenReturn("refs/remotes/origin/main");
-        when(remoteMainDb.getObjectId()).thenReturn(mock(ObjectId.class));
-        Ref remoteFeatureDb = mock(Ref.class);
-        when(remoteFeatureDb.getName()).thenReturn("refs/remotes/origin/feature");
-        when(remoteFeatureDb.getObjectId()).thenReturn(mock(ObjectId.class));
-        when(refDb.getRefsByPrefix("refs/heads/")).thenReturn(List.of(localHead));
-        when(refDb.getRefsByPrefix("refs/remotes/origin/")).thenReturn(List.of(remoteMainDb, remoteFeatureDb));
 
+        Ref localHeadRef = mock(Ref.class);
+        when(localHeadRef.getName()).thenReturn("refs/heads/feature");
+        when(localHeadRef.getObjectId()).thenReturn(mock(ObjectId.class));
+
+        Ref remoteMainRef = mock(Ref.class);
+        when(remoteMainRef.getName()).thenReturn("refs/remotes/origin/main");
+        when(remoteMainRef.getObjectId()).thenReturn(mock(ObjectId.class));
+
+        when(refDb.getRefsByPrefix("refs/heads/")).thenReturn(List.of(localHeadRef));
+        when(refDb.getRefsByPrefix("refs/remotes/origin/")).thenReturn(List.of(remoteMainRef, mock(Ref.class)));
+
+        // HEAD reference (для getDefaultBranch)
         Ref headRef = mock(Ref.class);
         Ref targetRef = mock(Ref.class);
         when(targetRef.getName()).thenReturn("refs/remotes/origin/main");
         when(headRef.getTarget()).thenReturn(targetRef);
         when(repository.exactRef("refs/remotes/origin/HEAD")).thenReturn(headRef);
 
+        // Resolving commits
         ObjectId mainId = mock(ObjectId.class);
         ObjectId featureId = mock(ObjectId.class);
         when(repository.resolve("main")).thenReturn(mainId);
@@ -165,27 +183,40 @@ public class LocalGitRepositoryServiceTest {
         when(repository.findRef("refs/heads/feature")).thenReturn(featureRef);
         when(repository.findRef("refs/remotes/origin/main")).thenReturn(mock(Ref.class));
 
+        // Commit info
         PersonIdent authorIdent = mock(PersonIdent.class);
         when(authorIdent.getWhen()).thenReturn(Date.from(Instant.now()));
-
         RevCommit mockCommit = mock(RevCommit.class);
         when(mockCommit.getAuthorIdent()).thenReturn(authorIdent);
         when(mockCommit.getId()).thenReturn(mock(ObjectId.class));
 
         try (MockedConstruction<RevWalk> mockedRevWalk = mockConstruction(RevWalk.class, (revWalk, context) -> {
             doAnswer(inv -> mockCommit).when(revWalk).parseCommit(any());
-            doNothing().when(revWalk).markStart(Mockito.<RevCommit>any());
-            when(revWalk.iterator()).thenReturn(Collections.singleton(mockCommit).iterator());
+            doNothing().when(revWalk).markStart((RevCommit) any());
+            doNothing().when(revWalk).markUninteresting(any()); // ← ДОБАВЛЕНО
             when(revWalk.next()).thenReturn(mockCommit).thenReturn(null);
             doNothing().when(revWalk).close();
         })) {
-            LocalGitRepositoryService serviceSpy = spy(service);
-            doReturn(true).when(serviceSpy).isRepositoryExists();
-            doReturn(git).when(serviceSpy).getClonedLocalGit();
+            // Создаём spy от LocalGitRepositoryService
+            LocalGitRepositoryService localGitSpy = spy(localGitService);
+            doReturn(true).when(localGitSpy).isRepositoryExists();
+            doReturn(git).when(localGitSpy).getClonedLocalGit();
             doReturn(new UsernamePasswordCredentialsProvider("user", "token"))
-                    .when(serviceSpy).getLocalCredentialsProvider();
+                    .when(localGitSpy).getLocalCredentialsProvider();
 
-            List<BranchInfo> branches = serviceSpy.getBranches();
+            // Мокаем getDefaultBranch — критически важно!
+            doReturn("main").when(localGitSpy).getDefaultBranch(git);
+            
+            // Также мокаем isActiveRepositoryClonedAndMatches, чтобы избежать вызова recloneRepository
+            doReturn(true).when(localGitSpy).isActiveRepositoryClonedAndMatches();
+
+            // Подменяем зависимость в LocalBranchService через Reflection
+            Field field = LocalBranchService.class.getDeclaredField("localGitRepositoryService");
+            field.setAccessible(true);
+            field.set(branchService, localGitSpy);
+
+            // Выполняем тест
+            List<BranchInfo> branches = branchService.getBranches();
 
             assertNotNull(branches);
             assertFalse(branches.isEmpty());
@@ -193,5 +224,58 @@ public class LocalGitRepositoryServiceTest {
             assertTrue(names.contains("main"));
             assertTrue(names.contains("feature"));
         }
+    }
+
+    @Test
+    void isActiveRepositoryClonedAndMatches_normalizes_urls() {
+        GitRepositoryService gitRepositoryService = mock(GitRepositoryService.class);
+        MessageHelper messageHelper = mock(MessageHelper.class);
+        GitExceptionResolver gitExceptionResolver = mock(GitExceptionResolver.class);
+
+        LocalGitRepositoryService service = new LocalGitRepositoryService(gitRepositoryService, messageHelper,gitExceptionResolver);
+
+        GitRepo repo = new GitRepo();
+        repo.setEnabled(true);
+        repo.setUrl("https://gitlab.com/group/project.git");
+        when(gitRepositoryService.getDocumentationGitRepository()).thenReturn(repo);
+
+        LocalGitRepositoryService spyService = spy(service);
+        doReturn(true).when(spyService).isRepositoryExists();
+        doReturn(Optional.of("https://gitlab.com/group/project")).when(spyService).getLocalRemoteUrl();
+
+        assertTrue(spyService.isActiveRepositoryClonedAndMatches());
+
+        // mismatch
+        doReturn(Optional.of("https://gitlab.com/group/another")).when(spyService).getLocalRemoteUrl();
+        assertFalse(spyService.isActiveRepositoryClonedAndMatches());
+    }
+
+    @Test
+    void getLocalRemoteUrl_empty_when_repo_not_exists() {
+        GitRepositoryService gitRepositoryService = mock(GitRepositoryService.class);
+        MessageHelper messageHelper = mock(MessageHelper.class);
+        GitExceptionResolver gitExceptionResolver = mock(GitExceptionResolver.class);
+        LocalGitRepositoryService service = new LocalGitRepositoryService(gitRepositoryService, messageHelper, gitExceptionResolver);
+        LocalGitRepositoryService spyService = spy(service);
+
+        doReturn(false).when(spyService).isRepositoryExists();
+        assertTrue(spyService.getLocalRemoteUrl().isEmpty());
+    }
+
+    @Test
+    void defaultBranch_falls_back_to_gitlab_project_default() throws Exception {
+        GitRepositoryService gitRepositoryService = mock(GitRepositoryService.class);
+        MessageHelper messageHelper = mock(MessageHelper.class);
+        GitExceptionResolver gitExceptionResolver = mock(GitExceptionResolver.class);
+        LocalGitRepositoryService service = new LocalGitRepositoryService(gitRepositoryService, messageHelper, gitExceptionResolver);
+        LocalGitRepositoryService spyService = spy(service);
+
+        // Avoid reading origin/HEAD
+        doReturn(false).when(spyService).isRepositoryExists();
+        Project project = mock(Project.class);
+        when(project.getDefaultBranch()).thenReturn("main");
+        doReturn(project).when(spyService).getGitLabApiProject();
+
+        assertEquals("main", spyService.getDefaultBranch());
     }
 }

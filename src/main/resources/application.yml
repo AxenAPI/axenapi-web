@@ -2,9 +2,14 @@ server:
   port: 50001
 generator.folder: src/main/resources/specs
 export.code.folder: src/main/resources/code
+axenapi.export.base-path: ./data/generated/
 springdoc.swagger-ui.enabled: true
 
 spring:
+
+  profiles:
+    default: local
+
   mvc:
     async:
       request-timeout: 3600000
@@ -25,13 +30,21 @@ spring:
       settings:
         trace: false
         web-allow-others: false
-  logging:
-    level:
-      pro.axenix_innovation.axenapi.web.service.impl: debug
-      io.modelcontextprotocol.server: trace
+#  logging:
+#    level:
+#      pro.axenix_innovation.axenapi.web.service.impl: debug
+#      io.modelcontextprotocol.server: trace
   messages:
     basename: messages
     encoding: UTF-8
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     enabled: true
+
+gitlab:
+  api:
+    base-url: "http://gitlab-common.ru-central1.internal"
+    private-token: "glpat-MzzCh1dbsnxAPKPkRTUM"
+app:
+  admin:
+    base-url: https://admin.axenapi.dimlight.online

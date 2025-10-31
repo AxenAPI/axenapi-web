@@ -29,6 +29,7 @@ public class GitRepositoryMapper implements RowMapper<GitRepo> {
                 .status(resultSet.getString("status"))
                 .type(type == null ? null : GitRepoType.valueOf(type))
                 .enabled(resultSet.getBoolean("enabled"))
+                .localPath(resultSet.getString("local_path"))
                 .build();
     }
 }

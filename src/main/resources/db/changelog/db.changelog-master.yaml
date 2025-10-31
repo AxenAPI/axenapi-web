@@ -23,3 +23,45 @@ databaseChangeLog:
   - include:
       file: changes/04-create-specs-tables.sql
       relativeToChangelogFile: true
+  - changeSet:
+      id: 5
+      author: auto.generated
+  - include:
+      file: changes/05-add-local-path-to-gitrepo.sql
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 6
+      author: konstantin.ilyin
+  - include:
+      file: changes/06-add-users-and-gitrepo-userid.sql
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 7
+      author: konstantin.ilyin
+  - include:
+      file: changes/06-create-doc-page-index.sql
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 8
+      author: ai.assistant
+  - include:
+      file: changes/08-create-repository-tracker-settings.sql
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 9
+      author: konstantin.ilyin
+  - include:
+      file: changes/09-create-tasks-and-page-task-links.sql
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 10
+      author: konstantin.ilyin
+  - include:
+      file: changes/10-recreate-documentation-page-tasks-without-id.sql
+      relativeToChangelogFile: true
+  - changeSet:
+      id: 11
+      author: konstantin.ilyin
+  - include:
+      file: changes/11-recreate-documentation-page-tasks-without-id.sql
+      relativeToChangelogFile: true

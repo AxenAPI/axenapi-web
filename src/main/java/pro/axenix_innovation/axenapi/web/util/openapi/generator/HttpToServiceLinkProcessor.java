@@ -12,6 +12,7 @@ import io.swagger.v3.oas.models.parameters.PathParameter;
 import io.swagger.v3.oas.models.parameters.QueryParameter;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import pro.axenix_innovation.axenapi.web.model.*;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
@@ -21,12 +22,13 @@ import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_HT
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_NO_OPEN_API_SPEC_FOUND_SKIP_HTTP;
 
 @Slf4j
+@Component
 public class HttpToServiceLinkProcessor {
-    public void process(Map<String, OpenAPI> openApiMap, LinkDTO link, NodeDTO toNode, NodeDTO fromNode, EventDTO event)
+    public void process(Map<String, OpenAPI> openApiMap, LinkDTO link, NodeDTO toNode, NodeDTO fromNode, EventDTO event, MessageHelper messageHelper)
             throws JsonProcessingException {
         OpenAPI openAPI = openApiMap.get(toNode.getName());
         if (openAPI == null) {
-            log.warn(MessageHelper.getStaticMessage(WARN_NO_OPEN_API_SPEC_FOUND_SKIP_HTTP, toNode.getName()));
+            log.warn(messageHelper.getMessage(WARN_NO_OPEN_API_SPEC_FOUND_SKIP_HTTP, toNode.getName()));
             return;
         }
         OpenApiHelper.ensureComponents(openAPI);
@@ -36,11 +38,11 @@ public class HttpToServiceLinkProcessor {
 
         String httpPath = fromNode.getNodeUrl();
         if (httpPath == null || httpPath.isBlank()) {
-            log.warn(MessageHelper.getStaticMessage(WARN_HTTP_URL_SKIP_LINK, fromNode.getName()));
+            log.warn(messageHelper.getMessage(WARN_HTTP_URL_SKIP_LINK, fromNode.getName()));
             return;
         }
 
-        log.info(MessageHelper.getStaticMessage("axenapi.info.add.get.patch.path.service", httpPath, toNode.getName()));
+        log.info(messageHelper.getMessage("axenapi.info.add.get.patch.path.service", httpPath, toNode.getName()));
 
         // Определяем HTTP метод из узла, по умолчанию GET
         NodeDTO.MethodTypeEnum methodType = fromNode.getMethodType();

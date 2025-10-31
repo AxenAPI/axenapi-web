@@ -30,4 +30,8 @@ public class GitRepo {
     private Boolean enabled;
 
     private GitRepoType type;
+
+    private String localPath;
+
+    private String userId;
 }

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.context.MessageSource;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 import pro.axenix_innovation.axenapi.web.model.ServiceInfo;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
@@ -14,15 +15,18 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 public class CodeGeneratorImplTest {
 
+    private MessageHelper messageHelper;
+
     @BeforeEach
     void setUp() {
-        MessageSource messageSource = Mockito.mock(MessageSource.class);
-        Mockito.when(messageSource.getMessage(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenReturn("stub message");
-        MessageHelper.setStaticMessageSource(messageSource);
+        // Mock MessageHelper to provide messages for logging
+        messageHelper = mock(MessageHelper.class);
+        Mockito.when(messageHelper.getMessage(Mockito.anyString(), Mockito.any())).thenReturn("stub message");
+        Mockito.when(messageHelper.getMessage(Mockito.any(AppCodeMessageKey.class), Mockito.any())).thenReturn("stub message");
     }
 
     @AfterEach
@@ -50,13 +54,13 @@ public class CodeGeneratorImplTest {
 
     @Test
     void testGenerateCode_withEmptyServiceInfoList() {
-        CodeGeneratorImpl generator = new CodeGeneratorImpl();
+        CodeGeneratorImpl generator = new CodeGeneratorImpl(messageHelper);
         generator.generateCode(List.of(), "out/");
     }
 
     @Test
     void testGenerateCode_withNullServiceInfoList() {
-        CodeGeneratorImpl generator = new CodeGeneratorImpl();
+        CodeGeneratorImpl generator = new CodeGeneratorImpl(messageHelper);
         try {
             generator.generateCode(null, "out/");
         } catch (Exception e) {
@@ -66,7 +70,7 @@ public class CodeGeneratorImplTest {
 
     @Test
     void testGenerateCode_withDirectoryEndingWithSlash() {
-        CodeGeneratorImpl generator = new CodeGeneratorImpl();
+        CodeGeneratorImpl generator = new CodeGeneratorImpl(messageHelper);
         ServiceInfo serviceInfo = new ServiceInfo();
         serviceInfo.setName("Test Service");
         serviceInfo.setSpecificationPath("specs/api-docs.json");
@@ -78,7 +82,7 @@ public class CodeGeneratorImplTest {
 
     @Test
     void testGenerateCode_withDirectoryWithoutSlash() {
-        CodeGeneratorImpl generator = new CodeGeneratorImpl();
+        CodeGeneratorImpl generator = new CodeGeneratorImpl(messageHelper);
         ServiceInfo serviceInfo = new ServiceInfo();
         serviceInfo.setName("Test Service");
         serviceInfo.setSpecificationPath("specs/api-docs.json");
@@ -90,7 +94,7 @@ public class CodeGeneratorImplTest {
 
     @Test
     void testGenerateCode_withInvalidDirectory() {
-        CodeGeneratorImpl generator = new CodeGeneratorImpl();
+        CodeGeneratorImpl generator = new CodeGeneratorImpl(messageHelper);
         ServiceInfo serviceInfo = new ServiceInfo();
         serviceInfo.setName("Invalid Service");
         serviceInfo.setSpecificationPath("nonexistent-spec.json");
@@ -102,14 +106,14 @@ public class CodeGeneratorImplTest {
 
     @Test
     void testGenerateCode_createsDirectory() {
-        CodeGeneratorImpl generator = new CodeGeneratorImpl();
+        CodeGeneratorImpl generator = new CodeGeneratorImpl(messageHelper);
         ServiceInfo serviceInfo = new ServiceInfo();
         serviceInfo.setName("MyService");
         serviceInfo.setSpecificationPath("path/to/spec.json");
         serviceInfo.setBrokerAddress("localhost:9092");
         serviceInfo.setPort("8080");
 
-        String outputDir = "test-output/";
+        String outputDir = "build/test-results/code-generator/";
 
         generator.generateCode(List.of(serviceInfo), outputDir);
 
@@ -121,7 +125,7 @@ public class CodeGeneratorImplTest {
 
     @Test
     void testGenerateCode_withNullServiceInfoList_shouldNotThrowAndPrintWarning() {
-        CodeGeneratorImpl generator = new CodeGeneratorImpl();
+        CodeGeneratorImpl generator = new CodeGeneratorImpl(messageHelper);
 
         ByteArrayOutputStream outContent = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outContent));
@@ -134,7 +138,7 @@ public class CodeGeneratorImplTest {
 
     @Test
     void testGenerateCode_withEmptyServiceInfoList_shouldNotThrowAndPrintWarning() {
-        CodeGeneratorImpl generator = new CodeGeneratorImpl();
+        CodeGeneratorImpl generator = new CodeGeneratorImpl(messageHelper);
 
         ByteArrayOutputStream outContent = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outContent));

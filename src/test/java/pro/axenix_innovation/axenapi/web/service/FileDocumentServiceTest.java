@@ -11,6 +11,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.multipart.MultipartFile;
 import pro.axenix_innovation.axenapi.web.exception.file.FileStorageException;
 import pro.axenix_innovation.axenapi.web.exception.NotFoundException;
+import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,6 +38,8 @@ public class FileDocumentServiceTest {
     @InjectMocks
     private FileDocumentService fileDocumentService;
 
+    @Mock
+    private LocalGitRepositoryService localGitRepositoryService;
     private final String fileName = "test.pdf";
     private final String targetFileDirectory = "section1/directory";
     private final String relativeFilePath = "section1/directory/files/test.pdf";
@@ -46,7 +49,7 @@ public class FileDocumentServiceTest {
     @BeforeEach
     void setUp() throws NoSuchFieldException, IllegalAccessException {
         MockitoAnnotations.openMocks(this);
-        fileDocumentService = new FileDocumentService(messageHelperMock);
+        fileDocumentService = new FileDocumentService(messageHelperMock, localGitRepositoryService);
         ReflectionTestUtils.setField(fileDocumentService, "baseDir", baseDir);
     }
 

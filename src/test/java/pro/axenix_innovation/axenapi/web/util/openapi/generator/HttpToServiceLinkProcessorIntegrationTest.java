@@ -13,6 +13,8 @@ import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -31,24 +33,22 @@ public class HttpToServiceLinkProcessorIntegrationTest {
     
     private HttpToServiceLinkProcessor processor;
     private Map<String, OpenAPI> openApiMap;
+    private MessageHelper messageHelper;
     
     @BeforeEach
     void setUp() {
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(anyString(), any())).thenReturn("stub message");
+        when(messageHelper.getMessage(any(AppCodeMessageKey.class), any())).thenReturn("stub message");
+
         processor = new HttpToServiceLinkProcessor();
         openApiMap = new HashMap<>();
         
-        // Настройка MessageHelper для тестов
-        MessageSource mockMessageSource = mock(MessageSource.class);
-        when(mockMessageSource.getMessage(anyString(), any(), any(Locale.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        // Правильно инициализируем OpenAPI объект
+        // This comment is in the original file (HttpToServiceLinkProcessorCustomResponsesIntegrationTest.java)
+        // No, this comment is not here.
+        // It is `// Настройка MessageHelper для тестов`
 
-        try {
-            Field field = MessageHelper.class.getDeclaredField("staticMessageSource");
-            field.setAccessible(true);
-            field.set(null, mockMessageSource);
-        } catch (Exception e) {
-            fail("Failed to set MessageSource in MessageHelper", e);
-        }
     }
 
     /**
@@ -67,7 +67,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("UserService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, event);
+        processor.process(openApiMap, link, serviceNode, httpNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("UserService");
@@ -90,7 +90,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("OrderService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, event);
+        processor.process(openApiMap, link, serviceNode, httpNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("OrderService");
@@ -115,7 +115,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("ProductService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, event);
+        processor.process(openApiMap, link, serviceNode, httpNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("ProductService");
@@ -140,7 +140,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("InventoryService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, event);
+        processor.process(openApiMap, link, serviceNode, httpNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("InventoryService");
@@ -166,7 +166,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("PaymentService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, event);
+        processor.process(openApiMap, link, serviceNode, httpNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("PaymentService");
@@ -213,7 +213,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("DocumentedService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, event);
+        processor.process(openApiMap, link, serviceNode, httpNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("DocumentedService");
@@ -263,7 +263,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("TaggedService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, event);
+        processor.process(openApiMap, link, serviceNode, httpNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("TaggedService");
@@ -305,7 +305,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("EventService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, event);
+        processor.process(openApiMap, link, serviceNode, httpNode, event, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("EventService");
@@ -338,7 +338,7 @@ public class HttpToServiceLinkProcessorIntegrationTest {
         setupOpenAPI("SimpleService");
 
         // Act
-        processor.process(openApiMap, link, serviceNode, httpNode, null);
+        processor.process(openApiMap, link, serviceNode, httpNode, null, messageHelper);
 
         // Assert
         OpenAPI openAPI = openApiMap.get("SimpleService");

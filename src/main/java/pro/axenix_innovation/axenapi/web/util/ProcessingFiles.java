@@ -16,12 +16,11 @@ import java.io.IOException;
 import java.util.List;
 
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
-import static pro.axenix_innovation.axenapi.web.graph.EventGraphFacade.merge;
 
 @Slf4j
 public class ProcessingFiles {
 
-    public static EventGraphDTO processFiles(List<MultipartFile> files) throws OpenAPISpecParseException {
+    public static EventGraphDTO processFiles(List<MultipartFile> files, MessageHelper messageHelper) throws OpenAPISpecParseException {
         EventGraphDTO result = new EventGraphDTO();
 
         for (MultipartFile multipartFile : files) {
@@ -40,25 +39,25 @@ public class ProcessingFiles {
 
                 EventGraphDTO eventGraph;
                 if (rootNode.has("openapi")) {
-                    EventGraphFacade eventGraphFacade = SolidOpenAPITranslator.parseOPenAPI(fileContent);
+                                        EventGraphFacade eventGraphFacade = SolidOpenAPITranslator.parseOPenAPI(fileContent, messageHelper);
                     eventGraph = eventGraphFacade != null ? eventGraphFacade.eventGraph() : null;
-                    log.info(MessageHelper.getStaticMessage("axenapi.info.parse.open.api.event"));
+                    log.info(messageHelper.getMessage("axenapi.info.parse.open.api.event"));
                     if (eventGraph != null && eventGraph.getEvents() != null) {
                         eventGraph.getEvents().forEach(event ->
-                                log.info(MessageHelper.getStaticMessage("axenapi.info.event.name.id", event.getName(), event.getId()))
+                                log.info(messageHelper.getMessage("axenapi.info.event.name.id", event.getName(), event.getId()))
                         );
                     } else {
-                        log.warn(MessageHelper.getStaticMessage(WARN_PARSE_OPEN_API_NO_EVENTS));
+                        log.warn(messageHelper.getMessage(WARN_PARSE_OPEN_API_NO_EVENTS));
                     }
                 } else {
                     eventGraph = mapper.treeToValue(rootNode, EventGraphDTO.class);
-                    log.info(MessageHelper.getStaticMessage("axenapi.info.parse.json.event"));
+                    log.info(messageHelper.getMessage("axenapi.info.parse.json.event"));
                     if (eventGraph.getEvents() != null) {
                         eventGraph.getEvents().forEach(event ->
-                                log.info(MessageHelper.getStaticMessage("axenapi.info.event.name.id", event.getName(), event.getId()))
+                                log.info(messageHelper.getMessage("axenapi.info.event.name.id", event.getName(), event.getId()))
                         );
                     } else {
-                        log.warn(MessageHelper.getStaticMessage(WARN_PARSE_JSON_NO_EVENTS));
+                        log.warn(messageHelper.getMessage(WARN_PARSE_JSON_NO_EVENTS));
                     }
                 }
 
@@ -69,15 +68,15 @@ public class ProcessingFiles {
                     );
                 }
 
-                result = merge(eventGraph, result);
+                result = EventGraphFacade.merge(eventGraph, result, messageHelper);
 
-                log.info(MessageHelper.getStaticMessage("axenapi.info.after.merge.all.events"));
+                log.info(messageHelper.getMessage("axenapi.info.after.merge.all.events"));
                 if (result.getEvents() != null) {
                     result.getEvents().forEach(event ->
-                            log.info(MessageHelper.getStaticMessage("axenapi.info.event.name.id", event.getName(), event.getId()))
+                            log.info(messageHelper.getMessage("axenapi.info.event.name.id", event.getName(), event.getId()))
                     );
                 } else {
-                    log.warn(MessageHelper.getStaticMessage(WARN_MERGED_GRAPH_NO_EVENTS));
+                    log.warn(messageHelper.getMessage(WARN_MERGED_GRAPH_NO_EVENTS));
                 }
 
             } catch (OpenAPISpecParseException e) {
@@ -103,16 +102,16 @@ public class ProcessingFiles {
         }
     }
 
-    public static EventGraphDTO processFile(MultipartFile file, ObjectMapper objectMapper) throws OpenAPISpecParseException {
+    public static EventGraphDTO processFile(MultipartFile file, ObjectMapper objectMapper, MessageHelper messageHelper) throws OpenAPISpecParseException {
         try {
-            log.info(MessageHelper.getStaticMessage("axenapi.info.process.file", file.getOriginalFilename()));
+            log.info(messageHelper.getMessage("axenapi.info.process.file", file.getOriginalFilename()));
             String fileContent = getFileContent(file);
             JsonNode rootNode = objectMapper.readTree(fileContent);
             if (rootNode.has("openapi")) {
-                EventGraphFacade eventGraphFacade = SolidOpenAPITranslator.parseOPenAPI(fileContent);
+                                    EventGraphFacade eventGraphFacade = SolidOpenAPITranslator.parseOPenAPI(fileContent, messageHelper);
                 return eventGraphFacade != null ? eventGraphFacade.eventGraph() : null;
             } else {
-                log.error(MessageHelper.getStaticMessage(AppCodeMessageKey.ERROR_PARSE_OPEN_API_SPEC_FAIL));
+                log.error(messageHelper.getMessage(AppCodeMessageKey.ERROR_PARSE_OPEN_API_SPEC_FAIL));
                 throw new OpenAPISpecParseException(
                         "Failed to parse OpenAPI specification for file: " + file.getOriginalFilename() + "is not an openapi",
                         ERROR_PARSE_OPEN_API_SPEC_FAIL

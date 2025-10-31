@@ -73,10 +73,9 @@ public class DefaultEventGraphBuilder implements EventGraphBuilder {
         OpenAPIProcessor.postProcessUsageContext(eventGraph);
 
         try {
-            String basePathStr = System.getProperty("axenapi.docs.baseDir",
-                    pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService.DOC_REPOSITORY_PATH);
-            java.nio.file.Path baseDir = java.nio.file.Paths.get(basePathStr).toAbsolutePath().normalize();
-            if (java.nio.file.Files.isDirectory(baseDir)) {
+            String basePathStr = System.getProperty("axenapi.docs.baseDir");
+            java.nio.file.Path baseDir = (basePathStr == null || basePathStr.isBlank()) ? null : java.nio.file.Paths.get(basePathStr).toAbsolutePath().normalize();
+            if (baseDir != null && java.nio.file.Files.isDirectory(baseDir)) {
                 java.util.Map<UUID, java.util.Set<UUID>> objectToPages = new java.util.HashMap<>();
                 try (var stream = java.nio.file.Files.walk(baseDir)) {
                     stream.filter(java.nio.file.Files::isDirectory)

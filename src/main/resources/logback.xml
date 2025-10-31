@@ -1,5 +1,5 @@
 <configuration>
-    <variable name="LOGS_FORMAT" value="%d{yyyy-MM-dd HH:mm:ss} - %-5level %logger{36} - %msg%n"/>
+    <variable name="LOGS_FORMAT" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] - %-5level %logger{36} - %msg%n"/>
     <variable name="AXENAPI_LOGS_LEVEL" value="${AXENAPI_LOGS_LEVEL:-info}"/>
     <variable name="AXENAPI_LOGS_FILE_MAX_HISTORY" value="${AXENAPI_LOGS_FILE_MAX_HISTORY:-15}"/>
     <variable name="AXENAPI_LOGS_FILE_MAX_SIZE" value="${AXENAPI_LOGS_FILE_MAX_SIZE:-10MB}"/>

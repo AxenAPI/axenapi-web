@@ -4,13 +4,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.util.Strings;
-import pro.axenix_innovation.axenapi.web.model.EventDTO;
-import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
-import pro.axenix_innovation.axenapi.web.model.LinkDTO;
-import pro.axenix_innovation.axenapi.web.model.NodeDTO;
+import org.springframework.util.CollectionUtils;
+import pro.axenix_innovation.axenapi.web.model.*;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.FAIL_FIND_NODES_FOR_LINK;
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.FAIL_FIND_NODES_FOR_LINK_G2;
@@ -63,17 +63,17 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
         eventGraph.addLinksItem(incomingLink);
     }
 
-    public static EventGraphDTO merge(EventGraphDTO g1, EventGraphDTO g2) {
+    public static EventGraphDTO merge(EventGraphDTO g1, EventGraphDTO g2, MessageHelper messageHelper) {
         if (g1 == null) {
-            log.info(MessageHelper.getStaticMessage("axenapi.info.graph.1.null.return.2"));
+            log.info(messageHelper.getMessage("axenapi.info.graph.1.null.return.2"));
             return g2;
         }
         if (g2 == null) {
-            log.info(MessageHelper.getStaticMessage("axenapi.info.graph.2.null.return.1"));
+            log.info(messageHelper.getMessage("axenapi.info.graph.2.null.return.1"));
             return g1;
         }
 
-        log.info(MessageHelper.getStaticMessage("axenapi.info.merging.two.graph"));
+        log.info(messageHelper.getMessage("axenapi.info.merging.two.graph"));
         EventGraphDTO merged = new EventGraphDTO();
         EventGraphFacade mergedFacade = new EventGraphFacade(merged);
         mergedFacade.addAllTagsInGraph(g1.getTags());
@@ -92,7 +92,7 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
             merged.setName(g1.getName());
         }
 
-        log.info(MessageHelper.getStaticMessage("axenapi.info.add.node.from.graph"));
+        log.info(messageHelper.getMessage("axenapi.info.add.node.from.graph"));
         g1.getNodes().forEach(node -> {
             log.debug("Adding node: {}", node.getName());
             log.debug("Node tags: {}", node.getTags());
@@ -118,7 +118,7 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                     .build());
         });
 
-        log.info(MessageHelper.getStaticMessage("axenapi.info.process.node.from.graph.2"));
+        log.info(messageHelper.getMessage("axenapi.info.process.node.from.graph.2"));
         g2.getNodes().forEach(n -> {
             NodeDTO existingNode = merged.getNodes().stream()
                     .filter(node ->
@@ -201,7 +201,7 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
         });
 
 
-        log.info(MessageHelper.getStaticMessage("axenapi.info.merge.events.both.graph"));
+        log.info(messageHelper.getMessage("axenapi.info.merge.events.both.graph"));
         g1.getEvents().forEach(( event) -> {
             log.debug("Adding event with ID {}: {}", event.getId(), event.getName());
             log.debug("Event tags: {}", event.getTags());
@@ -221,6 +221,15 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                 if (eventDTOMerged.getUsageContext() == null && event.getUsageContext() != null) {
                     eventDTOMerged.setUsageContext(new HashSet<>(event.getUsageContext()));
                 }
+                // Мержим ссылки на файлы документации
+                if ((eventDTOMerged.getDocumentationFileLinks() == null || eventDTOMerged.getDocumentationFileLinks().isEmpty())
+                        && event.getDocumentationFileLinks() != null && !event.getDocumentationFileLinks().isEmpty()) {
+                    eventDTOMerged.setDocumentationFileLinks(new ArrayList<>(event.getDocumentationFileLinks()));
+                } else if (event.getDocumentationFileLinks() != null && !event.getDocumentationFileLinks().isEmpty()) {
+                    Set<String> mergedLinks = new LinkedHashSet<>(Optional.ofNullable(eventDTOMerged.getDocumentationFileLinks()).orElseGet(ArrayList::new));
+                    mergedLinks.addAll(event.getDocumentationFileLinks());
+                    eventDTOMerged.setDocumentationFileLinks(new ArrayList<>(mergedLinks));
+                }
                 log.debug("Merged event tags: {}", eventDTOMerged.getTags());
             } else {
                 merged.addEventsItem(EventDTO.builder()
@@ -231,6 +240,7 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                         .eventType(event.getEventType())
                         .usageContext(event.getUsageContext() != null ? new HashSet<>(event.getUsageContext()) : null)
                         .tags(new HashSet<>(event.getTags()))
+                        .documentationFileLinks(event.getDocumentationFileLinks() != null ? new ArrayList<>(event.getDocumentationFileLinks()) : null)
                         .build());
             }
         });
@@ -253,6 +263,15 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                 if (eventDTOMerged.getUsageContext() == null && event.getUsageContext() != null) {
                     eventDTOMerged.setUsageContext(new HashSet<>(event.getUsageContext()));
                 }
+                // Мержим ��сылки на файлы документации
+                if ((eventDTOMerged.getDocumentationFileLinks() == null || eventDTOMerged.getDocumentationFileLinks().isEmpty())
+                        && event.getDocumentationFileLinks() != null && !event.getDocumentationFileLinks().isEmpty()) {
+                    eventDTOMerged.setDocumentationFileLinks(new ArrayList<>(event.getDocumentationFileLinks()));
+                } else if (event.getDocumentationFileLinks() != null && !event.getDocumentationFileLinks().isEmpty()) {
+                    Set<String> mergedLinks = new LinkedHashSet<>(Optional.ofNullable(eventDTOMerged.getDocumentationFileLinks()).orElseGet(ArrayList::new));
+                    mergedLinks.addAll(event.getDocumentationFileLinks());
+                    eventDTOMerged.setDocumentationFileLinks(new ArrayList<>(mergedLinks));
+                }
                 log.debug("Merged event tags: {}", eventDTOMerged.getTags());
             } else {
                 merged.addEventsItem(EventDTO.builder()
@@ -263,12 +282,13 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                         .eventType(event.getEventType())
                         .usageContext(event.getUsageContext() != null ? new HashSet<>(event.getUsageContext()) : null)
                         .tags(new HashSet<>(event.getTags()))
+                        .documentationFileLinks(event.getDocumentationFileLinks() != null ? new ArrayList<>(event.getDocumentationFileLinks()) : null)
                         .build());
             }
         });
 
         // Merge links from both graphs
-        log.info(MessageHelper.getStaticMessage("axenapi.info.merge.links.both.graph"));
+        log.info(messageHelper.getMessage("axenapi.info.merge.links.both.graph"));
         // Add all links from g1 into merged
         g1.getLinks().forEach(l -> {
             log.debug("Processing link from g1: fromId = {}, toId = {}", l.getFromId(), l.getToId());
@@ -330,14 +350,14 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
                         log.debug("Link already exists: fromId = {}, toId = {}, eventId = {}", mergedFrom.getId(), mergedTo.getId(), eventMergedId);
                     }
                 } else {
-                    log.error(MessageHelper.getStaticMessage(FAIL_FIND_NODES_FOR_LINK, l.getFromId(), l.getToId(), l.getEventId()));
+                    log.error(messageHelper.getMessage(FAIL_FIND_NODES_FOR_LINK, l.getFromId(), l.getToId(), l.getEventId()));
                 }
             } else {
-                log.error(MessageHelper.getStaticMessage(FAIL_FIND_NODES_FOR_LINK_G2, l.getFromId(), l.getToId(), l.getEventId()));
+                log.error(messageHelper.getMessage(FAIL_FIND_NODES_FOR_LINK_G2, l.getFromId(), l.getToId(), l.getEventId()));
             }
         });
 
-        log.info(MessageHelper.getStaticMessage("axenapi.info.merge.graph.success"));
+        log.info(messageHelper.getMessage("axenapi.info.merge.graph.success"));
         return merged;
     }
 
@@ -401,5 +421,156 @@ public record EventGraphFacade(EventGraphDTO eventGraph) {
 
     public EventDTO[] getEvents() {
         return eventGraph.getEvents().toArray(new EventDTO[0]);
+    }
+
+    /**
+     * Метод возвращает копию фасада с выделенным подграфом, обернутого графа, содержащим объекты относящиеся к указанным сервисам.
+     * @param services идентификаторы сервисов для выделения в подграф.
+     * @return копия фасада с подграфом текущего графа.
+     * @throws IllegalArgumentException при пустом списке services
+     */
+    public EventGraphFacade filterByServices(Collection<UUID> services) {
+        log.debug("Filtering EventGraph by service ids: {}", services);
+
+        if (CollectionUtils.isEmpty(services)) {
+            throw new IllegalArgumentException("Передан пустой список сервисов для выделения в подграф");
+        }
+
+        var graph = this.eventGraph;
+
+        // Если запрошены все сервисы графа, возвращаем исходный граф (только меняем имя)
+        Set<UUID> serviceIdsInGraph = graph.getNodes().stream()
+            .filter(n -> n.getType() == NodeDTO.TypeEnum.SERVICE)
+            .map(NodeDTO::getId)
+            .collect(Collectors.toSet());
+        
+        if (services.containsAll(serviceIdsInGraph)
+            && services.size() == serviceIdsInGraph.size()) {
+            return new EventGraphFacade(
+                new EventGraphDTO.Builder()
+                    .name(graph.getName())
+                    .nodes(graph.getNodes())
+                    .links(graph.getLinks())
+                    .events(graph.getEvents())
+                    .errors(graph.getErrors())
+                    .tags(graph.getTags())
+                    .build()
+            );
+        }
+
+        Set<UUID> filteredNodeIds = new HashSet<>();
+
+        // 1. Добавляем сами сервисы
+        for (NodeDTO node : graph.getNodes()) {
+            if (services.contains(node.getId())) {
+                filteredNodeIds.add(node.getId());
+                log.trace("Node {} added directly because its ID is in services", node.getId());
+            }
+        }
+
+        // 2. Добавляем узлы, которые соединены с выбранными сервисами через links
+        for (LinkDTO link : graph.getLinks()) {
+            if (services.contains(link.getFromId())) {
+                filteredNodeIds.add(link.getToId());
+                log.trace("Node {} added because it is connected FROM service {}", link.getToId(), link.getFromId());
+            }
+            if (services.contains(link.getToId())) {
+                filteredNodeIds.add(link.getFromId());
+                log.trace("Node {} added because it is connected TO service {}", link.getFromId(), link.getToId());
+            }
+        }
+
+        // 3. Добавляем узлы по старой логике (belongsToGraph), если это все еще требуется
+        for (NodeDTO node : graph.getNodes()) {
+            if (filteredNodeIds.contains(node.getId())) {
+                continue;
+            }
+            List<UUID> belongs = node.getBelongsToGraph();
+            if (belongs != null) {
+                for (UUID belongsToId : belongs) {
+                    if (services.contains(belongsToId)) {
+                        filteredNodeIds.add(node.getId());
+                        log.trace("Node {} added due to belongsToGraph -> {}", node.getId(), belongsToId);
+                        break;
+                    }
+                }
+            }
+        }
+
+        List<LinkDTO> filteredLinks = graph.getLinks().stream()
+            .filter(link -> filteredNodeIds.contains(link.getFromId()) && filteredNodeIds.contains(link.getToId()))
+            .collect(Collectors.toList());
+
+        for (LinkDTO link : filteredLinks) {
+            filteredNodeIds.add(link.getFromId());
+            filteredNodeIds.add(link.getToId());
+        }
+
+        List<NodeDTO> filteredNodes = graph.getNodes().stream()
+            .filter(node -> filteredNodeIds.contains(node.getId()))
+            .collect(Collectors.toList());
+
+        Set<UUID> usedEventIds = filteredLinks.stream()
+            .map(LinkDTO::getEventId)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+
+        // Проверяем, есть ли HTTP узлы в отфильтрованных узлах
+        boolean hasHttpNodeInFilteredNodes = filteredNodes.stream()
+            .anyMatch(node -> node.getType() == NodeDTO.TypeEnum.HTTP);
+
+        List<EventDTO> filteredEvents = graph.getEvents().stream()
+            .filter(event -> {
+                if (event.getId() == null) return false;
+
+                // Включаем события, связанные через links
+                if (usedEventIds.contains(event.getId())) return true;
+
+                // Включаем события с контекстом использования HTTP, если есть HTTP узлы в отфильтрованных узлах
+                if (hasHttpNodeInFilteredNodes && event.getUsageContext() != null &&
+                    event.getUsageContext().contains(EventUsageContextEnum.HTTP)) {
+                    return true;
+                }
+
+                // Также включаем события с тегом HTTP, если есть HTTP узлы в отфильтрованных узлах (для обратной совместимости)
+                if (hasHttpNodeInFilteredNodes && event.getTags() != null && event.getTags().contains("HTTP")) {
+                    return true;
+                }
+                
+                // Включаем события типа REQUEST и RESPONSE, если есть HTTP узлы в отфильтрованных узлах
+                if (hasHttpNodeInFilteredNodes && event.getEventType() != null) {
+                    return true;
+                }
+
+                return false;
+            })
+            .collect(Collectors.collectingAndThen(
+                Collectors.toMap(
+                    EventDTO::getId,
+                    Function.identity(),
+                    (existing, duplicate) -> existing
+                ),
+                map -> {
+                    map.values().forEach(event ->
+                        log.debug("Checking event id: {}, included: true", event.getId())
+                    );
+                    return new ArrayList<>(map.values());
+                }
+            ));
+
+        log.debug("Filtered nodes: {}, links: {}, events: {}", filteredNodes.size(), filteredLinks.size(), filteredEvents.size());
+
+        EventGraphDTO result = new EventGraphDTO.Builder()
+            .name(graph.getName())
+            .nodes(filteredNodes)
+            .links(filteredLinks)
+            .events(filteredEvents)
+            .errors(graph.getErrors())
+            .tags(graph.getTags())
+            .build();
+
+        log.debug("Resulting filtered graph name: {}", result.getName());
+
+        return new EventGraphFacade(result);
     }
 }

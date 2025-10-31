@@ -1,6 +1,7 @@
 package pro.axenix_innovation.axenapi.web.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.models.OpenAPI;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,13 +33,17 @@ class SpecServiceTest {
     private SpecificationGenerator specificationGenerator;
     @Mock
     private MessageHelper messageHelper;
+    @Mock
+    ObjectMapper objectMapper;
+    @Mock
+    private OpenApiGeneratorFacade openApiGeneratorFacade;
     @InjectMocks
     private SpecService specService;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        specService = new SpecService(specificationGenerator, messageHelper);
+        specService = new SpecService(specificationGenerator,objectMapper, messageHelper, openApiGeneratorFacade);
     }
 
     private EventGraphDTO createValidEventGraph() {
@@ -155,7 +160,7 @@ class SpecServiceTest {
         UUID serviceId = UUID.randomUUID();
         OpenAPI openAPI = mock(OpenAPI.class);
         try (MockedStatic<OpenApiGeneratorFacade> openApiGenMock = mockStatic(OpenApiGeneratorFacade.class)) {
-            openApiGenMock.when(() -> OpenApiGeneratorFacade.getOpenAPISpecByServiceId(any(EventGraphFacade.class), eq(serviceId))).thenReturn(openAPI);
+            openApiGenMock.when(() -> openApiGeneratorFacade.getOpenAPISpecByServiceId(any(EventGraphFacade.class), eq(serviceId))).thenReturn(openAPI);
             when(messageHelper.getMessage(anyString(), ArgumentMatchers.<Object>any())).thenReturn("ok");
             String result = specService.getSpecByServiceId(graph, serviceId);
             assertNotNull(result);

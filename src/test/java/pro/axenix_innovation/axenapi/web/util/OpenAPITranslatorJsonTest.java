@@ -10,19 +10,24 @@ import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
+import pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class OpenAPITranslatorJsonTest {
 
+    private MessageHelper messageHelper;
+
     @BeforeEach
     void setUp() {
-        MessageSource messageSource = Mockito.mock(MessageSource.class);
-        Mockito.when(messageSource.getMessage(Mockito.anyString(), Mockito.any(), Mockito.any()))
-                .thenReturn("stub message");
-        MessageHelper.setStaticMessageSource(messageSource);
+        messageHelper = mock(MessageHelper.class);
+        when(messageHelper.getMessage(Mockito.anyString(), Mockito.any())).thenReturn("stub message");
+        when(messageHelper.getMessage(Mockito.any(AppCodeMessageKey.class), Mockito.any())).thenReturn("stub message");
     }
 
     @Test
@@ -57,7 +62,7 @@ class OpenAPITranslatorJsonTest {
                   }
                 }
                 """;
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
         assertNotNull(result);
         assertEquals("Test Service", result.getName());
@@ -130,7 +135,7 @@ class OpenAPITranslatorJsonTest {
                   }
                 }
                 """;
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
         assertNotNull(result);
         assertEquals("Sample Service", result.getName());
@@ -252,7 +257,7 @@ class OpenAPITranslatorJsonTest {
                   }
                 }
                 """;
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
         assertNotNull(result);
         assertEquals("Complex Service", result.getName());
@@ -339,7 +344,7 @@ class OpenAPITranslatorJsonTest {
                   }
                 }
                 """;
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
         assertNotNull(result);
         assertEquals("Common Elements Service", result.getName());
@@ -396,7 +401,7 @@ class OpenAPITranslatorJsonTest {
                       }
                     }
                 """;
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specWithMissingExtensions);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specWithMissingExtensions, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
         assertNotNull(result);
         assertEquals("Test Service", result.getName());
@@ -414,14 +419,14 @@ class OpenAPITranslatorJsonTest {
     // Handle null specification input gracefully by returning null
     @Test
     public void test_parse_null_specification() {
-        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI(null));
-        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI(""));
-        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("                  \n\n\n\t\t\t      "));
+        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI(null, messageHelper));
+        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("", messageHelper));
+        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("                  \n\n\n\t\t\t      ", messageHelper));
     }
 
     @Test
     public void test_simple_text() {
-        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("not specification. simple text"));
+        assertThrows(OpenAPISpecParseException.class, () -> SolidOpenAPITranslator.parseOPenAPI("not specification. simple text", messageHelper));
     }
 
     @Test
@@ -433,7 +438,7 @@ class OpenAPITranslatorJsonTest {
                     "title": "Test Service",
                     "version": "1.0.0"
                   }
-                }""");
+                }""", messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
         assertNotNull(result);
         assertNotNull(result.getName());
@@ -477,7 +482,7 @@ class OpenAPITranslatorJsonTest {
                   }
                 }
                 """;
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
         assertNotNull(result);
         assertEquals("Undefined Broker Service", result.getName());
@@ -539,7 +544,7 @@ class OpenAPITranslatorJsonTest {
                   }
                 }
                 """;
-        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification);
+        EventGraphFacade facade = SolidOpenAPITranslator.parseOPenAPI(specification, messageHelper);
         EventGraphDTO result = facade != null ? facade.eventGraph() : null;
         assertNotNull(result);
         assertEquals("Undefined Broker Service", result.getName());

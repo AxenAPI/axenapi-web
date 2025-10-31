@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
 
+@Deprecated
 @Service
 @Slf4j
 public class MarkdownSpecService {
@@ -36,15 +37,18 @@ public class MarkdownSpecService {
     private final MarkdownSpecificationRepository markdownSpecificationRepository;
     private final MessageHelper messageHelper;
     private final MarkdownDocumentationCodegen codegen;
+    private final OpenApiGeneratorFacade openApiGeneratorFacade;
 
 
 
     public MarkdownSpecService(SpecificationMarkdownHandler markdownHandler,
                                MarkdownSpecificationRepository markdownSpecificationRepository,
-                               MessageHelper messageHelper) {
+                               MessageHelper messageHelper,
+                               OpenApiGeneratorFacade openApiGeneratorFacade) {
         this.markdownHandler = markdownHandler;
         this.markdownSpecificationRepository = markdownSpecificationRepository;
         this.messageHelper = messageHelper;
+        this.openApiGeneratorFacade = openApiGeneratorFacade;
         codegen = new MarkdownDocumentationCodegen();
     }
 
@@ -84,7 +88,7 @@ public class MarkdownSpecService {
 
         log.info(messageHelper.getMessage("axenapi.info.start.spec.gen.graph", graphDTO.getName()));
 
-        Map<String, OpenAPI> openAPISpecifications = OpenApiGeneratorFacade.getOpenAPISpecifications(new EventGraphFacade(graphDTO));
+        Map<String, OpenAPI> openAPISpecifications = this.openApiGeneratorFacade.getOpenAPISpecifications(new EventGraphFacade(graphDTO));
 
         if (openAPISpecifications == null || openAPISpecifications.isEmpty()) {
             log.error(messageHelper.getMessage(ERROR_NO_YAML_CONTENT));
@@ -99,6 +103,8 @@ public class MarkdownSpecService {
 
             ClientOptInput input = new ClientOptInput();
             input.openAPI(openAPI);
+
+            codegen.setOutputDir("build/generated-markdown/" + serviceName);
 
             codegen.setUseOneOfInterfaces(true);
             codegen.setLegacyDiscriminatorBehavior(false);
@@ -180,7 +186,7 @@ public class MarkdownSpecService {
     private String toAnchorId(String title) {
         return title.replaceAll("[^a-zA-Z0-9а-яА-Я]", "-").toLowerCase();
     }
-
+    
     public static EventGraphDTO filterByServiceUUIDs(EventGraphDTO graph, Set<UUID> serviceUUIDs) {
         log.debug("Filtering EventGraphDTO by service UUIDs: {}", serviceUUIDs);
 

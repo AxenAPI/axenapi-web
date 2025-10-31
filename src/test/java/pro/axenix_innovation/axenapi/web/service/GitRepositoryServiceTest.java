@@ -14,7 +14,7 @@ import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-@SpringBootTest
+@SpringBootTest(classes = pro.axenix_innovation.axenapi.web.Main.class)
 public class GitRepositoryServiceTest {
     @Autowired
     GitRepositoryService gitRepositoryService;
@@ -24,6 +24,9 @@ public class GitRepositoryServiceTest {
 
     @Autowired
     private LocalGitRepositoryService localGitRepositoryService;
+
+    @Autowired
+    private BranchService branchService;
 
     @Test
     @Sql(statements = {
@@ -48,8 +51,9 @@ public class GitRepositoryServiceTest {
 
     @Test
     void testGetBranchesThrowsBadRequestIfRepoNotCloned() {
-        LocalGitRepositoryService spyService = spy(localGitRepositoryService);
-        doReturn(false).when(spyService).isRepositoryExists();
+        BranchService spyService = spy(branchService);
+        LocalGitRepositoryService spyService1 = spy(localGitRepositoryService);
+        doReturn(false).when(spyService1).isRepositoryExists();
 
         when(messageHelper.getMessage(any(BadRequestException.class)))
                 .thenReturn("Репозиторий не клонирован");

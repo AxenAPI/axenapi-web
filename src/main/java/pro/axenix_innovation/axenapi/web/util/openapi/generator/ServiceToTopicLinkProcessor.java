@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
@@ -14,15 +15,16 @@ import java.util.*;
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_NO_OPEN_API_SPEC_FOUND_SKIP_OUT;
 
 @Slf4j
+@Component
 public class ServiceToTopicLinkProcessor {
 
     @SuppressWarnings("unchecked")
-    public void process(Map<String, OpenAPI> openApiMap, LinkDTO link, NodeDTO fromNode, NodeDTO toNode, EventDTO event)
+    public void process(Map<String, OpenAPI> openApiMap, LinkDTO link, NodeDTO fromNode, NodeDTO toNode, EventDTO event, MessageHelper messageHelper)
             throws JsonProcessingException {
 
         OpenAPI openAPI = openApiMap.get(fromNode.getName());
         if (openAPI == null) {
-            log.warn(MessageHelper.getStaticMessage(WARN_NO_OPEN_API_SPEC_FOUND_SKIP_OUT, fromNode.getName()));
+            log.warn(messageHelper.getMessage(WARN_NO_OPEN_API_SPEC_FOUND_SKIP_OUT, fromNode.getName()));
             return;
         }
         OpenApiHelper.ensureComponents(openAPI);

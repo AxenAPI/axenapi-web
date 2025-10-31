@@ -2,7 +2,10 @@ package pro.axenix_innovation.axenapi.web.util.openapi.generator;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.models.OpenAPI;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.*;
 import pro.axenix_innovation.axenapi.web.service.MessageHelper;
@@ -13,17 +16,21 @@ import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_NO
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.WARN_SKIPPING_LINK;
 
 @Slf4j
+@Service
+@RequiredArgsConstructor
+@Component
 public class OpenApiGeneratorFacade {
 
-    private static final ServiceOpenApiGenerator serviceOpenApiGenerator = new ServiceOpenApiGenerator();
-    private static final TopicToServiceLinkProcessor topicToServiceLinkProcessor = new TopicToServiceLinkProcessor();
-    private static final ServiceToTopicLinkProcessor serviceToTopicLinkProcessor = new ServiceToTopicLinkProcessor();
-    private static final HttpToServiceLinkProcessor httpToServiceLinkProcessor = new HttpToServiceLinkProcessor();
+    private final ServiceOpenApiGenerator serviceOpenApiGenerator;
+    private final TopicToServiceLinkProcessor topicToServiceLinkProcessor;
+    private final ServiceToTopicLinkProcessor serviceToTopicLinkProcessor;
+    private final HttpToServiceLinkProcessor httpToServiceLinkProcessor;
+    private final MessageHelper messageHelper;
 
-    public static Map<String, OpenAPI> getOpenAPISpecifications(EventGraphFacade eventGraph) throws JsonProcessingException {
+    public Map<String, OpenAPI> getOpenAPISpecifications(EventGraphFacade eventGraph) throws JsonProcessingException {
         logGraphInfo(eventGraph);
 
-        Map<String, OpenAPI> openAPIMap = serviceOpenApiGenerator.createOpenAPIMap(eventGraph);
+        Map<String, OpenAPI> openAPIMap = serviceOpenApiGenerator.createOpenAPIMap(eventGraph, this.messageHelper);
 
         Map<UUID, String> idToName = new HashMap<>();
         if (eventGraph.getEvents() != null) {
@@ -118,14 +125,14 @@ public class OpenApiGeneratorFacade {
 
         populateServiceTopics(eventGraph, openAPIMap);
 
-        log.info(MessageHelper.getStaticMessage("axenapi.info.finish.create.open.api.spec.service", openAPIMap.size()));
+        log.info(messageHelper.getMessage("axenapi.info.finish.create.open.api.spec.service", openAPIMap.size()));
         return openAPIMap;
     }
 
-    public static OpenAPI getOpenAPISpecByServiceId(EventGraphFacade eventGraph, UUID serviceID) throws JsonProcessingException {
+    public OpenAPI getOpenAPISpecByServiceId(EventGraphFacade eventGraph, UUID serviceID) throws JsonProcessingException {
         NodeDTO nodeById = eventGraph.getNodeById(serviceID);
         if(nodeById == null) {
-            log.warn(MessageHelper.getStaticMessage(WARN_NODE_NOT_FOUND, serviceID));
+            log.warn(this.messageHelper.getMessage(WARN_NODE_NOT_FOUND, serviceID));
             return null;
         }
         String name = nodeById.getName();
@@ -133,8 +140,8 @@ public class OpenApiGeneratorFacade {
         return openAPISpecifications.get(name);
     }
 
-    private static void logGraphInfo(EventGraphFacade eventGraph) {
-        log.info(MessageHelper.getStaticMessage("axenapi.info.received.graph.nodes.links",
+    private void logGraphInfo(EventGraphFacade eventGraph) {
+        log.info(this.messageHelper.getMessage("axenapi.info.received.graph.nodes.links",
                 eventGraph.getNodes().size(),
                 eventGraph.getLinks().size()
         ));
@@ -151,57 +158,103 @@ public class OpenApiGeneratorFacade {
         }
     }
 
-    private static void processLinks(EventGraphFacade eventGraph, Map<String, OpenAPI> openAPIMap) throws JsonProcessingException {
-        Map<String, EventDTO> urlToEvent = new HashMap<>();
-        for (LinkDTO link : eventGraph.getLinks()) {
-            NodeDTO fromNode = eventGraph.getNodeById(link.getFromId());
-            if (fromNode != null && fromNode.getType() == NodeDTO.TypeEnum.HTTP) {
-                EventDTO event = eventGraph.getEventById(link.getEventId());
-                urlToEvent.putIfAbsent(fromNode.getNodeUrl(), event);
-            }
-        }
+        private void processLinks(EventGraphFacade eventGraph, Map<String, OpenAPI> openAPIMap) throws JsonProcessingException {
 
-        for (LinkDTO link : eventGraph.getLinks()) {
-            NodeDTO toNode = eventGraph.getNodeById(link.getToId());
-            NodeDTO fromNode = eventGraph.getNodeById(link.getFromId());
-            EventDTO event = eventGraph.getEventById(link.getEventId());
+            Map<String, EventDTO> urlToEvent = new HashMap<>();
 
-            if (toNode == null || fromNode == null) {
-                log.warn(MessageHelper.getStaticMessage(WARN_SKIPPING_LINK, link.getToId(), link.getFromId(), link.getEventId()));
-                continue;
-            }
+            for (LinkDTO link : eventGraph.getLinks()) {
 
-            // TOPIC → SERVICE
-            if (toNode.getType() == NodeDTO.TypeEnum.SERVICE && fromNode.getType() == NodeDTO.TypeEnum.TOPIC) {
-                topicToServiceLinkProcessor.process(openAPIMap, link, toNode, fromNode, event);
-            }
+                NodeDTO fromNode = eventGraph.getNodeById(link.getFromId());
 
-            // SERVICE → TOPIC
-            if (fromNode.getType() == NodeDTO.TypeEnum.SERVICE && toNode.getType() == NodeDTO.TypeEnum.TOPIC) {
-                serviceToTopicLinkProcessor.process(openAPIMap, link, fromNode, toNode, event);
-            }
+                if (fromNode != null && fromNode.getType() == NodeDTO.TypeEnum.HTTP) {
 
-            // HTTP → SERVICE
-            if (toNode.getType() == NodeDTO.TypeEnum.SERVICE && fromNode.getType() == NodeDTO.TypeEnum.HTTP) {
-                EventDTO eventForHttp = urlToEvent.get(fromNode.getNodeUrl());
-                if (eventForHttp != null) {
-                    if (fromNode.getHttpResponses() != null) {
-                        for (var resp : fromNode.getHttpResponses()) {
-                            if (resp.getContent() != null) {
-                                for (var content : resp.getContent()) {
-                                    content.setEventId(eventForHttp.getId());
-                                }
-                            }
-                        }
-                    }
+                    EventDTO event = eventGraph.getEventById(link.getEventId());
+
+                    urlToEvent.putIfAbsent(fromNode.getNodeUrl(), event);
+
                 }
-                httpToServiceLinkProcessor.process(openAPIMap, link, toNode, fromNode, eventForHttp);
+
+            }
+
+    
+
+            for (LinkDTO link : eventGraph.getLinks()) {
+
+                NodeDTO toNode = eventGraph.getNodeById(link.getToId());
+
+                NodeDTO fromNode = eventGraph.getNodeById(link.getFromId());
+
+                EventDTO event = eventGraph.getEventById(link.getEventId());
+
+    
+
+                if (toNode == null || fromNode == null) {
+
+                    log.warn(this.messageHelper.getMessage(WARN_SKIPPING_LINK, link.getToId(), link.getFromId(), link.getEventId()));
+
+                    continue;
+
+                }
+
+    
+
+                // TOPIC → SERVICE
+
+                if (toNode.getType() == NodeDTO.TypeEnum.SERVICE && fromNode.getType() == NodeDTO.TypeEnum.TOPIC) {
+
+                    topicToServiceLinkProcessor.process(openAPIMap, link, toNode, fromNode, event, this.messageHelper);
+
+                }
+
+    
+
+                // SERVICE → TOPIC
+
+                if (fromNode.getType() == NodeDTO.TypeEnum.SERVICE && toNode.getType() == NodeDTO.TypeEnum.TOPIC) {
+
+                    serviceToTopicLinkProcessor.process(openAPIMap, link, fromNode, toNode, event, this.messageHelper);
+
+                }
+
+    
+
+                // HTTP → SERVICE
+
+                if (toNode.getType() == NodeDTO.TypeEnum.SERVICE && fromNode.getType() == NodeDTO.TypeEnum.HTTP) {
+
+                    EventDTO eventForHttp = urlToEvent.get(fromNode.getNodeUrl());
+
+                    if (eventForHttp != null) {
+
+                        if (fromNode.getHttpResponses() != null) {
+
+                            for (var resp : fromNode.getHttpResponses()) {
+
+                                if (resp.getContent() != null) {
+
+                                    for (var content : resp.getContent()) {
+
+                                        content.setEventId(eventForHttp.getId());
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                    httpToServiceLinkProcessor.process(openAPIMap, link, toNode, fromNode, eventForHttp, this.messageHelper);
+
+                }
+
             }
 
         }
-    }
 
-    private static void populateServiceTopics(EventGraphFacade eventGraph, Map<String, OpenAPI> openAPIMap) {
+    private void populateServiceTopics(EventGraphFacade eventGraph, Map<String, OpenAPI> openAPIMap) {
         for (NodeDTO serviceNode : eventGraph.getNodes()) {
             if (serviceNode.getType() != NodeDTO.TypeEnum.SERVICE) continue;
 

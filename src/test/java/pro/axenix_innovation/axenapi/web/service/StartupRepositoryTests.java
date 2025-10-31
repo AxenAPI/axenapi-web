@@ -1,11 +1,10 @@
 package pro.axenix_innovation.axenapi.web.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -13,6 +12,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pro.axenix_innovation.axenapi.web.entity.GitRepo;
 import pro.axenix_innovation.axenapi.web.service.git.GitCommandService;
+import pro.axenix_innovation.axenapi.web.service.git.GitExceptionResolver;
 import pro.axenix_innovation.axenapi.web.service.git.GitRepositoryService;
 import pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService;
 import pro.axenix_innovation.axenapi.web.service.git.impl.GitCommandServiceImpl;
@@ -24,23 +24,34 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
-import static pro.axenix_innovation.axenapi.web.service.git.LocalGitRepositoryService.DOC_REPOSITORY_PATH;
+
 
 @ExtendWith(MockitoExtension.class)
 class StartupRepositoryTests {
 
     @Nested
     class DocumentationRepositoryInitializerTest {
-        @Mock LocalGitRepositoryService local;
-        @Mock GitRepositoryService repoSvc;
-        @Mock GitCommandService cmdSvc;
+        @Mock
+        LocalGitRepositoryService local;
+
+        @Mock
+        GitRepositoryService repoSvc;
+
+        @Mock
+        GitCommandService cmdSvc;
+
+        @Mock
+        org.springframework.core.env.Environment environment;
 
         DocumentationRepositoryInitializer init;
 
         @BeforeEach
         void setUp() {
-            init = new DocumentationRepositoryInitializer(local, repoSvc, cmdSvc);
+            init = new DocumentationRepositoryInitializer(local, repoSvc, cmdSvc, environment);
+
+            when(environment.getActiveProfiles()).thenReturn(new String[]{"local"});
         }
 
         @Test
@@ -58,10 +69,12 @@ class StartupRepositoryTests {
         void run_activeEnabled_andLocalMatches_callsClone_noDelete() throws Exception {
             GitRepo repo = GitRepo.builder().enabled(true).build();
             when(repoSvc.getDocumentationGitRepository()).thenReturn(repo);
+            when(local.isRepositoryExists()).thenReturn(true);
             when(local.isActiveRepositoryClonedAndMatches()).thenReturn(true);
 
             init.run(null);
 
+            verify(local, never()).recloneRepository();
             verify(local, never()).deleteLocalRepository();
             verify(cmdSvc, never()).cloneProject();
         }
@@ -70,17 +83,16 @@ class StartupRepositoryTests {
         void run_activeEnabled_andLocalNotMatch_deletesAndClones() throws Exception {
             GitRepo repo = GitRepo.builder().enabled(true).build();
             when(repoSvc.getDocumentationGitRepository()).thenReturn(repo);
-            when(local.isActiveRepositoryClonedAndMatches()).thenReturn(false);
             when(local.isRepositoryExists()).thenReturn(true);
+            when(local.isActiveRepositoryClonedAndMatches()).thenReturn(false);
+            doNothing().when(local).recloneRepository();
 
             init.run(null);
 
-            InOrder order = Mockito.inOrder(local, cmdSvc);
-            order.verify(local, times(1)).deleteLocalRepository();
-            order.verify(cmdSvc, times(1)).cloneProject();
-            verifyNoMoreInteractions(local, cmdSvc);
+            verify(local, times(1)).recloneRepository();
         }
     }
+
 
     @Nested
     class GitCommandServiceImplMetaInitTest {
@@ -88,14 +100,28 @@ class StartupRepositoryTests {
         @Mock LocalGitRepositoryService local;
         @Mock DocumentationStatusService statusSvc;
         @Mock IndexJsonService indexSvc;
-        @Mock DocumentationService docSvc;
+        @Mock
+        LocalDocumentationProvider docSvc;
         @Mock pro.axenix_innovation.axenapi.web.service.git.GitRepositoryService repoSvc;
+        @Mock GitExceptionResolver gitExceptionResolver;
+        @Mock GitRepositoryService gitRepositoryService;
+        @Mock BranchService branchService;
+        @TempDir
+        Path tempDir;
 
         GitCommandServiceImpl service;
 
         @BeforeEach
         void setup() {
-            service = new GitCommandServiceImpl(messages, local, statusSvc, indexSvc, docSvc);
+            service = new GitCommandServiceImpl(
+                    messages,
+                    local,
+                    docSvc,
+                    gitExceptionResolver,
+                    branchService,
+                    gitRepositoryService
+
+            );
         }
 
         @Test
@@ -103,31 +129,19 @@ class StartupRepositoryTests {
             String repoUrl = "http://git/x/y/project.git";
             when(local.getRepositoryUrl()).thenReturn(repoUrl);
 
-            Path repoPath = Paths.get(DOC_REPOSITORY_PATH).toAbsolutePath().normalize();
-            Path projectMd = repoPath.resolve("project.md");
+            Path repoPath = tempDir.resolve("project");
+            Files.createDirectories(repoPath);
+            String repoPathStr = repoPath.toString();
 
-            ObjectNode root = new ObjectMapper().createObjectNode();
-            when(indexSvc.ensureIndex(eq(repoPath), eq("project"))).thenReturn(root);
+            Method m = GitCommandServiceImpl.class.getDeclaredMethod("ensureRootMetaAfterClone", String.class);
+            m.setAccessible(true);
+            m.invoke(service, repoPathStr);
 
-            try (MockedStatic<Files> files = Mockito.mockStatic(Files.class)) {
-                files.when(() -> Files.exists(repoPath)).thenReturn(true);
-                files.when(() -> Files.exists(projectMd)).thenReturn(false);
-                files.when(() -> Files.list(repoPath)).thenReturn(java.util.stream.Stream.empty());
-                files.when(() -> Files.writeString(eq(projectMd), anyString())).thenReturn(projectMd);
+            Path indexFile = repoPath.resolve("_index.json");
+            Path mdFile = repoPath.resolve("project.md");
 
-                // invoke private ensureRootMetaAfterClone via reflection
-                Method m = GitCommandServiceImpl.class.getDeclaredMethod("ensureRootMetaAfterClone");
-                m.setAccessible(true);
-                m.invoke(service);
-
-                // depth/level fields applied
-                org.assertj.core.api.Assertions.assertThat(root.get("depth").asInt()).isEqualTo(0);
-                org.assertj.core.api.Assertions.assertThat(root.get("level").asInt()).isEqualTo(0);
-
-                // write called for root index and markdown created
-                verify(indexSvc, times(1)).write(eq(repoPath), same(root));
-                files.verify(() -> Files.writeString(eq(projectMd), anyString()), times(1));
-            }
+            assertTrue(Files.exists(indexFile), "Файл _index.json должен существовать");
+            assertTrue(Files.exists(mdFile), "Файл project.md должен существовать");
         }
 
         @Test
@@ -135,14 +149,16 @@ class StartupRepositoryTests {
             String repoUrl = "http://git/x/y/project.git";
             lenient().when(local.getRepositoryUrl()).thenReturn(repoUrl);
 
-            Path repoPath = Paths.get(DOC_REPOSITORY_PATH).toAbsolutePath().normalize();
+            String base = "/documentation/articles";
+            Path repoPath = Paths.get(base).toAbsolutePath().normalize();
+            lenient().when(local.getRepositoryLocalPath()).thenReturn(repoPath.toString());
 
             try (MockedStatic<Files> files = Mockito.mockStatic(Files.class)) {
                 files.when(() -> Files.exists(repoPath)).thenReturn(false);
 
-                Method m = GitCommandServiceImpl.class.getDeclaredMethod("ensureRootMetaAfterClone");
+                Method m = GitCommandServiceImpl.class.getDeclaredMethod("ensureRootMetaAfterClone", String.class);
                 m.setAccessible(true);
-                m.invoke(service);
+                m.invoke(service, repoPath.toString());
 
                 verifyNoInteractions(indexSvc);
             }
@@ -153,12 +169,13 @@ class StartupRepositoryTests {
     class LocalGitRepositoryServiceTest {
         @Mock GitRepositoryService repoSvc;
         @Mock MessageHelper messageHelper;
+        @Mock GitExceptionResolver gitExceptionResolver;
 
         LocalGitRepositoryService local;
 
         @BeforeEach
         void setUp() {
-            local = Mockito.spy(new LocalGitRepositoryService(repoSvc, messageHelper));
+            local = Mockito.spy(new LocalGitRepositoryService(repoSvc, messageHelper, gitExceptionResolver));
         }
 
         @Test

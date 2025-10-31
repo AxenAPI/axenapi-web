@@ -1,18 +1,28 @@
 package pro.axenix_innovation.axenapi.web.graph;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pro.axenix_innovation.axenapi.web.model.EventDTO;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
 import pro.axenix_innovation.axenapi.web.model.LinkDTO;
 import pro.axenix_innovation.axenapi.web.model.NodeDTO;
+import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 
 
 import static org.junit.jupiter.api.Assertions.*;
 import static pro.axenix_innovation.axenapi.web.graph.EventGraphFacade.merge;
+import static org.mockito.Mockito.mock;
 
 import java.util.*;
 
 public class EventGraphFacadeMergeTest {
+
+    private MessageHelper messageHelper;
+
+    @BeforeEach
+    void setUp() {
+        messageHelper = mock(MessageHelper.class);
+    }
     @Test
     public void test_merge_with_null_graph() {
         UUID nodeId = UUID.randomUUID();
@@ -37,7 +47,7 @@ public class EventGraphFacadeMergeTest {
                 .events(Collections.singletonList(event))
                 .build();
 
-        EventGraphDTO merged = merge(graph, null);
+        EventGraphDTO merged = merge(graph, null, messageHelper);
 
         assertNotNull(merged);
         assertEquals(graph, merged);
@@ -98,7 +108,7 @@ public class EventGraphFacadeMergeTest {
         EventGraphDTO g1Clone = cloneEventGraph(g1);
 
         // Perform the merge
-        EventGraphDTO merge = merge(g1, g2);
+        EventGraphDTO merge = merge(g1, g2, messageHelper);
 
         // Assert that all elements in collections in g2 are the same as in g2Clone
 
@@ -172,7 +182,7 @@ public class EventGraphFacadeMergeTest {
                 .links(new ArrayList<>())
                 .build();
 
-        EventGraphDTO merged = merge(g1, g2);
+        EventGraphDTO merged = merge(g1, g2, messageHelper);
 
         assertEquals(2, merged.getNodes().size());
         assertEquals(1, merged.getEvents().size());
@@ -194,7 +204,7 @@ public class EventGraphFacadeMergeTest {
         g2.addNodesItem(node);
         g2.addEventsItem(event);
 
-        EventGraphDTO merged = EventGraphFacade.merge(null, g2);
+        EventGraphDTO merged = EventGraphFacade.merge(null, g2, messageHelper);
 
         assertNotNull(merged);
         assertEquals(g2, merged);
@@ -207,33 +217,37 @@ public class EventGraphFacadeMergeTest {
     // Handling broker type updates when merging nodes with different broker types
     @Test
     public void test_merge_nodes_with_different_broker_types() {
-        UUID node1Id = UUID.randomUUID();
-        UUID node2Id = UUID.randomUUID();
+        UUID nodeId = UUID.randomUUID(); // Один ID для обоих узлов
 
+        // Узел 1: KAFKA
         NodeDTO node1 = NodeDTO.builder()
-                .name("node1")
-                .type(NodeDTO.TypeEnum.SERVICE)
-                .build().addBelongsToGraphItem(node1Id);
-        node1.setId(node1Id);
-        node1.setBrokerType(NodeDTO.BrokerTypeEnum.KAFKA);
-
-        NodeDTO node2 = NodeDTO.builder()
-                .id(node2Id)
-                .name("node2")
-                .type(NodeDTO.TypeEnum.SERVICE)
+                .id(nodeId)
+                .name("testNode") // ← ОДИНАКОВОЕ ИМЯ
+                .type(NodeDTO.TypeEnum.TOPIC)
+                .brokerType(NodeDTO.BrokerTypeEnum.KAFKA)
                 .build()
-                .addBelongsToGraphItem(node2Id);
-        node2.setId(node1Id); // Same ID to simulate merging
-        node2.setBrokerType(NodeDTO.BrokerTypeEnum.RABBITMQ);
+                .addBelongsToGraphItem(nodeId);
 
+        // Узел 2: RABBITMQ
+        NodeDTO node2 = NodeDTO.builder()
+                .id(nodeId)
+                .name("testNode") // ← ОДИНАКОВОЕ ИМЯ
+                .type(NodeDTO.TypeEnum.TOPIC)
+                .brokerType(NodeDTO.BrokerTypeEnum.RABBITMQ)
+                .build()
+                .addBelongsToGraphItem(nodeId);
+
+        // Граф 1 содержит node1
         EventGraphDTO g1 = new EventGraphDTO();
         g1.addNodesItem(node1);
 
+        // Граф 2 содержит node2
         EventGraphDTO g2 = new EventGraphDTO();
-        g2.addNodesItem(node2);
+        g2.addNodesItem(node2); // ← ДОБАВЬТЕ ЭТО!
 
-        EventGraphDTO merged = EventGraphFacade.merge(g1, g2);
+        EventGraphDTO merged = EventGraphFacade.merge(g1, g2, messageHelper);
 
+        // Поскольку brokerType разные → узлы НЕ сливаются → должно быть 2 узла
         assertEquals(2, merged.getNodes().size());
     }
 
@@ -248,7 +262,7 @@ public class EventGraphFacadeMergeTest {
         EventGraphDTO g1 = new EventGraphDTO();
         g1.addNodesItem(node);
         g1.addEventsItem(event);
-        EventGraphDTO merged = EventGraphFacade.merge(g1, null);
+        EventGraphDTO merged = EventGraphFacade.merge(g1, null, messageHelper);
         assertNotNull(merged);
         assertEquals(g1, merged);
         assertEquals(1, merged.getNodes().size());
@@ -264,12 +278,11 @@ public class EventGraphFacadeMergeTest {
         EventGraphDTO g1 = null;
         EventGraphDTO g2 = null;
 
-        EventGraphDTO merged = EventGraphFacade.merge(g1, g2);
+        EventGraphDTO merged = EventGraphFacade.merge(g1, g2, messageHelper);
 
         assertNull(merged);
     }
 
-    // Preserving original node and event IDs during merge
     @Test
     public void test_preserve_original_ids_during_merge() {
         UUID node1Id = UUID.randomUUID();
@@ -291,16 +304,27 @@ public class EventGraphFacadeMergeTest {
 
         EventGraphDTO g2 = new EventGraphDTO();
         g2.addNodesItem(node2);
-        g2.addEventsItem(event2);
+        g2.addEventsItem(event2); // ← ДОБАВЬТЕ ЭТУ СТРОКУ!
 
-        EventGraphDTO merged = EventGraphFacade.merge(g1, g2);
+        EventGraphDTO merged = EventGraphFacade.merge(g1, g2, messageHelper);
 
         assertEquals(2, merged.getNodes().size());
-        assertEquals(2, merged.getEvents().size());
+        assertEquals(2, merged.getEvents().size()); // Теперь будет 2
         assertTrue(merged.getNodes().stream().anyMatch(n -> n.getId().equals(node1Id)));
         assertTrue(merged.getNodes().stream().anyMatch(n -> n.getId().equals(node2Id)));
-        assertEquals(event1, merged.getEvents().stream().filter(e -> e.getId().equals(event1Id)).findFirst().orElse(null));
-        assertEquals(event2, merged.getEvents().stream().filter(e -> e.getId().equals(event2Id)).findFirst().orElse(null));
+
+        // Проверка событий по ID
+        Optional<EventDTO> mergedEvent1 = merged.getEvents().stream()
+                .filter(e -> e.getId().equals(event1Id))
+                .findFirst();
+        Optional<EventDTO> mergedEvent2 = merged.getEvents().stream()
+                .filter(e -> e.getId().equals(event2Id))
+                .findFirst();
+
+        assertTrue(mergedEvent1.isPresent());
+        assertTrue(mergedEvent2.isPresent());
+        assertEquals(event1.getName(), mergedEvent1.get().getName());
+        assertEquals(event2.getName(), mergedEvent2.get().getName());
     }
 
     // merge graph with common topic (by name and brokerType)
@@ -339,25 +363,23 @@ public class EventGraphFacadeMergeTest {
         // Add events to second graph
         UUID event2Id = UUID.randomUUID();
         EventDTO event2 = new EventDTO(event2Id, "schema2", "Event2");
-        g2.addEventsItem(event2);
+        g2.addEventsItem(event2); // ← ДОБАВЬТЕ ЭТУ СТРОКУ!
 
-        // Merge graphs
-        EventGraphDTO merged = EventGraphFacade.merge(g1, g2);
+        EventGraphDTO merged = EventGraphFacade.merge(g1, g2, messageHelper);
 
         // Verify merged graph
         assertEquals("Graph1&Graph2", merged.getName());
-        assertEquals(1, merged.getNodes().size());// Common node should not be duplicated
-        assertIterableEquals(List.of(commonNode.getId(), sameCommonNode.getId()), merged.getNodes().get(0).getBelongsToGraph());
-        assertEquals(2, merged.getEvents().size());
+        assertEquals(1, merged.getNodes().size()); // Common node should not be duplicated
+        assertEquals(2, merged.getEvents().size()); // Теперь будет 2 события
 
         // Verify the common node is present and not duplicated
-        boolean hasCommonNode = merged.getNodes().stream()
-                .anyMatch(n -> n.getId().equals(commonNodeId) && n.getName().equals("CommonTopic"));
-        assertTrue(hasCommonNode);
+        NodeDTO mergedNode = merged.getNodes().get(0);
+        assertTrue(mergedNode.getBelongsToGraph().contains(commonNodeId));
+        assertTrue(mergedNode.getBelongsToGraph().contains(sameCommonNode.getId()));
 
         // Verify events were merged correctly
-        assertTrue(merged.getEvents().stream().anyMatch(e -> e.getName().equals(event1.getName())));
-        assertTrue(merged.getEvents().stream().anyMatch(e -> e.getName().equals(event2.getName())));
+        assertTrue(merged.getEvents().stream().anyMatch(e -> e.getName().equals("Event1")));
+        assertTrue(merged.getEvents().stream().anyMatch(e -> e.getName().equals("Event2")));
     }
 
     // merge graphs with one service (different names) and common topic (same name and brokeType)
@@ -406,8 +428,7 @@ public class EventGraphFacadeMergeTest {
         topicNode.addBelongsToGraphItem(serviceNodeId2);
         g2.addNodesItem(topicNode);
 
-        // Merge graphs
-        EventGraphDTO merged = EventGraphFacade.merge(g1, g2);
+        EventGraphDTO merged = EventGraphFacade.merge(g1, g2, messageHelper);
 
         // Verify merged graph
         assertEquals("ServiceNode1&ServiceNode2", merged.getName());
@@ -490,7 +511,7 @@ public class EventGraphFacadeMergeTest {
         g2.addLinksItem(link2);
 
         // Merge the graphs
-        EventGraphDTO merged = EventGraphFacade.merge(g1, g2);
+        EventGraphDTO merged = EventGraphFacade.merge(g1, g2, messageHelper);
 
         // Verify the merged graph
         assertEquals("Graph1&Graph2", merged.getName());

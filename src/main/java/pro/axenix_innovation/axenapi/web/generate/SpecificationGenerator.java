@@ -1,20 +1,24 @@
 package pro.axenix_innovation.axenapi.web.generate;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pro.axenix_innovation.axenapi.web.graph.EventGraphFacade;
 import pro.axenix_innovation.axenapi.web.model.EventGraphDTO;
+import pro.axenix_innovation.axenapi.web.service.MessageHelper;
 import pro.axenix_innovation.axenapi.web.util.openapi.generator.OpenApiGeneratorFacade;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class SpecificationGenerator {
-
-    @Autowired
-    private SpecificationHandler specificationHandler;
+    private final SpecificationHandler specificationHandler;
+    private final MessageHelper messageHelper;
+    private final OpenApiGeneratorFacade openApiGeneratorFacade;
 
     public Map<String, String> generate(EventGraphDTO eventGraph, String format) {
         if (eventGraph == null || eventGraph.getNodes() == null || eventGraph.getNodes().isEmpty()) {
@@ -23,7 +27,7 @@ public class SpecificationGenerator {
 
         try {
             EventGraphFacade facade = new EventGraphFacade(eventGraph);
-            Map<String, OpenAPI> openAPIMap = OpenApiGeneratorFacade.getOpenAPISpecifications(facade);
+            Map<String, OpenAPI> openAPIMap = this.openApiGeneratorFacade.getOpenAPISpecifications(facade);
 
             if (openAPIMap == null || openAPIMap.isEmpty()) {
                 return Map.of("error", "Translator returned empty OpenAPI specification");

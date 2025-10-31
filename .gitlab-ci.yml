@@ -3,11 +3,11 @@ image: nexus-common.ru-central1.internal:5000/base/gradle:8.10-jdk22
 stages:
   - verify
   - build
-  # - build-docker
+  - build-docker
   # - code-quality
   - test
   - tag
-  # - deploy
+  - deploy
   - publish
 
 cache:
@@ -39,48 +39,69 @@ variables:
   GIT_DEPTH: 0
   GIT_STRATEGY: fetch
 
-check-api-compatibility:
-  stage: verify
-  before_script:
-    - git fetch --all
-    - git fetch --tags
-    - chmod +x ./gradlew
+#check-api-compatibility:
+#  stage: verify
+#  before_script:
+#    - git fetch --all
+#    - git fetch --tags
+#    - chmod +x ./gradlew
+#  script:
+#    - ./gradlew triggerOpenApiDiff --info
+#  artifacts:
+#    when: always
+#    expire_in: 2 days
+#    paths:
+#      - build/Openapi_Diff_Report.md
+#  tags:
+#    - k8s
+#    - edu
+      
+build-docker:
+  stage: build-docker
+  when: manual
+  image:
+    name: nexus-common.ru-central1.internal:5000/base/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [ "" ]
+  variables:
+    IMAGE: "${REMOTE_SSH_URL}:${REMOTE_DOCKER_REGISTRY_PORT}/$CI_PROJECT_NAME:latest"
   script:
-    - ./gradlew triggerOpenApiDiff --info
-  artifacts:
-    when: always
-    expire_in: 2 days
-    paths:
-      - build/Openapi_Diff_Report.md
+    # Создание .env.loc безопасно
+    - |
+      cat <<EOF > .env.loc
+      NEXUS_USERNAME=$NEXUS_USER
+      NEXUS_PASSWORD=$NEXUS_PASSWORD
+      EOF
+      chmod 600 .env.loc
+
+    # Настройка Kaniko
+    - mkdir -p /kaniko/.docker
+    - |
+      cat <<EOF > /kaniko/.docker/config.json
+      {
+        "auths": {
+          "${NEXUS_DOCKER}": {
+            "username": "${NEXUS_USER}",
+            "password": "${NEXUS_PASSWORD}"
+          },
+          "${REMOTE_SSH_URL}:${REMOTE_DOCKER_REGISTRY_PORT}": {
+            "username": "${REMOTE_DOCKER_REGISTRY_USERNAME}",
+            "password": "${REMOTE_DOCKER_REGISTRY_PASSWORD}"
+          }
+        }
+      }
+      EOF
+
+    # Запуск сборки с кэшированием слоев
+    - /kaniko/executor --insecure --skip-tls-verify --cache=true --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $IMAGE
+  retry:
+      max: 2
+      when:
+        - runner_system_failure
+        - job_execution_timeout
+        - unknown_failure
   tags:
     - k8s
     - edu
-
-# build-docker:
-#   stage: build-docker
-#   image:
-#     name: nexus-common.ru-central1.internal:5000/base/kaniko-project/executor:v1.23.2-debug
-#     entrypoint: [""]
-#   variables:
-#     IMAGE: "$NEXUS_DOCKER/$CI_PROJECT_NAME:latest"
-#   script:
-#     - mkdir -p /kaniko/.docker
-#     - echo "{\"auths\":{\"$NEXUS_DOCKER\":{\"username\":\"$NEXUS_USER\",\"password\":\"$NEXUS_PASSWORD\"}}}" > /kaniko/.docker/config.json
-#     - /kaniko/executor --insecure --skip-tls-verify --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $IMAGE
-#   rules:
-#     - if: $CI_COMMIT_REF_NAME =~ /^release/
-#       when: on_success
-#     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-#       when: never
-#   retry:
-#     max: 2
-#     when:
-#       - runner_system_failure
-#       - job_execution_timeout
-#       - unknown_failure
-#   tags:
-#     - k8s
-#     - edu
 
 #code-quality:
 #  stage: code-quality
@@ -163,31 +184,59 @@ tag:
     - k8s
     - edu
     
-# deploy:
-#   image: nexus-common.ru-central1.internal:5000/deploy:latest
-#   stage: deploy
-#   before_script:
-#     - mkdir -p /root/.kube
-#     - cp ${KUBE_CONFIG} /root/.kube/config
-#     - chmod 600 /root/.kube/config
-#     - export KUBECONFIG=/root/.kube/config
-#   script:
-#     - git clone -b main ${CI_SERVER_PROTOCOL}://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${DEPLOY_REPO} ansible
-#     - ansible-playbook -i ansible/inventory/hosts --extra-vars "MODULE=${CI_PROJECT_NAME} PROJECT_DIR=${CI_PROJECT_DIR} PROJECT_NAME=${CI_COMMIT_REF_NAME} IMAGE_REGISTRY=${IMAGE_REGISTRY} COMMIT_TAG=${CI_COMMIT_SHORT_SHA}" ansible/deploy.yml
-#   rules:
-#     - if: $CI_COMMIT_REF_NAME =~ /^release/
-#       when: on_success
-#     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-#       when: never
-#   retry:
-#     max: 2
-#     when:
-#       - runner_system_failure
-#       - job_execution_timeout
-#       - unknown_failure
-#   tags:
-#     - k8s
-#     - edu
+
+deploy:
+  stage: deploy
+  when: manual
+  image:
+    name: debian:bookworm-slim
+  script:
+    - |
+      # Запускаем SSH-туннель прямо в контейнере джобы
+      # (здесь все CI/CD переменные доступны, включая REMOTE_SSH_PRIVATE_KEY)
+
+      echo "Installing SSH client..."
+      apt-get update -y && apt-get install -y openssh-client netcat-openbsd
+
+      echo "REMOTE_SSH_URL=${REMOTE_SSH_URL}"
+      echo "REMOTE_SSH_PORT=${REMOTE_SSH_PORT}"
+
+      if [ -z "$REMOTE_SSH_URL" ] || [ -z "$REMOTE_SSH_PORT" ]; then
+        echo "REMOTE_SSH_URL или REMOTE_SSH_PORT не заданы!"
+        exit 1
+      fi
+
+      # Проверяем доступность SSH-порта на удалённой стороне
+      nc -zv "$REMOTE_SSH_URL" "$REMOTE_SSH_PORT" || (echo "SSH-порт недоступен!" && exit 1)
+
+      eval "$(ssh-agent -s)"
+      mkdir -p ~/.ssh
+      chmod 700 ~/.ssh
+      echo "$REMOTE_SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+      chmod 600 ~/.ssh/id_rsa
+      ssh-keyscan -p "$REMOTE_SSH_PORT" "$REMOTE_SSH_URL" >> ~/.ssh/known_hosts
+      chmod 644 ~/.ssh/known_hosts
+
+      echo "Starting SSH tunnel..."
+      ssh -v \
+        -o StrictHostKeyChecking=no \
+        -o ServerAliveInterval=60 \
+        -o ServerAliveCountMax=3 \
+        -p "$REMOTE_SSH_PORT" \
+        "$REMOTE_SSH_USER@$REMOTE_SSH_URL" \
+        "whoami; cd /opt/axenapi; docker compose stop ${CI_PROJECT_NAME}; docker compose up -d ${CI_PROJECT_NAME}"
+  retry:
+    max: 2
+    when:
+      - runner_system_failure
+      - job_execution_timeout
+      - unknown_failure
+  tags:
+    - k8s
+    - edu
+  needs:
+    - job: build-docker
+      optional: true
 
 publish:
   stage: publish

@@ -16,7 +16,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.RESP_OK_MD_FILE_SAVED;
 
-@SpringBootTest
+@SpringBootTest(classes = pro.axenix_innovation.axenapi.web.Main.class)
 @AutoConfigureMockMvc
 class MarkdownServiceTest {
 
@@ -30,7 +30,7 @@ class MarkdownServiceTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        tempDir = "test-output";
+        tempDir = "build/test-results/markdown-service";
         Files.createDirectories(Paths.get(tempDir));
     }
 

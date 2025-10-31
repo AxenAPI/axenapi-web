@@ -1,0 +1,1 @@
+ALTER TABLE tasks ADD COLUMN repository_uuid VARCHAR(255);

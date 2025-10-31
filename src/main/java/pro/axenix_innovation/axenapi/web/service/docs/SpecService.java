@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,18 +26,14 @@ import static pro.axenix_innovation.axenapi.web.entity.AppCodeMessageKey.*;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class SpecService {
 
     private final SpecificationGenerator specificationGenerator;
     private final ObjectMapper objectMapper;
     private final MessageHelper messageHelper;
+    private final OpenApiGeneratorFacade openApiGeneratorFacade;
 
-    @Autowired
-    public SpecService(SpecificationGenerator specificationGenerator, MessageHelper messageHelper) {
-        this.specificationGenerator = specificationGenerator;
-        this.messageHelper = messageHelper;
-        this.objectMapper = new ObjectMapper();
-    }
 
     public GenerateSpecPost200Response generateSpec(EventGraphDTO eventGraph, String format) {
         GenerateSpecPost200Response result = validateAndGenerateSpec(eventGraph, format);
@@ -131,7 +128,7 @@ public class SpecService {
             return response;
 
         } catch (Exception e) {
-            log.error(MessageHelper.getStaticMessage(ERROR_UNEXPECTED_DURING_SPEC_GEN), e);
+            log.error(messageHelper.getMessage(ERROR_UNEXPECTED_DURING_SPEC_GEN), e);
             response.setStatus("ERROR");
             response.setCode(RESP_ERROR_UNEXPECTED_ERROR_SPEC_GEN.getCode());
             response.setMessage(messageHelper.getMessage(RESP_ERROR_UNEXPECTED_ERROR_SPEC_GEN.getMessageKey(),
@@ -144,9 +141,9 @@ public class SpecService {
     public String getSpecByServiceId(EventGraphDTO eventGraphDTO, UUID serviceID) {
         try {
             EventGraphFacade facade = new EventGraphFacade(eventGraphDTO);
-            OpenAPI openAPISpecByServiceId = OpenApiGeneratorFacade.getOpenAPISpecByServiceId(facade, serviceID);
+            OpenAPI openAPISpecByServiceId = openApiGeneratorFacade.getOpenAPISpecByServiceId(facade, serviceID);
             if (openAPISpecByServiceId == null) {
-                log.error(MessageHelper.getStaticMessage(ERROR_WHILE_GET_OPEN_API_SPEC_SERVICE, serviceID));
+                log.error(messageHelper.getMessage(ERROR_WHILE_GET_OPEN_API_SPEC_SERVICE, serviceID));
                 return "";
             }
             // Serialize the entire OpenAPI object to JSON string
